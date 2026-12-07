@@ -18,6 +18,9 @@ import {newRelationRequest,relationForRequest,relationRequestEntries,findRelatio
 import {relationStatusLabel} from './sent-history.mjs';
 import {relationStepLocations,canMoveRelationStep,moveRelationStep,insertRelationStep,wrapRelationStep} from './relation-tree.mjs';
 import {requestKey} from './revisions.mjs';
+import {createAssertionEditor,createValueEditor} from './no-code-editor.mjs';
+import {openTestDataset} from './test-dataset.mjs';
+import {assertionValue} from './test-report.mjs';
 export function responseRequestKey(workspace,tab){
   const original=workspace.collections.find(collection=>collection._mpId===tab.collectionId);
   if(!tab.itemId||findItem(original,tab.itemId)?.item.request)return requestKey(workspace,tab);
@@ -493,7 +496,9 @@ export function initStudio(api) {
     if(!relation)return;
     const tools=$('relationTools');tools.replaceChildren();
     const add=btn('追加 ▾',event=>chooseStep(event.currentTarget,relation),'button');add.id='addRelationStep';add.setAttribute('aria-label','ステップを追加');
-    tools.append(add,btn('実行設定',()=>relationSettings(relation),'button'));
+    const dataset=btn('試験データ',()=>openTestDataset({dataset:relation.dataset,api,onSave:value=>{relation.dataset=value;commitRelation(relation);dataset.textContent=value.enabled?'試験データ · '+value.rows.filter(row=>row.enabled!==false).length+'件':'試験データ';}}),'button');dataset.id='relationTestData';
+    if(relation.dataset?.enabled)dataset.textContent='試験データ · '+relation.dataset.rows.filter(row=>row.enabled!==false).length+'件';
+    tools.append(add,dataset,btn('実行設定',()=>relationSettings(relation),'button'));
     const editor=el('div','relation-editor');editor.id='relationSteps';editor.setAttribute('aria-label','実行手順');const options=requestOptions(),save=()=>commitRelation(relation);
     let draggedStepId=null;
     const repaint=(focusId=null,action=null)=>{
@@ -504,6 +509,48 @@ export function initStudio(api) {
       (control&&!control.disabled&&control.getClientRects().length?control:alternate&&!alternate.disabled&&alternate.getClientRects().length?alternate:node?.querySelector('[data-step-action="move"]')||node?.querySelector('select,input')||$('addRelationStep'))?.focus({preventScroll:true});
     };
     const blockTypes=new Set(['repeat','forEach','while','if']);
+    const requestTab=step=>{
+      const collection=w().collections.find(item=>item._mpId===step?.collectionId),item=findItem(collection,step?.itemId)?.item;
+      return item?referenceTab(collection,item):w().tabs.find(item=>item.id===step?.draftId);
+    };
+    const sampleTab=step=>{
+      if(relationStepType(step)==='request')return requestTab(step);
+      const ordered=relationStepLocations(relation),at=ordered.findIndex(entry=>entry.step.id===step.id);
+      return ordered.slice(0,at).reverse().map(entry=>entry.step).filter(value=>relationStepType(value)==='request').map(requestTab).find(value=>value&&responseFor(value));
+    };
+    const testContext=step=>{
+      const target=sampleTab(step)||tab,view={...w(),environmentId:relation.environmentId||w().environmentId};
+      return {response:responseMetadata(responseFor(target)),primary:primary.snapshot(),variables:contextFor(view,target,primary.rows).vars,data:w().scriptData||{},
+        environment:Object.fromEntries((view.environments.find(value=>value.id===view.environmentId)?.values||[]).filter(enabled).map(row=>[row.key,row.value])),globals:Object.fromEntries((view.globals||[]).filter(enabled).map(row=>[row.key,row.value]))};
+    };
+    const testEditor=(step)=>createAssertionEditor({rules:step.assertions||[],onChange:rules=>{step.assertions=rules;save();},context:()=>testContext(step),api:{pickResponsePath:callback=>{
+      const target=sampleTab(step);if(!target)return toast('先に対象のリクエストを実行してください。');responseExtraction(target,callback);
+    }}});
+    function assignmentEditor(step){
+      const root=el('div','relation-assignments'),list=el('div','relation-assignment-list');let assignments=step.assignments||[];
+      const changed=()=>{step.assignments=assignments;save();};
+      const paint=()=>{
+        list.replaceChildren();
+        assignments.forEach((assignment,index)=>{
+          const row=el('div','relation-assignment');row.dataset.assignmentId=assignment.id||String(index);
+          const fields=el('div','relation-assignment-head');
+          const key=input(assignment.key,'変数名',value=>{assignment.key=value;changed();});
+          const missing=select([['error','エラー'],['keep','前値を維持'],['empty','空文字']],assignment.missing||'error',value=>{assignment.missing=value;changed();});missing.setAttribute('aria-label','値が存在しない場合');
+          const remove=btn('×',()=>{assignments.splice(index,1);changed();paint();},'icon-button');remove.setAttribute('aria-label','割り当て '+(index+1)+' を削除');
+          fields.append(field('変数名',key),field('値が存在しない場合',missing),remove);
+          row.append(fields,createValueEditor({value:assignment,onChange:()=>changed(),sources:['literal','response','primary','variables','result']}));
+          if(step.type==='extract'){
+            const choose=btn('レスポンス要素を選択',()=>{
+              const target=sampleTab(step);if(!target)return toast('先に対象のリクエストを実行してください。');
+              responseExtraction(target,path=>{assignment.source='response';assignment.path=path;changed();paint();});
+            },'text-button');row.append(choose);
+          }
+          list.append(row);
+        });
+      };
+      const add=btn('値を追加',()=>{assignments.push({id:uid(),key:'',source:step.type==='extract'?'response':'literal',path:step.type==='extract'?'/body':'',value:'',valueType:'text',missing:'error'});changed();paint();list.querySelector('.relation-assignment:last-child input')?.focus();},'text-button');
+      root.append(list,add);paint();return root;
+    }
     const location=id=>relationStepLocations(relation).find(entry=>entry.step.id===id);
     const outerDestination=step=>{
       const entry=location(step.id);if(!entry?.parent)return null;
@@ -624,8 +671,14 @@ export function initStudio(api) {
         row.ondrop=event=>{const id=draggedId(event);if(!id)return;event.preventDefault();event.stopPropagation();clearDropTargets();const moving=location(id)?.step;if(moving)moveStep(moving,rowDestination(event));draggedStepId=null;};
         if(type==='request'){
           const timing=el('div','step-timing');timing.append(numberField('開始前 ms',step.delayMs,v=>{step.delayMs=v;save();}),numberField('回数',step.repeat,v=>{step.repeat=v;save();},1),numberField('間隔 ms',step.intervalMs,v=>{step.intervalMs=v;save();}));
+          const status=input(step.expectedStatus||'','ステップ '+label+' の期待HTTPステータス',value=>{step.expectedStatus=value;save();});status.placeholder='200, 201, 400-404';status.title='空欄は従来のHTTP判定。カンマ区切り・ハイフンの範囲・{{変数}}を使用できます。';
+          const expected=field('期待HTTP',status);expected.classList.add('step-expected-status');timing.append(expected);
           const condition=step.condition||newCondition(false),check=el('input');check.type='checkbox';check.checked=condition.enabled;check.setAttribute('aria-label','ステップ '+label+' の条件分岐');const checkLabel=el('label','settings-line');checkLabel.append(check,'条件分岐');timing.append(checkLabel);
-          const branch=conditionEditor(step,label,siblings,true,condition);branch.hidden=!condition.enabled;check.onchange=()=>{condition.enabled=check.checked;step.condition=condition;branch.hidden=!check.checked;save();};body.append(timing,branch);
+          const branch=conditionEditor(step,label,siblings,true,condition);branch.hidden=!condition.enabled;check.onchange=()=>{condition.enabled=check.checked;step.condition=condition;branch.hidden=!check.checked;save();};body.append(timing,branch,testEditor(step));
+        }else if(type==='assert'){
+          body.append(testEditor(step));
+        }else if(type==='set'||type==='extract'){
+          body.append(assignmentEditor(step));
         }else if(type==='script'){
           let embedded;
           const fields=el('div','step-fields'),picker=select([['','スクリプトを選択'],...w().scripts.map(script=>[script.id,script.name])],step.scriptId,v=>{step.scriptId=v;save();embedded?.refresh();});picker.setAttribute('aria-label','ステップ '+label+' のスクリプト');
@@ -671,17 +724,37 @@ export function initStudio(api) {
     host.replaceChildren(root);
     if(run){
       root.dataset.runStatus=run.status;
+      const toolbar=el('div','test-result-tools');
+      const summary=run.summary;
+      if(summary?.assertions?.total){
+        const totals=el('span','test-result-counts');totals.setAttribute('role','status');
+        totals.append(el('span','',`検証 ${summary.assertions.total}件`),el('span','test-pass',`合格 ${summary.assertions.passed}`),el('span',summary.assertions.failed?'test-fail':'',`不合格 ${summary.assertions.failed}`));toolbar.append(totals);
+      }
+      if(summary?.cases?.total)toolbar.append(el('span','test-case-count',`ケース ${summary.cases.passed}/${summary.cases.total} 合格`));
+      if(toolbar.children.length)root.append(toolbar);
       if(run.error)root.append(el('p','error',run.error));
       const table=el('table','run-table'),head=el('thead'),labels=el('tr'),body=el('tbody');
-      for(const title of ['回','ステップ','処理','結果','時間','詳細']){const cell=el('th','',title);cell.scope='col';labels.append(cell);}
+      const hasCases=Boolean(run.cases?.length),columnCount=hasCases?7:6;
+      for(const title of [...(hasCases?['ケース']:[]),'回','ステップ','処理','結果','時間','詳細']){const cell=el('th','',title);cell.scope='col';labels.append(cell);}
       head.append(labels);table.append(head,body);
       for(const entry of run.entries||[]){
         const row=el('tr',entry.status),branch=entry.branch;
         const detail=entry.error||(branch?(branch.matched?'成立':'不成立')+' → '+(branch.target===NEXT?'次へ':branch.target===END?'全体の次の回へ':'ステップ '+(branch.targetIndex+1)):entry.loops?.map(loop=>loop.iteration+' 周目').join(' / ')||'');
-        for(const value of [entry.round,entry.stepPath||entry.index+1,entry.requestName,entry.httpStatus?entry.httpStatus+' · '+relationStatusLabel(entry.status):relationStatusLabel(entry.status),entry.elapsed_ms!=null?entry.elapsed_ms+' ms':'',detail])row.append(el('td','',String(value??'')));
+        for(const value of [...(hasCases?[entry.caseName||'']:[]),entry.round,entry.stepPath||entry.index+1,entry.requestName,entry.httpStatus?entry.httpStatus+' · '+relationStatusLabel(entry.status):relationStatusLabel(entry.status),entry.elapsed_ms!=null?entry.elapsed_ms+' ms':'',detail])row.append(el('td','',String(value??'')));
         body.append(row);
+        if(entry.assertions?.length){
+          const checksRow=el('tr','test-check-row'),cell=el('td'),checks=el('table','assertion-results'),checksHead=el('thead'),heading=el('tr'),checksBody=el('tbody');cell.colSpan=columnCount;
+          for(const title of ['検証','対象','期待値','実測値','判定']){const th=el('th','',title);th.scope='col';heading.append(th);}checksHead.append(heading);checks.append(checksHead,checksBody);
+          for(const check of entry.assertions){
+            const tr=el('tr',check.passed?'test-pass':'test-fail');tr.dataset.assertionId=check.id||'';
+            for(const text of [check.name||'検証',check.path||check.source,assertionValue(check.expected),assertionValue(check.actual,check.actualPresent!==false),check.passed?'合格':'不合格'])tr.append(el('td','',text));
+            if(check.error){tr.lastChild.append(el('div','test-check-error',check.error));}
+            checksBody.append(tr);
+          }
+          cell.append(checks);checksRow.append(cell);body.append(checksRow);
+        }
         if(entry.relationRun){
-          const nested=el('tr','nested-run'),cell=el('td'),details=el('details'),summary=el('summary','',entry.relationRun.name||entry.requestName),content=el('div');cell.colSpan=6;
+          const nested=el('tr','nested-run'),cell=el('td'),details=el('details'),summary=el('summary','',entry.relationRun.name||entry.requestName),content=el('div');cell.colSpan=columnCount;
           details.append(summary,content);cell.append(details);nested.append(cell);body.append(nested);
           details.addEventListener('toggle',()=>{if(details.open&&!content.childElementCount)renderRelationResult(content,entry.relationRun,{highlight:false});});
         }

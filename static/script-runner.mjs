@@ -11,7 +11,7 @@ self.onmessage = async ({data}) => {
     if (!pending) return;
     pendingCalls.delete(data.id);
     if (data.ok) pending.resolve(data.value);
-    else { const error = new Error(data.error || '操作を実行できません。'); error.name = data.name || 'Error'; pending.reject(error); }
+    else { const error = new Error(data.error || '操作を実行できません。'); error.name = data.name || 'Error';if(Array.isArray(data.assertions))error.assertions=data.assertions;if(Array.isArray(data.logs))error.logs=data.logs;pending.reject(error); }
     return;
   }
   if (data?.type !== 'start' || started) return;
@@ -19,6 +19,7 @@ self.onmessage = async ({data}) => {
   try {
     const result = await executeScript(data.source, data.context, {
       onLog:log => self.postMessage({type:'log', log}),
+      onAssertion:assertion => self.postMessage({type:'assertion', assertion}),
       onCall:(method, args, {variables,primaryRows,workspace,requestRef,ribbonScopeId}) => new Promise((resolve, reject) => {
         const id = ++callId; pendingCalls.set(id, {resolve, reject});
         try { self.postMessage({type:'call', id, method, args, variables,primaryRows,workspace,requestRef,ribbonScopeId}); }
@@ -27,7 +28,7 @@ self.onmessage = async ({data}) => {
     });
     self.postMessage({type:'result', result});
   } catch (error) {
-    self.postMessage({type:'result', result:{ok:false, error:String(error?.message || error), name:error?.name, stack:error?.stack, logs:error?.logs || []}});
+    self.postMessage({type:'result', result:{ok:false, error:String(error?.message || error), name:error?.name, stack:error?.stack, logs:error?.logs || [],assertions:error?.assertions || []}});
   }
 };`;
 
@@ -60,16 +61,17 @@ addEventListener('message', event => {
 });
 parent.postMessage({ready:true}, '*');`;
 
-export function runScript(source, context = {}, {signal, timeoutMs = 5000, onLog, onCall} = {}) {
+export function runScript(source, context = {}, {signal, timeoutMs = 5000, onLog, onCall, onAssertion} = {}) {
   if (signal?.aborted) {
-    const error = new DOMException('スクリプトを停止しました。', 'AbortError'); error.logs = [];
+    const error = new DOMException('スクリプトを停止しました。', 'AbortError'); error.logs = [];error.assertions=[];
     return Promise.reject(error);
   }
-  if (!String(source || '').trim()) return Promise.resolve({ok:true, result:undefined, writes:{primary:[], environment:[], globals:[]}, dataWrites:[], ribbonScopeId:context.ribbonScopeId ?? null, ribbonWrites:[], logs:[],...(context.workspace?{workspaceTransaction:true,workspaceWrites:[],primaryExpected:[],changedRequests:[]}: {})});
+  const saved=(context.workspace?.scripts||context.scripts||[]).find(script=>script.id===context.scriptId);
+  if (!String(source || '').trim()&&saved?.mode!=='actions') return Promise.resolve({ok:true, result:undefined, assertions:[],writes:{primary:[], environment:[], globals:[]}, dataWrites:[], ribbonScopeId:context.ribbonScopeId ?? null, ribbonWrites:[], logs:[],...(context.workspace?{workspaceTransaction:true,workspaceWrites:[],primaryExpected:[],changedRequests:[]}: {})});
   return new Promise((resolve, reject) => {
     const frame = document.createElement('iframe');
     const channel = Array.from(crypto.getRandomValues(new Uint8Array(16)), value => value.toString(16).padStart(2, '0')).join('');
-    const calls = new AbortController(), logs = [], seenCalls = new Set();
+    const calls = new AbortController(), logs = [], assertions = [],seenCalls = new Set();
     frame.className = 'script-sandbox'; frame.hidden = true; frame.title = 'スクリプト実行'; frame.setAttribute('sandbox', 'allow-scripts');
     let settled = false, started = false, timer;
     const finish = (error, value) => {
@@ -79,7 +81,7 @@ export function runScript(source, context = {}, {signal, timeoutMs = 5000, onLog
       calls.abort();
       try { frame.contentWindow?.postMessage({channel, abort:true}, '*'); } catch {}
       frame.remove();
-      if (error) { error.logs = error.logs?.length ? error.logs : logs.slice(); reject(error); }
+      if (error) { error.logs = error.logs?.length ? error.logs : logs.slice();error.assertions=error.assertions?.length?error.assertions:assertions.slice();reject(error); }
       else resolve(value);
     };
     const abort = () => finish(new DOMException('スクリプトを停止しました。', 'AbortError'));
@@ -92,7 +94,7 @@ export function runScript(source, context = {}, {signal, timeoutMs = 5000, onLog
         if (!Array.isArray(data.args)) throw new Error('スクリプトの操作引数が不正です。');
         const value = await onCall(data.method, data.args, {signal:calls.signal, variables:data.variables,primaryRows:data.primaryRows,workspace:data.workspace,requestRef:data.requestRef,ribbonScopeId:data.ribbonScopeId});
         reply = {ok:true, value};
-      } catch (error) { reply = {ok:false, error:String(error?.message || error), name:error?.name || 'Error'}; }
+      } catch (error) { reply = {ok:false, error:String(error?.message || error), name:error?.name || 'Error',...(Array.isArray(error?.assertions)?{assertions:error.assertions}:{}),...(Array.isArray(error?.logs)?{logs:error.logs}:{})}; }
       if (settled) return;
       try { frame.contentWindow?.postMessage({channel, type:'call-result', id:data.id, ...reply}, '*'); }
       catch (error) {
@@ -110,6 +112,10 @@ export function runScript(source, context = {}, {signal, timeoutMs = 5000, onLog
         return;
       }
       if (data?.channel !== channel) return;
+      if(data.type==='assertion'){
+        if(!data.assertion||typeof data.assertion.passed!=='boolean')return;
+        assertions.push(data.assertion);try{const pending=onAssertion?.(structuredClone(data.assertion));pending?.catch?.(()=>{});}catch{}return;
+      }
       if (data.type === 'log') {
         if (!data.log || typeof data.log.message !== 'string') return;
         logs.push(data.log);
@@ -121,7 +127,7 @@ export function runScript(source, context = {}, {signal, timeoutMs = 5000, onLog
       const result = data.result;
       if (!result?.ok) {
         const error = new Error(result?.error || 'スクリプトを実行できません。');
-        error.name = result?.name || 'Error'; error.logs = result?.logs || logs;
+        error.name = result?.name || 'Error'; error.logs = result?.logs || logs;error.assertions=result?.assertions || assertions;
         if (result?.stack) error.stack = result.stack;
         finish(error);
       } else if (!result.writes || !['primary', 'environment', 'globals'].every(key => Array.isArray(result.writes[key])) || !Array.isArray(result.dataWrites) || result.ribbonScopeId !== (context.ribbonScopeId ?? null) || (result.ribbonWrites !== undefined && !Array.isArray(result.ribbonWrites)) || !Array.isArray(result.logs) || (Boolean(result.workspaceTransaction)!==Boolean(context.workspace)) || (result.workspaceTransaction&&!Array.isArray(result.workspaceWrites))) {

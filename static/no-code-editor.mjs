@@ -1,0 +1,161 @@
+/** Form editors shared by scripts, request hooks and relation test steps. */
+import {ASSERTION_OPERATORS,VALUE_SOURCES,VALUE_TYPES} from './test-assertions.mjs';
+
+const uid=()=>globalThis.crypto?.randomUUID?.()||`action-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+const sourceNames=new Map(VALUE_SOURCES);
+const node=(tag,className='',text)=>{const element=document.createElement(tag);element.className=className;if(text!==undefined)element.textContent=text;return element;};
+const input=(value,label,changed)=>{const element=node('input');element.type='text';element.value=value??'';element.setAttribute('aria-label',label);element.title=label;element.oninput=()=>changed(element.value);return element;};
+const select=(options,value,label,changed)=>{const element=node('select');element.setAttribute('aria-label',label);element.title=label;for(const [id,text]of options){const option=node('option','',text);option.value=id;element.append(option);}element.value=value;element.onchange=()=>changed(element.value);return element;};
+const button=(text,label,run)=>{const element=node('button','nc-button',text);element.type='button';element.setAttribute('aria-label',label);element.title=label;element.onclick=run;return element;};
+const field=(text,control,className='')=>{const label=node('label',`nc-field ${className}`);label.append(node('span','nc-field-label',text),control);return label;};
+const checkbox=(value,label,changed)=>{const element=node('input','nc-enabled');element.type='checkbox';element.checked=value;element.setAttribute('aria-label',label);element.title=label;element.onchange=()=>changed(element.checked);return element;};
+const contextValue=context=>typeof context==='function'?context():context||{};
+const display=value=>value===undefined?'—':typeof value==='string'?value:JSON.stringify(value);
+
+function pathEditor(model,changed,{context,api,label='参照する項目'}={}) {
+  const root=node('span','nc-path'),control=input(model.path||'',label,value=>{model.path=value;changed();}),list=node('datalist');
+  list.id='nc-path-'+uid();control.setAttribute('list',list.id);control.placeholder=model.source==='response'?'/body/id':'変数名・項目';
+  function suggestions(){
+    list.replaceChildren();let count=0;
+    const escape=key=>String(key).replace(/~/g,'~0').replace(/\//g,'~1');
+    function add(path,value){if(count++>=400)return;const option=node('option');option.value=path;option.label=display(value)?.slice(0,90)||'';list.append(option);}
+    function walk(value,path='',depth=0){
+      if(count>=400||depth>12)return;
+      if(path)add(path,value);
+      if(value&&typeof value==='object'){
+        if(Array.isArray(value))add(path+'/length',value.length);
+        for(const [key,child]of Object.entries(value))walk(child,path+'/'+escape(key),depth+1);
+      }
+    }
+    let source;try{source=contextValue(context)[model.source];}catch{return;}
+    if(['primary','variables','environment','globals','data'].includes(model.source)){
+      for(const [key,value]of Object.entries(source||{}))add(key,value);
+    }else walk(source);
+  }
+  control.onfocus=suggestions;suggestions();root.append(control,list);
+  if(model.source==='response'&&typeof api?.pickResponsePath==='function')root.append(button('…','レスポンス要素を選択',()=>api.pickResponsePath(path=>{model.path=path;control.value=path;changed();})));
+  return root;
+}
+
+/** Mutates ValueSpec in place; sources is an optional array of source IDs. */
+export function createValueEditor({value,onChange=()=>{},sources,context,api,label='値'}={}) {
+  const root=node('div','nc-value-editor');
+  value.source??='literal';value.path??='';value.valueType??='text';if(!Object.hasOwn(value,'value'))value.value='';
+  const choices=(sources||VALUE_SOURCES.map(([id])=>id)).map(id=>[id,sourceNames.get(id)||id]);
+  if(!choices.some(([id])=>id===value.source))choices.push([value.source,sourceNames.get(value.source)||value.source]);
+  const changed=()=>onChange(value);
+  const source=select(choices,value.source,label+'の参照元',next=>{value.source=next;changed();drawValue();});
+  root.append(field('参照元',source,'nc-source'));
+  const content=node('div','nc-value-content');root.append(content);
+  function drawValue(){
+    content.replaceChildren();
+    if(value.source!=='literal'){content.append(field('項目',pathEditor(value,changed,{context,api,label:label+'の参照先'}),'nc-grow'));return;}
+    const type=select(VALUE_TYPES,value.valueType,label+'の型',next=>{value.valueType=next;if(next==='boolean'&&!['true','false'].includes(value.value))value.value='true';changed();drawValue();});
+    content.append(field('型',type,'nc-type'));
+    if(value.valueType==='null'){content.append(node('span','nc-null','null'));return;}
+    const control=value.valueType==='boolean'?select([['true','true'],['false','false']],value.value,label,next=>{value.value=next;changed();}):input(value.value,label,next=>{value.value=next;changed();});
+    if(value.valueType==='number')control.inputMode='decimal';
+    if(value.valueType==='json')control.placeholder='{"key":"value"}';
+    content.append(field('値',control,'nc-grow'));
+  }
+  drawValue();return root;
+}
+
+export function newAssertion(preset='status') {
+  const rule={id:uid(),name:'',enabled:true,source:'response',path:'/status',operator:'eq',value:'200',valueType:'number'};
+  const variants={body:{path:'/body',value:'',valueType:'text'},header:{path:'/headers/content-type',operator:'contains',value:'application/json',valueType:'text'},time:{path:'/elapsed_ms',operator:'lte',value:'1000'},size:{path:'/size',operator:'gt',value:'0'},variable:{source:'variables',path:'',operator:'exists',value:'',valueType:'text'},type:{path:'/body',operator:'type',value:'object',valueType:'text'},count:{path:'/body/length',value:'0'}};
+  return Object.assign(rule,variants[preset]||{});
+}
+
+export function createAssertionEditor({rules,onChange=()=>{},context,api}={}) {
+  const root=node('div','nc-assertion-editor'),toolbar=node('div','nc-toolbar'),container=node('div','nc-table-scroll'),table=node('table','nc-assertion-table');
+  const head=node('thead'),header=node('tr');for(const title of ['','検証名','参照元','項目','比較','期待値',''])header.append(node('th','',title));head.append(header);table.append(head);
+  const body=node('tbody');table.append(body);container.append(table);root.append(toolbar,container);
+  let preset='status';
+  const presets=select([['status','ステータス'],['body','JSONの値'],['header','ヘッダー'],['time','応答時間'],['size','サイズ'],['count','配列の件数'],['type','値の型'],['variable','変数']],preset,'追加する検証',value=>preset=value);
+  toolbar.append(presets,button('検証を追加','検証条件を追加',()=>{rules.push(newAssertion(preset));onChange(rules);draw();}));
+  function draw(){
+    body.replaceChildren();table.hidden=!rules.length;
+    for(const [index,rule]of rules.entries()){
+      const row=node('tr');row.dataset.ruleId=rule.id||String(index);row.dataset.enabled=String(rule.enabled!==false);
+      const changed=()=>onChange(rules),cell=control=>{const td=node('td');td.append(control);row.append(td);return td;};
+      cell(checkbox(rule.enabled!==false,`検証 ${index+1} を有効にする`,value=>{rule.enabled=value;row.dataset.enabled=String(value);changed();}));
+      const name=input(rule.name||'',`検証 ${index+1} の名前`,value=>{rule.name=value;changed();});name.placeholder='検証名';cell(name);
+      cell(select(VALUE_SOURCES.filter(([id])=>id!=='literal'),rule.source||'response',`検証 ${index+1} の参照元`,value=>{rule.source=value;changed();draw();}));
+      cell(pathEditor(rule,changed,{context,api,label:`検証 ${index+1} の項目`}));
+      cell(select(ASSERTION_OPERATORS,rule.operator||'eq',`検証 ${index+1} の比較`,value=>{rule.operator=value;if(value==='type'){rule.valueType='text';if(!['string','number','boolean','object','array','null'].includes(rule.value))rule.value='string';}changed();draw();}));
+      const expected=node('div','nc-expected');
+      if(['exists','missing','empty','notEmpty'].includes(rule.operator))expected.append(node('span','nc-null','—'));
+      else if(rule.operator==='type')expected.append(select([['string','テキスト'],['number','数値'],['boolean','真偽値'],['object','オブジェクト'],['array','配列'],['null','null']],rule.value,`検証 ${index+1} の期待する型`,value=>{rule.value=value;changed();}));
+      else{
+        expected.append(select(VALUE_TYPES,rule.valueType||'text',`検証 ${index+1} の期待値の型`,value=>{rule.valueType=value;if(value==='boolean'&&!['true','false'].includes(rule.value))rule.value='true';changed();draw();}));
+        if(rule.valueType!=='null')expected.append(rule.valueType==='boolean'?select([['true','true'],['false','false']],rule.value,`検証 ${index+1} の期待値`,value=>{rule.value=value;changed();}):input(rule.value,`検証 ${index+1} の期待値`,value=>{rule.value=value;changed();}));
+      }
+      cell(expected);cell(button('×',`検証 ${index+1} を削除`,()=>{rules.splice(index,1);changed();draw();}));body.append(row);
+    }
+  }
+  draw();root.refresh=draw;return root;
+}
+
+const ACTION_TYPES=[['assert','検証'],['set','値を設定'],['extract','値を抽出'],['requestEdit','送信内容を変更'],['responseEdit','レスポンスを変更'],['request','リクエストを送信'],['wait','待機']];
+export function newAction(type='assert') {
+  const base={id:uid(),type,name:'',enabled:true};
+  if(type==='assert')return {...base,assertions:[newAssertion()]};
+  if(type==='wait')return {...base,delayMs:1000};
+  if(type==='request')return {...base,requestRef:'',resultVariable:''};
+  const value={source:type==='extract'?'response':'literal',path:type==='extract'?'/body':'',value:'',valueType:'text',remove:false};
+  if(type==='set'||type==='extract')return {...base,...value,target:'primary',key:'',missing:'error'};
+  return {...base,...value,part:type==='requestEdit'?'header':'json',key:''};
+}
+
+export function createActionEditor({actions,onChange=()=>{},context,api}={}) {
+  const root=node('div','nc-action-editor'),toolbar=node('div','nc-toolbar'),list=node('div','nc-action-list');let addType='assert';
+  toolbar.append(select(ACTION_TYPES,addType,'追加する操作',value=>addType=value),button('操作を追加','操作を追加',()=>{actions.push(newAction(addType));onChange(actions);draw();}));root.append(toolbar,list);
+  const changed=()=>onChange(actions);
+  function draw(){
+    list.replaceChildren();
+    if(!actions.length){list.append(node('p','nc-empty','操作がありません'));return;}
+    for(const [index,action]of actions.entries()){
+      const row=node('section','nc-action');row.dataset.actionId=action.id||String(index);row.dataset.actionType=action.type;row.dataset.enabled=String(action.enabled!==false);
+      const heading=node('div','nc-action-heading');
+      heading.append(node('span','nc-order',String(index+1)),checkbox(action.enabled!==false,`操作 ${index+1} を有効にする`,value=>{action.enabled=value;row.dataset.enabled=String(value);changed();}),
+        select(ACTION_TYPES,action.type,`操作 ${index+1} の種類`,value=>{actions[index]={...newAction(value),id:action.id,name:action.name,enabled:action.enabled};changed();draw();}));
+      const name=input(action.name,`操作 ${index+1} の名前`,value=>{action.name=value;changed();});name.placeholder='操作名';name.classList.add('nc-action-name');heading.append(name);
+      const up=button('↑',`操作 ${index+1} を上へ`,()=>{[actions[index-1],actions[index]]=[actions[index],actions[index-1]];changed();draw();}),down=button('↓',`操作 ${index+1} を下へ`,()=>{[actions[index],actions[index+1]]=[actions[index+1],actions[index]];changed();draw();});up.disabled=index===0;down.disabled=index===actions.length-1;
+      heading.append(up,down,button('×',`操作 ${index+1} を削除`,()=>{actions.splice(index,1);changed();draw();}));row.append(heading);
+      const content=node('div','nc-action-content');row.append(content);
+      if(action.type==='assert')content.append(createAssertionEditor({rules:action.assertions,onChange:changed,context,api}));
+      else if(action.type==='wait'){
+        const delay=input(action.delayMs,`操作 ${index+1} の待機時間`,value=>{action.delayMs=Math.max(0,Number(value)||0);changed();});delay.type='number';delay.min='0';delay.max='2147483647';delay.step='1';content.append(field('待機時間 ms',delay));
+      }else if(action.type==='request'){
+        const requests=typeof api?.requests==='function'?api.requests():api?.requests||[];
+        const options=[['','リクエストを選択'],...requests.map(request=>[request.id,request.path||request.name||request.id])];
+        if(action.requestRef&&!requests.some(request=>request.id===action.requestRef))options.push([action.requestRef,'見つからないリクエスト']);
+        content.append(field('送信するリクエスト',select(options,action.requestRef,`操作 ${index+1} のリクエスト`,value=>{action.requestRef=value;changed();}),'nc-grow'),field('結果を保存する一次変数',input(action.resultVariable||'',`操作 ${index+1} の結果の変数名`,value=>{action.resultVariable=value;changed();})));
+      }else{
+        const settings=node('div','nc-action-target');
+        if(action.type==='set'||action.type==='extract'){
+          settings.append(field('保存先',select([['primary','一次変数'],['environment','環境変数'],['globals','Globals'],['data','共有データ']],action.target,`操作 ${index+1} の保存先`,value=>{action.target=value;changed();})),field('名前',input(action.key,`操作 ${index+1} の変数名`,value=>{action.key=value;changed();}),'nc-grow'));
+          if(action.type==='extract')settings.append(field('値がない場合',select([['error','エラー'],['keep','変更しない'],['empty','空文字にする']],action.missing||'error',`操作 ${index+1} の欠損時の処理`,value=>{action.missing=value;changed();})));
+        }else{
+          const parts=action.type==='requestEdit'?[['header','ヘッダー'],['query','クエリ'],['json','JSON本文'],['body','本文全体'],['url','URL'],['method','メソッド']]:[['json','JSON本文'],['body','本文全体'],['status','ステータス'],['header','ヘッダー']];
+          settings.append(field('変更する場所',select(parts,action.part,`操作 ${index+1} の変更箇所`,value=>{action.part=value;if(value==='status'){action.valueType='number';if(!action.value)action.value='200';}changed();draw();})));
+          if(['header','query','json'].includes(action.part))settings.append(field(action.part==='json'?'項目':'名前',input(action.key||'',`操作 ${index+1} の変更項目`,value=>{action.key=value;changed();}),'nc-grow'));
+        }
+        if(['set','extract'].includes(action.type)||['header','query','json'].includes(action.part)||action.type==='responseEdit'&&action.part==='body')settings.append(field('操作',select([['set','設定'],['remove','削除']],action.remove?'remove':'set',`操作 ${index+1} の設定・削除`,value=>{action.remove=value==='remove';changed();draw();})));
+        content.append(settings);
+        if(!action.remove)content.append(createValueEditor({value:action,onChange:changed,context,api,label:`操作 ${index+1} の値`}));
+      }
+      list.append(row);
+    }
+  }
+  draw();root.refresh=draw;return root;
+}
+
+export function createAssertionResults(assertions=[]) {
+  const root=node('div','nc-assertion-results'),heading=node('div','nc-results-heading'),passed=assertions.filter(row=>row.passed).length;
+  heading.append(node('strong','',`検証 ${passed} / ${assertions.length} 件成功`));root.append(heading);root.hidden=!assertions.length;
+  const scroll=node('div','nc-table-scroll'),table=node('table','nc-result-table'),head=node('thead'),header=node('tr');
+  for(const label of ['結果','検証','期待値','実際の値'])header.append(node('th','',label));head.append(header);table.append(head);
+  const body=node('tbody');for(const check of assertions){const row=node('tr');row.dataset.passed=String(check.passed);row.append(node('td','nc-result-state',check.passed?'成功':'失敗'),node('td','',check.name||check.path||'検証'),node('td','nc-result-value',display(check.expected)),node('td','nc-result-value',check.error||(!check.actualPresent?'値がありません':display(check.actual))));body.append(row);}table.append(body);scroll.append(table);root.append(scroll);return root;
+}

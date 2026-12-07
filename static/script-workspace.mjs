@@ -3,10 +3,11 @@ import {clone} from './core.mjs';
 import {newScript,ensureScripts,parseScriptInput,applyScriptWrites,validScriptData} from './scripts.mjs';
 import {createCodeEditor} from './code-editor.mjs';
 import {runScript} from './script-runner.mjs';
-import {makeScriptContext,createScriptHost,formatScriptValue} from './script-host.mjs';
+import {makeScriptContext,createScriptHost,formatScriptValue,scriptRequestCatalog} from './script-host.mjs';
 import {scriptEditorContext} from './script-editor-context.mjs';
 import {confirmAction} from './confirm-dialog.mjs';
 import {SCRIPT_API_SECTIONS,searchScriptAPI} from './script-api-reference.mjs';
+import {createActionEditor,createAssertionResults} from './no-code-editor.mjs';
 
 export function initScriptWorkspace(api) {
   const {$,element:el,button:btn,input,select,field,openItemMenu,bindContext,showModal,closeModal,persist,toast,primary}=api;
@@ -17,11 +18,11 @@ export function initScriptWorkspace(api) {
   function selected(){ensureScripts(w());if(!current())selectedId=w().scripts[0]?.id||'';return current();}
   function open(id){selectedId=id;paintedId='';api.openScripts();}
   function create(afterId=null,source='',suggestedName='新しいスクリプト',onCreate=null){
-    let name=suggestedName;
-    const box=field('スクリプト名',input(name,'スクリプト名',value=>name=value));
+    let name=suggestedName,mode=source?'javascript':'actions';
+    const box=el('div');box.append(field('スクリプト名',input(name,'スクリプト名',value=>name=value)),field('編集形式',select([['actions','操作を組み立てる'],['javascript','JavaScript']],mode,value=>mode=value)));
     showModal('スクリプトを作成',box,()=>{
       if(!name.trim())throw new Error('スクリプト名を入力してください。');
-      const script=newScript(name.trim());script.source=source;
+      const script=newScript(name.trim(),{mode});script.source=source;
       const at=w().scripts.findIndex(item=>item.id===afterId);
       w().scripts.splice(at>=0?at+1:w().scripts.length,0,script);
       changed();closeModal();onCreate?.(script);open(script.id);
@@ -51,7 +52,7 @@ export function initScriptWorkspace(api) {
     {label:'実行設定',run:()=>settings(script)},
     {label:'変更履歴',run:()=>api.showRevisions(`script:${script.id}`)},
     {label:'IDをコピー',run:()=>api.copyText(script.id)},
-    {label:'コードを書き出す',run:()=>downloadText(`${script.name}.js`,script.source,'text/javascript;charset=utf-8')},
+    script.mode==='actions'?{label:'操作を書き出す',run:()=>downloadText(`${script.name}.json`,JSON.stringify({kind:'minipost.actions',version:1,actions:script.actions||[]},null,2),'application/json;charset=utf-8')}:{label:'コードを書き出す',run:()=>downloadText(`${script.name}.js`,script.source,'text/javascript;charset=utf-8')},
     {label:'複製',run:()=>duplicate(script)},
     {label:'スクリプトを追加',run:()=>create(script.id)},
     {label:'削除',danger:true,run:()=>remove(script)}
@@ -103,13 +104,18 @@ export function initScriptWorkspace(api) {
     if(!script){const empty=el('div','workspace-empty');empty.append(el('h1','','スクリプト'),btn('スクリプトを作成',()=>create(),'button primary'));body.append(empty);return;}
     const heading=el('div','standalone-script-heading');
     const name=input(script.name,'スクリプト名',value=>{script.name=value;changed();api.renderSidebar();});name.className='standalone-script-name';
+    const mode=select([['actions','操作を組み立てる'],['javascript','JavaScript']],script.mode||'javascript',value=>{script.mode=value;script.actions||=[];changed();render(true);});mode.className='script-mode-selector';mode.setAttribute('aria-label','スクリプトの編集形式');
     const runButton=btn('実行',()=>run(script),'button primary');runButton.id='runStandaloneScript';runButton.title='実行（Ctrl / ⌘ + Enter）';
     const stop=btn('停止',()=>controllers.get(script.id)?.abort(),'button');stop.id='stopStandaloneScript';
     const state=el('span','standalone-script-status');state.id='standaloneScriptStatus';state.setAttribute('role','status');
     const actions=btn('⋯',event=>openItemMenu(event.currentTarget,[...menu(script),null,{label:'共有データ',run:sharedData},{label:'APIリファレンス',run:reference}]),'icon-button');actions.setAttribute('aria-label','スクリプトの操作');
-    heading.append(name,state,runButton,stop,actions);body.append(heading);
+    heading.append(name,mode,state,runButton,stop,actions);body.append(heading);
     const grid=el('div','standalone-script-grid'),code=el('section','standalone-script-code');
-    code.append(createCodeEditor({value:script.source,language:'javascript',intellisense:true,intelligenceContext:()=>scriptEditorContext(w(),primary,{script,ribbonOwner:api.active?.()}),label:'スクリプトのコード',onChange:value=>{script.source=value;changed();}}).element);
+    grid.dataset.mode=script.mode||'javascript';
+    if(script.mode==='actions')code.append(createActionEditor({actions:script.actions||=[],onChange:changed,
+      context:()=>{let payload;try{payload=parseScriptInput(script);}catch{}return makeScriptContext(w(),primary,{input:payload,scriptId:script.id,ribbonOwner:api.active?.()});},
+      api:{requests:()=>scriptRequestCatalog(w())}}));
+    else code.append(createCodeEditor({value:script.source,language:'javascript',intellisense:true,intelligenceContext:()=>scriptEditorContext(w(),primary,{script,ribbonOwner:api.active?.()}),label:'スクリプトのコード',onChange:value=>{script.source=value;changed();}}).element);
     const io=el('div','standalone-script-io'),inputSection=el('section','script-input-section'),inputHeading=el('div','script-section-heading');
     let editor;
     const fitInput=()=>editor?.element.style.setProperty('--script-input-lines',String(Math.max(3,String(script.input).split('\n').length)));
@@ -129,7 +135,8 @@ export function initScriptWorkspace(api) {
     const result=el('pre','standalone-script-result');result.id='standaloneScriptResult';result.tabIndex=0;output.append(outputHeading,result);
     const logSection=el('section','script-log-section'),logHeading=el('div','script-section-heading'),log=el('pre','standalone-script-log');log.id='standaloneScriptLog';log.tabIndex=0;
     logHeading.append(el('h2','','ログ'),btn('コピー',()=>api.copyText(log.textContent),'text-button'));logSection.append(logHeading,log);
-    io.append(inputSection,output,logSection);grid.append(code,io);body.append(grid);paintResult();
+    const checks=el('section','script-check-results');checks.id='standaloneScriptChecks';
+    io.append(inputSection,output,checks,logSection);grid.append(code,io);body.append(grid);paintResult();
   }
   function paintResult(){
     if(api.side()!=='scripts')return;
@@ -142,11 +149,12 @@ export function initScriptWorkspace(api) {
     const log=$('standaloneScriptLog'),atBottom=log.scrollTop+log.clientHeight>=log.scrollHeight-12;
     log.closest('.script-log-section').hidden=!entry.logs.length;
     log.textContent=entry.logs.map(line=>`${line.level==='warn'?'WARN ':line.level==='error'?'ERROR ':''}${line.message}`).join('\n');if(atBottom)log.scrollTop=log.scrollHeight;
+    const checks=$('standaloneScriptChecks');checks.hidden=!entry.assertions?.length;checks.replaceChildren(createAssertionResults(entry.assertions||[]));
   }
   function scheduleLog(){if(logFrame)return;logFrame=requestAnimationFrame(()=>{logFrame=0;paintResult();});}
   async function run(script=current()){
     if(!script||controllers.has(script.id))return;
-    const record={state:'running',logs:[],result:undefined,error:''};results.set(script.id,record);
+    const record={state:'running',logs:[],assertions:[],result:undefined,error:''};results.set(script.id,record);
     const control=new AbortController();controllers.set(script.id,control);api.runningChanged();paintResult();
     const target=w(),environmentId=target.environmentId,environment=target.environments.find(env=>env.id===environmentId);
     try{
@@ -154,13 +162,13 @@ export function initScriptWorkspace(api) {
       const ribbonOwner=api.active?.();
       const context=makeScriptContext(target,primary,{input:payload,scriptId:script.id,environmentId,ribbonOwner});
       const host=createScriptHost({workspace:target,primary,environmentId,filesFor:api.filesFor,getResponses:api.getResponses,runRelation:api.runScriptRelation,onResponse:api.recordResponse});
-      const output=await runScript(snapshot.source,context,{signal:control.signal,timeoutMs:snapshot.timeoutMs,onCall:host,onLog:line=>{record.logs.push(line);scheduleLog();}});
+      const output=await runScript(snapshot.source,context,{signal:control.signal,timeoutMs:snapshot.timeoutMs,onCall:host,onLog:line=>{record.logs.push(line);scheduleLog();},onAssertion:row=>{record.assertions.push(row);scheduleLog();}});
       if(control.signal.aborted)throw new DOMException('スクリプトを停止しました。','AbortError');
       if(w()!==target)throw new Error('ワークスペースが変更されたため、処理結果を反映できません。');
       const saved=applyScriptWrites(target,primary,environment,output);if(saved)persist();
-      record.state='success';record.result=output.result;record.logs=output.logs || record.logs;
+      record.state='success';record.result=output.result;record.logs=output.logs || record.logs;record.assertions=output.assertions||record.assertions;
       api.workspaceChanged?.(output);
-    }catch(error){record.state=error.name==='AbortError'?'stopped':'error';record.error=error.message;if(error.logs?.length)record.logs=error.logs;}
+    }catch(error){record.state=error.name==='AbortError'?'stopped':'error';record.error=error.message;if(error.logs?.length)record.logs=error.logs;if(error.assertions)record.assertions=error.assertions;}
     finally{controllers.delete(script.id);api.runningChanged();paintResult();}
   }
   function keydown(event){

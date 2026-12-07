@@ -5,6 +5,8 @@ import {validRibbonWorkspace, listRibbonControls, resolveRibbon, resolveRibbonCo
 import {walkRelationSteps} from './relations.mjs';
 import {visitRequestRelations,validRelationDefinition,validRelationSteps} from './relation-requests.mjs';
 import {isPackedWorkspaceBundle, unpackWorkspaceBundle} from './workspace-codec.mjs';
+import {visitNoCodeScripts} from './no-code-references.mjs';
+import {validateActions} from './no-code-actions.mjs';
 export const BUNDLE_KIND = 'minipost.workspace';
 export const BUNDLE_VERSION = 1;
 const safeClone = value => clone(value ?? null);
@@ -37,9 +39,24 @@ function validItems(items, depth = 0) {
   return items.every(item => record(item) && validId(item._mpId) && typeof item.name === 'string' &&
     (Array.isArray(item.item) ? validItems(item.item, depth + 1) : request(item.request)));
 }
+function validScriptRevisionActions(map){
+  if(map==null)return true;
+  if(!record(map))return false;
+  for(const [key,entries] of Object.entries(map))if(key.startsWith('script:')){
+    if(!Array.isArray(entries))return false;
+    for(const entry of entries){
+      if(!record(entry))return false;
+      for(const value of [entry.value,entry.before,entry.after])if(record(value)){
+        if(value.mode!==undefined&&!['actions','javascript'].includes(value.mode))return false;
+        try{if(value.mode==='actions'||value.actions!==undefined)validateActions(value.actions);}catch{return false;}
+      }
+    }
+  }
+  return true;
+}
 function validRevisions(map) {
   if (map == null) return true;
-  if (!record(map)) return false;
+  if (!record(map)||!validScriptRevisionActions(map)) return false;
   for (const [key, entries] of Object.entries(map)) {
     if (key !== 'globals' && !/^(?:environment|collection|folder|request|draft|relation|script):[^:]+(?::[^:]+)?$/.test(key)) return false;
     if (!Array.isArray(entries) || !entries.every(entry => record(entry) && (record(entry.value) || (Object.hasOwn(entry, 'before') && Object.hasOwn(entry, 'after'))))) return false;
@@ -214,6 +231,7 @@ export function mergeWorkspace(into, source) {
     if ((workspace.scripts !== undefined && !validScripts(workspace.scripts)) ||
       (workspace.scriptData !== undefined && !validScriptData(workspace.scriptData)) ||
       (workspace.scriptBindings !== undefined && !validScriptBindings(workspace.scriptBindings))) throw new Error('スクリプトまたはスクリプトデータの形式が不正です。');
+    if(!validScriptRevisionActions(workspace.revisions)||!validScriptRevisionActions(workspace.settingHistory))throw new Error('保存されたスクリプトの変更履歴の形式が不正です。');
     if (!validRibbonWorkspace(workspace)) throw new Error('リボンの形式が不正です。');
     if (!validRelations(workspace.relations)) throw new Error('リレーションの形式が不正です。');
     visitRequestRelations(workspace,relation=>{if(!validRelationDefinition(relation))throw new Error('リレーションの形式が不正です。');});
@@ -234,6 +252,28 @@ export function mergeWorkspace(into, source) {
     for (const key of ['beforeScriptId','afterScriptId']) if (request._minipost[key]) request._minipost[key] = remap(request._minipost[key]);
   };
   const imported = safeClone(source);
+  const requestReferences=new Map(),requestAliases=new Map();
+  function addRequest(reference,aliases){
+    requestReferences.set(reference,reference);
+    for(const alias of aliases)if(alias){if(!requestAliases.has(alias))requestAliases.set(alias,reference);else if(requestAliases.get(alias)!==reference)requestAliases.set(alias,null);}
+  }
+  function catalogRequests(items,collection,path=[]){for(const item of items||[]){
+    const names=[...path,item.name];
+    if(item.request)addRequest(`${collection._mpId}:${item._mpId}`,[item._mpId,item.name,[collection.info?.name,...names].join(' / ')]);
+    if(item.item)catalogRequests(item.item,collection,names);
+  }}
+  for(const collection of source.collections||[])catalogRequests(collection.item,collection);
+  for(const tab of source.tabs||[])if(!requestReferences.has(`${tab.collectionId}:${tab.itemId}`))addRequest(`draft:${tab.id}`,[tab.id,tab.name]);
+  visitNoCodeScripts(imported,script=>{
+    for(const action of script.actions||[]){
+      if(action.type!=='request'||!action.requestRef)continue;
+      const reference=requestReferences.get(action.requestRef)||requestAliases.get(action.requestRef)||action.requestRef;
+      const parts=reference.split(':');
+      // Missing declarative references receive new identities too, so a merged
+      // test can never send an unrelated request already in this workspace.
+      action.requestRef=parts.length===2&&parts.every(Boolean)?parts[0]==='draft'?`draft:${remap(parts[1])}`:`${remap(parts[0])}:${remap(parts[1])}`:`missing:${remap('no-code-request:'+reference)}`;
+    }
+  });
   const references=scriptReferences(imported.scripts || [],remap),sourceBindings=imported.scriptBindings || {},bindingIds=new Map(),bindings={};
   const originalRibbons={ribbons:safeClone(imported.ribbons || []),activeRibbonId:imported.activeRibbonId || ''};
   const ribbonRefs=ribbonReferences(originalRibbons,remap),sourceRibbonBindings=imported.ribbonBindings || {},ribbonBindings={};

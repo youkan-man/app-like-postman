@@ -523,7 +523,12 @@ export interface EnvironmentsAPI extends EntityValues<EnvironmentLookup, Environ
   active(): Environment | null;
   activate(reference: EnvironmentRef | null): string;
 }
-export interface SavedScript { id: string; name: string; source: string; input: string; inputFormat: 'json' | 'text'; timeoutMs: number; bindingId?: string; }
+export interface TestValue { source?: 'literal' | 'response' | 'primary' | 'variables' | 'input' | 'result' | 'data' | 'environment' | 'globals'; path?: string; value?: string; valueType?: 'text' | 'number' | 'boolean' | 'null' | 'json'; }
+export interface TestAssertion extends TestValue { id?: string; name?: string; enabled?: boolean; operator: 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte' | 'contains' | 'notContains' | 'exists' | 'missing' | 'empty' | 'notEmpty' | 'type'; }
+export interface AssertionResult { id: string; name: string; source: string; path: string; operator: string; expected?: JsonValue; actual?: JsonValue; actualPresent: boolean; passed: boolean; error?: string; phase?: 'before' | 'after'; actionId?: string; scriptId?: string; }
+export interface TestAssignment extends TestValue { id?: string; key: string; missing?: 'error' | 'keep' | 'empty'; remove?: boolean; }
+export interface ScriptAction extends TestValue { id?: string; name?: string; enabled?: boolean; type: 'assert' | 'set' | 'extract' | 'requestEdit' | 'responseEdit' | 'wait' | 'request'; assertions?: TestAssertion[]; target?: 'primary' | 'environment' | 'globals' | 'data'; key?: string; part?: 'url' | 'method' | 'header' | 'query' | 'json' | 'body' | 'status'; missing?: 'error' | 'keep' | 'empty'; remove?: boolean; delayMs?: number; requestRef?: RequestRef; resultVariable?: string; }
+export interface SavedScript { id: string; name: string; source: string; input: string; inputFormat: 'json' | 'text'; timeoutMs: number; bindingId?: string; mode?: 'javascript' | 'actions'; actions?: ScriptAction[]; }
 export interface CollectionItem {
   _mpId: string; name: string; request?: Request; settings?: RequestSettings;
   item?: CollectionItem[]; variable?: VariableRow[]; ribbonState?: RequestRibbonState;
@@ -576,14 +581,17 @@ export interface DraftsAPI extends EntityAPI<DraftLookup,Draft,RequestSpec> {
 }
 export interface RelationCondition { enabled: boolean; source: 'response' | 'primary' | 'variables' | 'result'; path: string; operator: 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte' | 'contains' | 'exists' | 'missing' | 'truthy' | 'falsy'; value?: string; }
 export interface RelationStep {
-  id: string; type?: 'request' | 'repeat' | 'forEach' | 'while' | 'if' | 'wait' | 'script' | 'break' | 'continue';
+  id: string; type?: 'request' | 'assert' | 'set' | 'extract' | 'repeat' | 'forEach' | 'while' | 'if' | 'wait' | 'script' | 'break' | 'continue';
   collectionId?: string; itemId?: string; draftId?: string; repeat?: number; delayMs?: number; intervalMs?: number;
   condition?: RelationCondition; onTrue?: string; onFalse?: string; steps?: RelationStep[]; elseSteps?: RelationStep[];
   source?: 'literal' | 'response' | 'primary' | 'variables' | 'result'; value?: string; path?: string; itemVariable?: string; indexVariable?: string; maxIterations?: number;
   scriptId?: string; inputFormat?: 'saved' | 'json' | 'text' | 'response'; input?: string; resultVariable?: string;
+  expectedStatus?: string; assertions?: TestAssertion[]; assignments?: TestAssignment[];
 }
-export interface Relation { id: string; name: string; repeat: number; intervalMs: number; maxExecutions: number; stopOnError: boolean; steps: RelationStep[]; environmentId?: string; }
-export interface RelationRun { id: string; relationId: string; name: string; environmentId?: string; environmentName?: string; status: 'running' | 'succeeded' | 'completed_with_errors' | 'failed' | 'cancelled'; startedAt: string; finishedAt?: string; error?: string; entries: Array<{ stepId: string; type: string; status: string; stepPath: string; requestName: string; iteration: number; httpStatus?: number; relationRun?: RelationRun; elapsed_ms?: number; error?: string; result?: unknown }> }
+export interface TestDataset { enabled: boolean; columns: string[]; rows: Array<{ id: string; name: string; enabled: boolean; values: Record<string,string> }>; }
+export interface TestCounts { passed: number; failed: number; cancelled: number; total: number; }
+export interface Relation { id: string; name: string; repeat: number; intervalMs: number; maxExecutions: number; stopOnError: boolean; steps: RelationStep[]; environmentId?: string; dataset?: TestDataset; }
+export interface RelationRun { id: string; relationId: string; name: string; environmentId?: string; environmentName?: string; status: 'running' | 'succeeded' | 'completed_with_errors' | 'failed' | 'cancelled'; startedAt: string; finishedAt?: string; error?: string; summary?: TestCounts & { assertions: { passed: number; failed: number; total: number }; cases: TestCounts }; cases?: Array<{ id: string; name: string; index: number; round: number; status: string; startedAt: string; finishedAt?: string; error?: string }>; entries: Array<{ stepId: string; type: string; status: string; stepPath: string; requestName: string; iteration: number; httpStatus?: number; relationRun?: RelationRun; elapsed_ms?: number; error?: string; result?: unknown; assertions?: AssertionResult[]; caseId?: string; caseName?: string; caseIndex?: number }> }
 export interface RelationsAPI extends EntityAPI<RelationLookup,Relation,Partial<Omit<Relation,'id'>> & { parent?: ParentRef }> { run(reference: KnownString<keyof RelationLookup & string> | RequestRef, options?: { environmentId?: KnownString<EnvironmentId> }): Promise<RelationRun>; }
 export interface RibbonCondition { mode: 'all' | 'any'; rules: Array<{ source: 'ribbon' | 'store' | 'environment' | 'globals' | 'variables'; key: string; operator: 'eq' | 'ne' | 'truthy' | 'falsy' | 'gt' | 'gte' | 'lt' | 'lte' | 'contains' | 'empty' | 'notEmpty'; value?: JsonValue }> }
 export interface RibbonAction { id: string; type: 'script' | 'set' | 'toggle' | 'activate'; scriptId?: string; target?: string; value?: JsonValue; when?: RibbonCondition | null; }

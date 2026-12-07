@@ -233,6 +233,7 @@ def main():
                 page.locator('#sidebarAdd').click()
                 page.get_by_role('menuitem', name='スクリプトを作成', exact=True).click()
                 page.locator('#modal').get_by_label('スクリプト名', exact=True).fill(name)
+                page.locator('#modal').get_by_label('編集形式', exact=True).select_option('javascript')
                 page.locator('#modalSubmit').click()
                 expect(page.locator('#modal')).not_to_be_visible()
                 page.get_by_label('スクリプトのコード', exact=True).fill(source)

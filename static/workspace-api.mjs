@@ -261,6 +261,9 @@ export function createWorkspaceModel(initial, {checkActive=()=>{},requestRef=nul
     for(const value of state.history||[])update(value.tab);
     for(const value of state.history||[])steps(value.tab?.request?.relation?.steps);
     for(const archive of [state.revisions,state.settingHistory])for(const values of Object.values(archive||{}))for(const value of values||[])for(const field of ['value','before','after'])steps((value[field]?.request||value[field])?.relation?.steps);
+    const updateActions=script=>{for(const action of script?.actions||[]){if(action.type!=='request'||typeof action.requestRef!=='string')continue;const parts=action.requestRef.split(':');if(parts.length===2&&parts[0]===entry.collectionId&&ids.has(parts[1]))action.requestRef=`${destination.collectionId}:${parts[1]}`;}};
+    for(const script of state.scripts||[])updateActions(script);
+    for(const archive of [state.revisions,state.settingHistory])for(const [key,values] of Object.entries(archive||{}))if(key.startsWith('script:'))for(const value of values||[])for(const field of ['value','before','after'])updateActions(value[field]);
     for(const node of nodes){const kind=Array.isArray(node.item)?'folder':'request',from=`${kind}:${entry.collectionId}:${node._mpId}`,to=`${kind}:${destination.collectionId}:${node._mpId}`;
       if(Object.hasOwn(state.revisions||{},to))throw new Error('移動先に同じIDの変更履歴があります。');
       if(Object.hasOwn(state.revisions||{},from)){field(state.revisions,to,state.revisions[from]);delete state.revisions[from];}
@@ -281,12 +284,65 @@ export function createWorkspaceModel(initial, {checkActive=()=>{},requestRef=nul
     if(settings.timeout_ms!==undefined&&(!Number.isFinite(settings.timeout_ms)||settings.timeout_ms<0))throw new TypeError('timeout_ms は0以上の数値で指定してください。');
   }
   const newRequest=()=>({method:'GET',url:{raw:'',query:[],variable:[]},header:[],body:{mode:'none',raw:''},auth:null});
-  function validateScript(script){if(!isId(script.id)||typeof script.name!=='string'||typeof script.source!=='string'||script.input!==undefined&&typeof script.input!=='string'||script.inputFormat!==undefined&&!['json','text'].includes(script.inputFormat)||script.timeoutMs!==undefined&&(!Number.isFinite(script.timeoutMs)||script.timeoutMs<0)||script.bindingId!==undefined&&script.bindingId!==''&&!isId(script.bindingId))throw new TypeError('スクリプトの形式が不正です。');}
+  // This model is also serialized into isolated Workers. Shape validation is
+  // deliberately self-contained; concrete values are checked before execution.
+  function validateTestValue(value){
+    if(!record(value)||value.source!==undefined&&!['literal','response','primary','variables','input','result','data','environment','globals'].includes(value.source)||value.valueType!==undefined&&!['text','number','boolean','null','json'].includes(value.valueType)||['path','value'].some(key=>value[key]!==undefined&&typeof value[key]!=='string'))throw new TypeError('値の参照元または形式が不正です。');
+  }
+  function validateTestRules(rules){
+    if(!Array.isArray(rules))throw new TypeError('検証条件は配列で指定してください。');
+    for(const rule of rules){
+      validateTestValue(rule);
+      if(['id','name'].some(key=>rule[key]!==undefined&&typeof rule[key]!=='string')||rule.enabled!==undefined&&typeof rule.enabled!=='boolean'||rule.operator!==undefined&&!['eq','ne','gt','gte','lt','lte','contains','notContains','exists','missing','empty','notEmpty','type'].includes(rule.operator))throw new TypeError('検証条件の形式が不正です。');
+    }
+  }
+  function validateTestAssignments(values){
+    if(!Array.isArray(values))throw new TypeError('値の割り当ては配列で指定してください。');
+    for(const value of values){validateTestValue(value);if(typeof value.key!=='string'||value.id!==undefined&&typeof value.id!=='string'||value.remove!==undefined&&typeof value.remove!=='boolean'||value.missing!==undefined&&!['error','keep','empty'].includes(value.missing))throw new TypeError('値の割り当ての形式が不正です。');}
+  }
+  function validateScriptActions(actions){
+    if(!Array.isArray(actions))throw new TypeError('操作は配列で指定してください。');
+    const ids=new Set();
+    for(const action of actions){
+      if(!record(action)||!['assert','set','extract','requestEdit','responseEdit','wait','request'].includes(action.type)||action.id!==undefined&&(typeof action.id!=='string'||!action.id||ids.has(action.id))||action.name!==undefined&&typeof action.name!=='string'||action.enabled!==undefined&&typeof action.enabled!=='boolean'||action.remove!==undefined&&typeof action.remove!=='boolean')throw new TypeError('操作の形式が不正です。');
+      if(action.id)ids.add(action.id);
+      if(action.type==='assert')validateTestRules(action.assertions);
+      else if(['set','extract','requestEdit','responseEdit'].includes(action.type)){
+        validateTestValue(action);
+        if(action.key!==undefined&&typeof action.key!=='string')throw new TypeError('操作対象の名前は文字列で指定してください。');
+        if(['set','extract'].includes(action.type)){
+          validateTestAssignments([action]);if(!['primary','environment','globals','data'].includes(action.target))throw new TypeError('変数の保存先が不正です。');
+        }
+        if(action.type==='requestEdit'&&!['url','method','header','query','json','body'].includes(action.part)||action.type==='responseEdit'&&!['status','header','json','body'].includes(action.part))throw new TypeError('編集する項目が不正です。');
+      }else if(action.type==='wait'){
+        if(!Number.isFinite(action.delayMs)||action.delayMs<0||action.delayMs>2147483647)throw new TypeError('待機時間が不正です。');
+      }else if(typeof action.requestRef!=='string'||action.resultVariable!==undefined&&typeof action.resultVariable!=='string')throw new TypeError('送信するリクエストの指定が不正です。');
+    }
+  }
+  function validateScript(script){
+    if(!isId(script.id)||typeof script.name!=='string'||typeof script.source!=='string'||script.input!==undefined&&typeof script.input!=='string'||script.inputFormat!==undefined&&!['json','text'].includes(script.inputFormat)||script.timeoutMs!==undefined&&(!Number.isFinite(script.timeoutMs)||script.timeoutMs<0)||script.bindingId!==undefined&&script.bindingId!==''&&!isId(script.bindingId)||script.mode!==undefined&&!['actions','javascript'].includes(script.mode))throw new TypeError('スクリプトの形式が不正です。');
+    if(script.mode==='actions'||script.actions!==undefined)validateScriptActions(script.actions);
+  }
   function validateRelationShape(relation){
     if(!record(relation)||!isId(relation.id)||typeof relation.name!=='string'||!Array.isArray(relation.steps))throw new TypeError('リレーションの形式が不正です。');
     if(relation.stopOnError!==undefined&&typeof relation.stopOnError!=='boolean'||relation.environmentId!==undefined&&typeof relation.environmentId!=='string')throw new TypeError('リレーションの実行設定が不正です。');
     for(const key of ['repeat','intervalMs','maxExecutions'])if(relation[key]!==undefined&&(!Number.isSafeInteger(relation[key])||relation[key]<(key==='repeat'?1:0)))throw new TypeError(`${key} は有効な整数で指定してください。`);
-    const ids=new Set();function steps(values,depth=0){if(!Array.isArray(values)||depth>32)throw new TypeError('ステップの入れ子が不正です。');for(const step of values){if(!record(step)||!isId(step.id)||ids.has(step.id))throw new TypeError('ステップIDが不正または重複しています。');ids.add(step.id);if(step.type!==undefined&&!['request','repeat','forEach','while','if','wait','script','break','continue'].includes(step.type))throw new TypeError('ステップの種類が不正です。');if(step.steps!==undefined)steps(step.steps,depth+1);if(step.elseSteps!==undefined)steps(step.elseSteps,depth+1);}}steps(relation.steps);
+    if(relation.dataset!==undefined){
+      const dataset=relation.dataset;
+      if(!record(dataset)||typeof dataset.enabled!=='boolean'||!Array.isArray(dataset.columns)||dataset.columns.some(value=>typeof value!=='string')||!Array.isArray(dataset.rows))throw new TypeError('試験データの形式が不正です。');
+      const ids=new Set();for(const row of dataset.rows){if(!record(row)||typeof row.id!=='string'||!row.id||ids.has(row.id)||typeof row.name!=='string'||typeof row.enabled!=='boolean'||!record(row.values)||Object.values(row.values).some(value=>typeof value!=='string'))throw new TypeError('試験データ行の形式が不正です。');ids.add(row.id);}
+    }
+    const ids=new Set();function steps(values,depth=0){
+      if(!Array.isArray(values)||depth>32)throw new TypeError('ステップの入れ子が不正です。');
+      for(const step of values){
+        if(!record(step)||!isId(step.id)||ids.has(step.id))throw new TypeError('ステップIDが不正または重複しています。');ids.add(step.id);
+        if(step.type!==undefined&&!['request','assert','set','extract','repeat','forEach','while','if','wait','script','break','continue'].includes(step.type))throw new TypeError('ステップの種類が不正です。');
+        if(step.expectedStatus!==undefined&&typeof step.expectedStatus!=='string')throw new TypeError('期待HTTPステータスは文字列で指定してください。');
+        if(step.assertions!==undefined||step.type==='assert')validateTestRules(step.assertions);
+        if(step.assignments!==undefined||['set','extract'].includes(step.type))validateTestAssignments(step.assignments);
+        if(step.steps!==undefined)steps(step.steps,depth+1);if(step.elseSteps!==undefined)steps(step.elseSteps,depth+1);
+      }
+    }steps(relation.steps);
   }
   const ribbonKey=value=>typeof value==='string'&&/^[\p{L}_][\p{L}\p{N}_-]*$/u.test(value)&&!['__proto__','constructor','prototype'].includes(value);
   function controlValue(control,value){

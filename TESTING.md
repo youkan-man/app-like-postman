@@ -50,6 +50,10 @@ Docker試験は同梱Composeを使い、試験用のコンテナ名・公開ポ�
 
 ## ワークスペース拡張
 
+ノーコードAPI試験は `tests/test-assertions.test.mjs`、`tests/no-code-scripts.test.mjs`、`tests/no-code-relations.test.mjs` で型付き比較・全条件の記録・加工後レスポンス・失敗時ロールバック・期待4xx・複数ケース・停止時の変数復元を確認します。`tests/no-code-persistence.test.mjs` と `tests/no-code-references.test.mjs` は全体保存・インポート・復元可能な履歴・移動・下書き登録時の参照追従、`tests/test-dataset.test.mjs` と `tests/test-report.test.mjs` はCSVとJSON／JUnitの内容を検証します。
+
+`python tests/ui_no_code_testing.py` は通常HTTPオリジンと分離Workerを使い、画面で作成した操作スクリプト、Login→token抽出→認証付きAPI、正常200／想定401のCSVケース、再利用スクリプト、期待値の不一致、再読込、実行停止、結果ダウンロードを確認します。1440／390／320pxの画面と寸法を `ARTIFACT_DIR/no-code-testing/` に保存します。GitHub ActionsとLocal Relayの両方で実行し、inlineモードによる代用はしません。
+
 `node --test tests/*.test.mjs` は一次変数、JSON Pointer、スクリプト適用順、リレーションの反復・条件・中断・参照検証・バックアップを含みます。`python tests/ui_automation.py` は新規作成、階層挿入、環境のページ編集、本文ハイライト、スクリプト、受信後抽出、リレーションを実ブラウザとEcho HTTPで確認し、デスクトップ／モバイル画像を残します。既存の全ブラウザスイートも実行します。
 
 リレーションは空のループ領域、既存ステップを囲む・階層間の移動・外へ出す・キーボード操作・実際のドラッグを検証し、保存した構造とHTTP／スクリプトの実行順を照合します。デスクトップと320pxの画像で、子の処理が親ブロックの内側に収まることも確認します。

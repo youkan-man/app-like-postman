@@ -1,6 +1,10 @@
 /** Saved scripts can be edited at their point of use without changing pages. */
 import {createCodeEditor} from './code-editor.mjs';
 import {scriptEditorContext} from './script-editor-context.mjs';
+import {createActionEditor} from './no-code-editor.mjs';
+import {validateActions} from './no-code-actions.mjs';
+import {responseMetadata} from './runtime.mjs';
+import {scriptRequestCatalog} from './script-host.mjs';
 
 const editors=new Set();
 let observer=null;
@@ -13,6 +17,16 @@ export function updateSavedScriptSource(workspace,id,source,expectedSource){
   if(typeof expectedSource==='string'&&script.source!==expectedSource&&script.source!==source)
     throw new Error('別の操作でコードが更新されました。最新の内容を表示します。');
   const changed=script.source!==source;if(changed)script.source=source;
+  return {script,changed};
+}
+
+export function updateSavedScriptActions(workspace,id,actions,expectedActions){
+  validateActions(actions);
+  const script=workspace?.scripts?.find(item=>item.id===id);
+  if(!script)throw new Error('スクリプトがありません。');
+  const before=JSON.stringify(script.actions||[]),after=JSON.stringify(actions);
+  if(typeof expectedActions==='string'&&before!==expectedActions&&before!==after)throw new Error('別の操作で手順が更新されました。最新の内容を表示します。');
+  const changed=before!==after;if(changed)script.actions=structuredClone(actions);
   return {script,changed};
 }
 
@@ -40,8 +54,16 @@ export function createEmbeddedScriptEditor({workspace,primary,scriptId,persist=(
   const w=typeof workspace==='function'?workspace:()=>workspace;
   const reference=typeof scriptId==='function'?scriptId:()=>scriptId;
   const element=document.createElement('div');element.className='embedded-script-editor';
-  let boundWorkspace=w(),boundId=reference()||'',baseline='',available=false,disposed=false,deferred=false;
+  let boundWorkspace=w(),boundId=reference()||'',baseline='',actionsBaseline=null,available=false,disposed=false,deferred=false;
   const current=()=>w()?.scripts?.find(item=>item.id===reference());
+  const modeBar=document.createElement('div'),mode=document.createElement('select'),actionHost=document.createElement('div');
+  modeBar.className='embedded-script-mode';mode.className='script-mode-selector';mode.setAttribute('aria-label',`${label}の編集形式`);
+  for(const [value,text]of [['actions','操作を組み立てる'],['javascript','JavaScript']]){const option=document.createElement('option');option.value=value;option.textContent=text;mode.append(option);}
+  mode.onchange=()=>{
+    if(disposed||boundWorkspace!==w()||boundId!==reference()){refresh();return;}
+    const script=current();if(!script)return;script.mode=mode.value;script.actions||=[];refreshEmbeddedScriptEditors(w());persist();
+  };
+  modeBar.append(mode);element.append(modeBar);
   const editor=createCodeEditor({value:current()?.source||'',language:'javascript',label,readOnly:!current(),intellisense:true,
     intelligenceContext:()=>{
       const script=current();return intelligenceContext?intelligenceContext(script):scriptEditorContext(w(),primary,{script});
@@ -58,11 +80,30 @@ export function createEmbeddedScriptEditor({workspace,primary,scriptId,persist=(
     }
   });
   element.append(editor.element);
+  element.append(actionHost);
   const textarea=editor.textarea;
 
   function present(){
     element.dataset.scriptId=String(boundId);element.dataset.available=String(available);
     element.hidden=!available;
+  }
+  function actionContext(){
+    const script=current(),context=intelligenceContext?intelligenceContext(script):scriptEditorContext(w(),primary,{script});
+    let input;try{input=script?.inputFormat==='text'?script.input:JSON.parse(script?.input||'null');}catch{}
+    return {...context,input,response:context.response??(context.rawResponse?responseMetadata(context.rawResponse):null)};
+  }
+  function renderActions(script,rebound){
+    const serialized=JSON.stringify(script?.actions||[]);
+    if(!rebound&&serialized===actionsBaseline&&actionHost.firstChild)return;
+    actionsBaseline=serialized;const draft=structuredClone(script?.actions||[]),ownerWorkspace=boundWorkspace,ownerId=boundId;
+    actionHost.replaceChildren(createActionEditor({actions:draft,context:actionContext,api:{requests:()=>scriptRequestCatalog(w())},onChange:()=>{
+      if(disposed||!available)return;
+      if(ownerWorkspace!==w()||ownerId!==reference()||current()?.mode!=='actions'){refresh();return;}
+      try{
+        const result=updateSavedScriptActions(w(),ownerId,draft,actionsBaseline);actionsBaseline=JSON.stringify(result.script.actions||[]);
+        if(result.changed){refreshEmbeddedScriptEditors(w());persist();}
+      }catch(error){actionsBaseline=null;refresh();onError(error);}
+    }}));
   }
   function refresh(){
     if(disposed)return false;
@@ -72,6 +113,9 @@ export function createEmbeddedScriptEditor({workspace,primary,scriptId,persist=(
     if(editor.isComposing){deferred=true;return Boolean(script);}
     if(rebound){boundWorkspace=nextWorkspace;boundId=nextId;}
     available=Boolean(script);
+    const selectedMode=script?.mode||'javascript';mode.value=selectedMode;mode.disabled=!available;element.dataset.mode=selectedMode;
+    actionHost.hidden=selectedMode!=='actions';editor.element.hidden=selectedMode==='actions';
+    if(selectedMode==='actions')renderActions(script,rebound||available!==wasAvailable);
     editor.setReadOnly(!available);
     baseline=script?.source||'';
     editor.syncValue(baseline,{resetHistory:rebound||available!==wasAvailable});deferred=false;present();return available;
