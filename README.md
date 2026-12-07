@@ -1,8 +1,22 @@
 # MiniPost / app-like-postman
 
-Pythonバックエンド経由でHTTPリクエストを送る、Postman風のローカルワークベンチです。フロントエンドのビルド、外部CDN、Python追加パッケージは不要です。
+Pythonバックエンド経由でHTTPリクエストを送る、Postman風のローカルワークベンチです。デスクトップアプリとしての利用と、Python／Dockerでの起動に対応します。画面とスクリプトの辞書は同梱しており、外部CDNへの接続は不要です。
 
-## 起動
+## デスクトップアプリ
+
+[GitHub Releases](https://github.com/youkan-man/app-like-postman/releases/latest) から利用するOSの配布物をダウンロードします。Python・Docker・ブラウザの別途インストールは不要です。
+
+| OS | 配布形式 | 起動方法 |
+| --- | --- | --- |
+| Windows x64 | Setup `.exe`／Portable `.exe` | インストーラーで導入、またはPortable版を実行 |
+| macOS Apple Silicon／Intel | `.zip` | 展開した `MiniPost.app` をアプリケーションフォルダーへ移して起動 |
+| Linux x64 | `.AppImage`／`.tar.gz` | AppImageを実行可能にして起動、またはtar.gzを展開して実行 |
+
+アプリを起動すると通信処理も自動で開始し、終了すると停止します。データはアプリ専用のユーザーデータフォルダーに保存し、アプリの入れ替えでは削除しません。既存のブラウザ版からは **データ管理 → 全体エクスポート** で書き出し、デスクトップ版の **インポート** から取り込みます。
+
+配布物は未署名です。OSによって発行元の確認や起動時の警告が表示されます。保存先・更新・開発方法は [デスクトップ版の説明](docs/DESKTOP.md) を参照してください。
+
+## Python／Dockerで起動
 
 ```bash
 docker compose up -d --build

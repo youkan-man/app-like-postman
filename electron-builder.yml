@@ -1,0 +1,46 @@
+appId: io.github.youkanman.minipost
+productName: MiniPost
+asar: true
+npmRebuild: false
+directories:
+  output: release-build
+files:
+  - package.json
+  - desktop/*.cjs
+extraResources:
+  - from: dist/minipost-server
+    to: backend
+    filter:
+      - '**/*'
+publish: null
+win:
+  target:
+    - nsis
+    - portable
+  artifactName: MiniPost-${version}-windows-${arch}-setup.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  deleteAppDataOnUninstall: false
+portable:
+  artifactName: MiniPost-${version}-windows-${arch}-portable.${ext}
+mac:
+  target:
+    - zip
+  artifactName: MiniPost-${version}-macos-${arch}.${ext}
+  category: public.app-category.developer-tools
+  identity: '-'
+  hardenedRuntime: false
+  notarize: false
+linux:
+  target:
+    - AppImage
+    - tar.gz
+  executableName: minipost
+  artifactName: MiniPost-${version}-linux-${arch}.${ext}
+  category: Development
+appImage:
+  executableArgs: []
