@@ -1,0 +1,247 @@
+{
+  "kind": "minipost.workspace",
+  "version": 1,
+  "exported_at": "2026-12-07T02:41:03.760Z",
+  "workspace": {
+    "version": 2,
+    "collections": [
+      {
+        "info": {
+          "name": "Backup API",
+          "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+        },
+        "item": [
+          {
+            "name": "Echo backup",
+            "request": {
+              "method": "POST",
+              "url": {
+                "raw": "http://127.0.0.1:38597/echo",
+                "base": "http://127.0.0.1:38597/echo",
+                "hash": "",
+                "query": [],
+                "variable": [],
+                "_mpTextParts": true
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\"note\":\"initial\"}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              },
+              "header": []
+            },
+            "_mpId": "f0694a55-bc28-4850-9127-1171a254d496"
+          }
+        ],
+        "_mpId": "9e62e33d-1aa9-4234-96f9-bc6a69a88e9d"
+      }
+    ],
+    "environments": [
+      {
+        "name": "QA backup",
+        "_postman_variable_scope": "environment",
+        "values": [
+          {
+            "key": "key",
+            "value": "test-local-only",
+            "disabled": false
+          }
+        ],
+        "id": "bf5242d1-6315-4ae8-8791-fedfe40cce03"
+      }
+    ],
+    "globals": [],
+    "tabs": [],
+    "activeId": "",
+    "environmentId": "bf5242d1-6315-4ae8-8791-fedfe40cce03",
+    "history": [
+      {
+        "id": "f084f9f1-83f4-497e-9461-ed1c3b91c32e",
+        "at": "2026-12-07T02:41:03.406Z",
+        "tab": {
+          "id": "ed8909c2-b30d-4c54-9895-39e3b3cf4745",
+          "name": "Echo backup",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "http://127.0.0.1:38597/echo",
+              "base": "http://127.0.0.1:38597/echo",
+              "hash": "",
+              "query": [],
+              "variable": [],
+              "_mpTextParts": true
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"note\":\"initial\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": []
+          },
+          "settings": {
+            "verify_tls": false,
+            "follow_redirects": true,
+            "timeout_ms": 30000
+          },
+          "dirty": false,
+          "collectionId": "9e62e33d-1aa9-4234-96f9-bc6a69a88e9d",
+          "itemId": "f0694a55-bc28-4850-9127-1171a254d496"
+        },
+        "environmentId": "bf5242d1-6315-4ae8-8791-fedfe40cce03",
+        "environmentName": "QA backup",
+        "status": 200,
+        "elapsed_ms": 4,
+        "sent_requests": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:38597/echo",
+            "request_target": "/echo",
+            "headers": [
+              {
+                "key": "Host",
+                "value": "127.0.0.1:38597"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Connection",
+                "value": "close"
+              },
+              {
+                "key": "Content-Length",
+                "value": "18"
+              }
+            ],
+            "body_size": 18,
+            "body_mode": "text",
+            "body": "{\"note\":\"initial\"}",
+            "transmission": "sent",
+            "response_status": 200
+          }
+        ]
+      }
+    ],
+    "collapsed": [],
+    "theme": "light",
+    "relations": [],
+    "relationRuns": [],
+    "scripts": [],
+    "scriptData": {},
+    "scriptBindings": {},
+    "ribbons": [],
+    "activeRibbonId": "",
+    "ribbonBindings": {},
+    "revisions": {
+      "collection:9e62e33d-1aa9-4234-96f9-bc6a69a88e9d": [
+        {
+          "id": "9171c783-80f1-4e17-b1eb-8aed4e56f6dc",
+          "at": "2026-12-07T02:41:03.001Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "variable",
+            "auth"
+          ],
+          "value": {
+            "name": "Backup API",
+            "variable": [],
+            "auth": null
+          }
+        }
+      ],
+      "request:9e62e33d-1aa9-4234-96f9-bc6a69a88e9d:f0694a55-bc28-4850-9127-1171a254d496": [
+        {
+          "id": "135718a3-1dd6-4ca0-8817-3cfb45d4d022",
+          "at": "2026-12-07T02:41:03.001Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "request",
+            "settings"
+          ],
+          "value": {
+            "name": "Echo backup",
+            "request": {
+              "method": "POST",
+              "url": {
+                "raw": "http://127.0.0.1:38597/echo",
+                "base": "http://127.0.0.1:38597/echo",
+                "hash": "",
+                "query": [],
+                "variable": [],
+                "_mpTextParts": true
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\"note\":\"initial\"}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              },
+              "header": [],
+              "auth": null
+            },
+            "settings": {
+              "verify_tls": false,
+              "follow_redirects": true,
+              "timeout_ms": 30000
+            }
+          }
+        }
+      ],
+      "environment:bf5242d1-6315-4ae8-8791-fedfe40cce03": [
+        {
+          "id": "53c1f805-57ea-4c4d-9e69-e6512dadb84f",
+          "at": "2026-12-07T02:41:03.222Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "values"
+          ],
+          "value": {
+            "name": "QA backup",
+            "values": [
+              {
+                "key": "key",
+                "value": "test-local-only",
+                "disabled": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "activeRequest": {
+      "collectionId": "9e62e33d-1aa9-4234-96f9-bc6a69a88e9d",
+      "itemId": "f0694a55-bc28-4850-9127-1171a254d496"
+    }
+  },
+  "layout": {
+    "layout": null,
+    "sections": [
+      "params",
+      "headers",
+      "authorization",
+      "body",
+      "settings",
+      "scripts"
+    ],
+    "navigation": {
+      "editor": "all",
+      "sidebar": "collections",
+      "response": "pretty"
+    }
+  }
+}

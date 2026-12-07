@@ -1,0 +1,45 @@
+{
+  "branch": "main",
+  "cleanup_verified": true,
+  "ended_at": "2026-12-07T02:42:01.979448967Z",
+  "reason": "",
+  "repository": "youkan-man/app-like-postman",
+  "request_issue": 0,
+  "run_id": "lrci-2a86669c8445d960",
+  "source_sha": "ce369107140d14969ee09a16bc21b7d4980531df",
+  "started_at": "2026-12-07T02:28:06.239082044Z",
+  "status": "succeeded",
+  "version": 1,
+  "vms": {
+    "app": {
+      "status": "ready",
+      "phase": "released",
+      "sandbox_id": "sb-24a5f92af0d3",
+      "environment_id": "lrce-84fe73aadc6bbb7a7c281349",
+      "operation_id": "op-bea4d0ec0c78",
+      "progress_percent": 100,
+      "expires_at": "2026-12-07T03:49:53.446679Z",
+      "reused": true,
+      "retained": true,
+      "release_verified": true,
+      "source_generation": 4,
+      "ip": "10.240.0.103",
+      "port": 8080
+    },
+    "browser": {
+      "status": "ready",
+      "phase": "released",
+      "sandbox_id": "sb-4a5ab16c7a4a",
+      "environment_id": "lrce-d5c9bfed6d968c44c7513d41",
+      "operation_id": "op-a68811e73a7c",
+      "progress_percent": 100,
+      "expires_at": "2026-12-07T03:49:53.448473Z",
+      "reused": true,
+      "retained": true,
+      "release_verified": true,
+      "source_generation": 4,
+      "ip": "10.240.0.104",
+      "port": 18081
+    }
+  }
+}
