@@ -59,8 +59,10 @@ def main():
     legacy_revisions, count = re.subn(r'\n  remove\(key\) \{.*?\n  \}', '', current_revisions, count=1, flags=re.S)
     assert count == 1, 'Legacy fixture must remove the actual new RevisionStore API'
     current_studio = (proxy.STATIC_DIR/'studio.mjs').read_text()
-    legacy_studio, count = re.subn(r'(return \{primary,execute,rememberResponse,responseFor,transferResponse),forgetResponse,',
-                                 r'\1,', current_studio, count=1)
+    # Match the exported API itself so additions such as relationResponseFor do
+    # not invalidate the legacy fixture before the cache-update check starts.
+    legacy_studio, count = re.subn(r'(return\s*\{\s*primary\b[^{}]*?),\s*forgetResponse\s*(?=,)',
+                                 r'\1', current_studio, count=1)
     assert count == 1, 'Legacy fixture must remove the actual exported Studio deletion API'
     legacy = {'/revisions.mjs': legacy_revisions.encode(), '/studio.mjs': legacy_studio.encode()}
     counts, log, lock = Counter(), [], Lock()
