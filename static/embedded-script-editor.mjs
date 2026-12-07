@@ -57,6 +57,7 @@ export function createEmbeddedScriptEditor({workspace,primary,scriptId,persist=(
   let boundWorkspace=w(),boundId=reference()||'',baseline='',actionsBaseline=null,available=false,disposed=false,deferred=false;
   const current=()=>w()?.scripts?.find(item=>item.id===reference());
   const modeBar=document.createElement('div'),mode=document.createElement('select'),actionHost=document.createElement('div');
+  actionHost.className='embedded-script-actions';
   modeBar.className='embedded-script-mode';mode.className='script-mode-selector';mode.setAttribute('aria-label',`${label}の編集形式`);
   for(const [value,text]of [['actions','操作を組み立てる'],['javascript','JavaScript']]){const option=document.createElement('option');option.value=value;option.textContent=text;mode.append(option);}
   mode.onchange=()=>{

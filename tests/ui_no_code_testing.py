@@ -265,7 +265,39 @@ def main():
             expect(hook_checks.nth(0).locator('td').nth(3)).to_have_text('0')
             expect(hook_checks.nth(1).locator('td').nth(2)).to_have_text('false')
             expect(hook_checks.nth(1).locator('td').nth(3)).to_have_text('false')
-            capture('http-hook-checks-desktop')
+            # The code editor's fixed flex basis must not let action controls
+            # overflow their panel and overlap the execution log that follows.
+            def hook_layout():
+                return page.evaluate('''() => {
+                    const panel = document.querySelector('#script-panel-after');
+                    const embedded = panel.querySelector('.embedded-script-editor');
+                    const actions = embedded.querySelector('.nc-action-editor');
+                    const log = document.querySelector('#scriptLog');
+                    const fields = panel.closest('.editor-section-body');
+                    const rect = element => {const r = element.getBoundingClientRect(); return {top:r.top,bottom:r.bottom,height:r.height};};
+                    return {panel:rect(panel),embedded:rect(embedded),actions:rect(actions),
+                        lastAction:rect(actions.querySelector('.nc-action:last-child')),log:rect(log),
+                        scrollHeight:fields.scrollHeight,clientHeight:fields.clientHeight,overflow:getComputedStyle(fields).overflowY};
+                }''')
+
+            expect(page.locator('#scriptLog')).to_contain_text('PASS Typed zero')
+            for width, height, suffix in [(1440, 1000, 'desktop'), (390, 844, '390')]:
+                page.set_viewport_size({'width': width, 'height': height})
+                page.locator('#script-panel-after').evaluate('panel => panel.closest(".editor-section-body").scrollTop = 0')
+                page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+                geometry = hook_layout()
+                assert geometry['actions']['height'] > 100, geometry
+                assert geometry['embedded']['bottom'] >= geometry['actions']['bottom'] - 1, geometry
+                assert geometry['panel']['bottom'] >= geometry['embedded']['bottom'] - 1, geometry
+                assert geometry['log']['top'] >= max(geometry['panel']['bottom'], geometry['actions']['bottom'], geometry['lastAction']['bottom']) - 1, geometry
+                assert geometry['overflow'] in ('auto', 'scroll') and geometry['scrollHeight'] > geometry['clientHeight'], geometry
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+                capture('http-hook-checks-' + suffix)
+                page.locator('#scriptLog').scroll_into_view_if_needed()
+                expect(page.locator('#scriptLog')).to_be_in_viewport()
+                capture('http-hook-log-' + suffix)
+            page.set_viewport_size({'width': 1440, 'height': 1000})
+            page.locator('#script-panel-after').evaluate('panel => panel.closest(".editor-section-body").scrollTop = 0')
             assert saved()['collections'][0]['item'][0]['request']['_minipost']['afterScriptId'] == script_id
             passed('an action script selected as an HTTP after-hook runs and exposes typed expected/actual values in the response test tab')
             page.get_by_label('受信後に実行するスクリプト', exact=True).select_option('')

@@ -60,6 +60,12 @@
 .script-check-results{min-width:0;grid-column:1/-1;}
 .embedded-script-editor>.nc-action-editor{padding:2px 0;}
 .embedded-script-mode{display:flex;justify-content:flex-end;margin:0 0 5px;}
+/* Action forms keep their natural height in the request pane's existing
+   scroller. The code editor's 104px flex basis must not collapse these forms
+   and let the following execution log paint over their controls. */
+:root[data-editor-page=scripts] .script-phase-panel:has(>.embedded-script-editor[data-mode=actions]){display:block;flex:0 0 auto;min-height:auto;}
+:root[data-editor-page=scripts] .script-phase-panel>.embedded-script-editor[data-mode=actions]{display:block;flex:none;min-height:0;height:auto;}
+.embedded-script-actions{min-width:0;}
 @media(max-width:760px){.nc-action-content{align-items:stretch;}.nc-action-target,.nc-value-editor{flex-basis:100%;}.nc-action-heading>select{width:130px;}.standalone-script-grid[data-mode=actions]>.standalone-script-io{grid-template-columns:minmax(0,1fr);}.nc-action-name{max-width:100%;}}
 @media(max-width:480px){
  .standalone-script-heading{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;}
