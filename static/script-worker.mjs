@@ -2,14 +2,16 @@
 import {createWorkspaceModel,workspaceChanges,applyWorkspaceChanges} from './workspace-api.mjs';
 import {createScriptTools} from './script-tools.mjs';
 import {createRequestEditor} from './script-request.mjs';
+import {createAssertionEngine} from './test-assertions.mjs';
+import {createNoCodeActions} from './no-code-actions.mjs';
 
 /** The exact dependency bundle used by the opaque-origin browser Worker. */
 export function scriptExecutorSource() {
-  return `const createRequestEditor = ${createRequestEditor.toString()};\nconst applyWorkspaceChanges = ${applyWorkspaceChanges.toString()};\nconst workspaceChanges = ${workspaceChanges.toString()};\nconst createWorkspaceModel = ${createWorkspaceModel.toString()};\nconst createScriptTools = ${createScriptTools.toString()};\nconst executeScript = ${executeScript.toString()};`;
+  return `const createRequestEditor = ${createRequestEditor.toString()};\nconst applyWorkspaceChanges = ${applyWorkspaceChanges.toString()};\nconst workspaceChanges = ${workspaceChanges.toString()};\nconst createWorkspaceModel = ${createWorkspaceModel.toString()};\nconst createScriptTools = ${createScriptTools.toString()};\nconst createAssertionEngine = ${createAssertionEngine.toString()};\nconst createNoCodeActions = ${createNoCodeActions.toString()};\nconst executeScript = ${executeScript.toString()};`;
 }
 export async function executeScript(source, context = {}, options = {}) {
-  const logs = [], writes = {primary:[], environment:[], globals:[]}, dataWrites = [], ribbonWrites = [];
-  const {signal, onLog, onCall} = options;
+  const logs = [], assertions = [], writes = {primary:[], environment:[], globals:[]}, dataWrites = [], ribbonWrites = [];
+  const {signal, onLog, onCall, onAssertion} = options;
   let finished = false, omittedLogs = false;
   const copy = value => structuredClone(value);
   const abortError = () => new DOMException('スクリプトを停止しました。', 'AbortError');
@@ -48,6 +50,11 @@ export async function executeScript(source, context = {}, options = {}) {
     }
     emit({level, message:values.map(display).join(' ')});
   };
+  const recordAssertion = (entry,id) => {
+    const value={...copy(entry),scriptId:entry.scriptId||id||''};assertions.push(value);
+    try{const pending=onAssertion?.(copy(value));pending?.catch?.(()=>{});}catch{}
+    return value;
+  };
   function jsonValue(value, seen = new Set()) {
     if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
     if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -71,6 +78,7 @@ export async function executeScript(source, context = {}, options = {}) {
       ribbonScopeId:ctx.ribbonScopeId || null,environmentId:ctx.environmentId || ''}) : null;
     const workspaceBefore = model ? copy(model.state) : null;
     const tools = createScriptTools({signal,checkActive});
+    const noCode = createNoCodeActions({assertionEngine:createAssertionEngine(),checkActive});
     const same = (left, right, seen = new WeakMap()) => {
       if (Object.is(left, right)) return true;
       if (!left || !right || typeof left !== 'object' || typeof right !== 'object' || Array.isArray(left) !== Array.isArray(right)) return false;
@@ -364,7 +372,12 @@ export async function executeScript(source, context = {}, options = {}) {
       checkActive();
       if (typeof onCall !== 'function') throw new Error(`この実行環境では ${method} を利用できません。`);
       const variables = Object.fromEntries(Object.entries(maps).map(([kind, values]) => [kind, model&&kind!=='primary'?model.api[kind].toObject():copy(Object.fromEntries(values))]));
-      const result = await wait(onCall(method, copy(args), {signal,variables,primaryRows:copy(primaryRows),...(model?{workspace:copy(model.state),requestRef:ctx.requestRef || ctx.ribbonOwnerRef || null,ribbonScopeId}:{} )}));
+      let result;
+      try{result = await wait(onCall(method, copy(args), {signal,variables,primaryRows:copy(primaryRows),...(model?{workspace:copy(model.state),requestRef:ctx.requestRef || ctx.ribbonOwnerRef || null,ribbonScopeId}:{} )}));}
+      catch(error){
+        if(Array.isArray(error?.assertions)){for(const entry of error.assertions)recordAssertion(entry,ctx.scriptId);error._minipostAssertionsRecorded=true;}
+        throw error;
+      }
       checkActive();
       if((method==='relations.run'||method==='requests.send')&&result?.__minipostTransaction===true){
         if(!model)throw new Error('リレーション実行にはワークスペースが必要です。');
@@ -414,10 +427,20 @@ export async function executeScript(source, context = {}, options = {}) {
       };
       const ribbon = ribbonAPI(bindingId);
       const minipost = {...applicationAPI, scripts, ribbon};
+      if(caller?.mode==='actions'){
+        const output=await noCode.run(caller.actions,{
+          input,request,response,primary:vars,environment,globals,store,tools,requests:minipost.requests,
+          context:()=>({response,primary:copy(Object.fromEntries(maps.primary)),variables:vars.toObject(),input,
+            data:copy(currentData()),environment:environment.toObject(),globals:globals.toObject()}),
+          onAssertion:entry=>{recordAssertion(entry,id);log('test',`${entry.passed?'PASS':'FAIL'} ${entry.name}${entry.error?': '+entry.error:''}`);}
+        });
+        checkActive();return copy(output.result);
+      }
       const test = (name, fn) => {
         checkActive();
-        const pass = () => { log('test', 'PASS ' + name); };
-        const fail = error => { log('test', 'FAIL ' + name + ': ' + String(error?.message || error)); throw error; };
+        const resultRecord=passed=>({id:`${id||'script'}:${assertions.length+1}`,name:String(name),source:'script',path:'',operator:'test',expected:true,actual:passed,actualPresent:true,passed});
+        const pass = () => {recordAssertion(resultRecord(true),id);log('test', 'PASS ' + name);};
+        const fail = error => {recordAssertion({...resultRecord(false),...(error?.assertion||{}),error:String(error?.message||error)},id);log('test', 'FAIL ' + name + ': ' + String(error?.message || error));throw error;};
         let result;
         try { result = fn(); } catch (error) { return fail(error); }
         if (result && typeof result.then === 'function') {
@@ -426,6 +449,7 @@ export async function executeScript(source, context = {}, options = {}) {
         }
         pass();
       };
+      const expectationError=(message,actual,expected,operator)=>Object.assign(new Error(message),{assertion:{actual:copy(actual),expected:copy(expected),actualPresent:actual!==undefined,operator}});
       const pm = {
         variables:vars, environment, globals, request,
         requests:minipost.requests,relations:minipost.relations,
@@ -437,9 +461,9 @@ export async function executeScript(source, context = {}, options = {}) {
         } : null,
         test,
         expect:actual => ({to:{
-          equal:expected => {if (!Object.is(actual, expected)) throw new Error('Expected ' + text(actual) + ' to equal ' + text(expected));},
-          eql:expected => {if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error('Expected deep equality');},
-          include:expected => {if (!String(actual).includes(String(expected))) throw new Error('Expected value to include ' + text(expected));}
+          equal:expected => {if (!Object.is(actual, expected)) throw expectationError('Expected ' + text(actual) + ' to equal ' + text(expected),actual,expected,'eq');},
+          eql:expected => {if (!same(actual, expected)) throw expectationError('Expected deep equality',actual,expected,'eq');},
+          include:expected => {if (!String(actual).includes(String(expected))) throw expectationError('Expected value to include ' + text(expected),actual,expected,'contains');}
         }})
       };
       // Keep host bindings outside the user's lexical scope so ordinary local
@@ -453,7 +477,7 @@ export async function executeScript(source, context = {}, options = {}) {
     }
     const result = await wait(invoke(source, ctx.input, ctx.scriptId));
     checkActive();
-    const output = {ok:true, result, writes:copy(writes), dataWrites:copy(dataWrites), ribbonScopeId, ribbonWrites:copy(ribbonWrites), logs:copy(logs)};
+    const output = {ok:true, result, assertions:copy(assertions),writes:copy(writes), dataWrites:copy(dataWrites), ribbonScopeId, ribbonWrites:copy(ribbonWrites), logs:copy(logs)};
     if(model){
       model.validate();output.workspaceTransaction=true;output.workspaceWrites=workspaceChanges(workspaceBefore,model.state);
       const primaryBaseline=ctx.primaryCommitBaseline??ctx.primary??{};
@@ -479,10 +503,16 @@ export async function executeScript(source, context = {}, options = {}) {
     }
     return output;
   } catch (cause) {
+    if(Array.isArray(cause?.assertions)&&cause._minipostAssertionsRecorded!==true){
+      const withoutScript=value=>{const {scriptId,...rest}=value;return JSON.stringify(rest);};
+      const alreadyRecorded=cause.assertions.length<=assertions.length&&cause.assertions.every((entry,index)=>withoutScript(entry)===withoutScript(assertions[assertions.length-cause.assertions.length+index]));
+      if(!alreadyRecorded)for(const entry of cause.assertions)recordAssertion(entry,context.scriptId);
+    }
     const error = new Error(String(cause?.message ?? cause));
     error.name = cause?.name || 'Error';
     if (cause?.stack) error.stack = cause.stack;
     error.logs = copy(logs);
+    error.assertions = copy(assertions);
     throw error;
   } finally { finished = true; }
 }

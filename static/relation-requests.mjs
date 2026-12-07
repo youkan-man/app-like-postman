@@ -1,9 +1,13 @@
 /** Relations live in the same saved items and drafts as other request types. */
 import {SCHEMA,clone,uid,newRequest,isRelationRequest,normalizeRequest,walkItems,findItem} from './core.mjs';
-import {cloneRelationSteps,walkRelationSteps,RELATION_STEP_TYPES} from './relations.mjs';
+import {cloneRelationSteps,walkRelationSteps,RELATION_STEP_TYPES,validateRelationDataset} from './relations.mjs';
+import {remapNoCodeRequestReferences} from './no-code-references.mjs';
 
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const validId=value=>typeof value==='string'&&value.length>0&&!value.includes(':')&&value!=='__proto__';
+const stringFields=(value,fields)=>fields.every(key=>value[key]===undefined||typeof value[key]==='string');
+const validAssertions=value=>Array.isArray(value)&&value.every(rule=>record(rule)&&stringFields(rule,['id','name','source','path','operator','value','valueType'])&&(rule.enabled===undefined||typeof rule.enabled==='boolean'));
+const validAssignments=value=>Array.isArray(value)&&value.every(row=>record(row)&&typeof row.key==='string'&&stringFields(row,['id','source','path','value','valueType','missing'])&&(row.remove===undefined||typeof row.remove==='boolean'));
 
 /** Draft blocks may be incomplete, but their tree must always be safe to edit. */
 export function validRelationSteps(steps,ids=new Set(),depth=0) {
@@ -14,6 +18,9 @@ export function validRelationSteps(steps,ids=new Set(),depth=0) {
     const type=step.type||'request';
     if(!RELATION_STEP_TYPES.some(([value])=>value===type))return false;
     if(step.scriptId!==undefined&&typeof step.scriptId!=='string')return false;
+    if(step.expectedStatus!==undefined&&typeof step.expectedStatus!=='string')return false;
+    if(step.assertions!==undefined&&!validAssertions(step.assertions)||type==='assert'&&!validAssertions(step.assertions))return false;
+    if(step.assignments!==undefined&&!validAssignments(step.assignments)||['set','extract'].includes(type)&&!validAssignments(step.assignments))return false;
     const block=['repeat','forEach','while','if'].includes(type);
     if(block?!validRelationSteps(step.steps,ids,depth+1):step.steps!==undefined)return false;
     if(type==='if'?!validRelationSteps(step.elseSteps,ids,depth+1):step.elseSteps!==undefined)return false;
@@ -22,7 +29,8 @@ export function validRelationSteps(steps,ids=new Set(),depth=0) {
 }
 
 export function validRelationDefinition(relation) {
-  return record(relation)&&validId(relation.id)&&typeof relation.name==='string'&&validRelationSteps(relation.steps);
+  if(!record(relation)||!validId(relation.id)||typeof relation.name!=='string'||!validRelationSteps(relation.steps))return false;
+  try{return validateRelationDataset(relation.dataset,{complete:false});}catch{return false;}
 }
 
 export function newRelationRequest(name='新しいリレーション',definition={}) {
@@ -166,6 +174,7 @@ export function ensureRelationRequests(workspace) {
 export function remapRequestRelationReferences(workspace,update) {
   visitRequestRelations(workspace,relation=>walkRelationSteps(relation.steps,update));
   for(const relation of workspace.relations||[])walkRelationSteps(relation.steps,update);
+  remapNoCodeRequestReferences(workspace,update);
 }
 
 /** Saving a draft changes its address, including references in restorable copies. */

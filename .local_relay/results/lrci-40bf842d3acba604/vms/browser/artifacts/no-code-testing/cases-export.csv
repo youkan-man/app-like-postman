@@ -1,0 +1,3 @@
+﻿mode,expectedStatus,expectedName
+valid,200,Alice
+expired,401,Denied

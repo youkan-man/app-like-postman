@@ -57,12 +57,15 @@ export function createScriptRelationRunner({filesFor=()=>({}),requestFor=()=>nul
           throwIfAborted(signal);
           if(Object.hasOwn(output,'request')||Object.hasOwn(output,'response'))throw new Error('リレーションのスクリプトではリクエスト・レスポンスを書き換えられません。');
           onVariables(applyScriptWrites(workspace,primary,environment(),output),output);rememberLogs({...output,phase:'relation'});return output;
-        }catch(error){rememberLogs({phase:'relation',logs:error.logs||[],error:error.message});throw error;}
+        }catch(error){rememberLogs({phase:'relation',logs:error.logs||[],assertions:error.assertions||[],error:error.message});throw error;}
       }
     });
     if(!context.captureFailure){
-      if(result.status==='cancelled')throw new DOMException(result.error||'リレーションを停止しました。','AbortError');
-      if(result.status==='failed')throw Object.assign(new Error(result.error||'リレーションの実行に失敗しました。'),{logs});
+      const assertions=[];
+      const collect=entries=>{for(const entry of entries){assertions.push(...clone(entry.assertions||[]));if(entry.relationRun)collect(entry.relationRun.entries||[]);}};
+      collect(result.entries);
+      if(result.status==='cancelled')throw Object.assign(new DOMException(result.error||'リレーションを停止しました。','AbortError'),{logs,assertions});
+      if(result.status==='failed')throw Object.assign(new Error(result.error||'リレーションの実行に失敗しました。'),{logs,assertions});
       throwIfAborted(signal);
     }
     workspace.relationRuns||=[];workspace.relationRuns.push(clone(result));

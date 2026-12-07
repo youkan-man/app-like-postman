@@ -22,6 +22,8 @@ import {RequestSession} from './request-session.mjs';
 import {bindListSelection} from './list-selection.mjs';
 import {ensureScripts} from './scripts.mjs';
 import {ensureRibbons} from './ribbons.mjs';
+import {createAssertionResults} from './no-code-editor.mjs';
+import {relationRunJson,relationRunJUnit} from './test-report.mjs';
 
 const $ = id => document.getElementById(id);
 let workbench, studio, historyView, listSelection, selectedHistoryEntry = null;
@@ -59,7 +61,7 @@ function normalizeNavigation(value) {
   const allowed = {
     editor: ['all','params','headers','authorization','body','settings','scripts'],
     sidebar: ['collections','environments','history','scripts','ribbons'],
-    response: ['pretty','raw','headers','cookies','preview']
+    response: ['pretty','raw','headers','cookies','preview','tests']
   };
   return Object.fromEntries(Object.entries(allowed).map(([key, values]) => [key, values.includes(value?.[key]) ? value[key] : values[0]]));
 }
@@ -1093,8 +1095,10 @@ function currentResponse() {
   return result || (isRelationRequest(tab.request) ? studio?.relationResponseFor(tab) : null);
 }
 function responseText(result, mode = responseView) {
-  if (!result) return ''; if (result.error) return result.error;
+  if (!result) return '';
   if (result.type === 'relation') return JSON.stringify(result.run, null, 2);
+  if (mode === 'tests') return JSON.stringify(result.assertions || [], null, 2);
+  if (result.error) return result.error;
   if (mode === 'headers') return (result.headers || []).map(h => `${h.key}: ${h.value}`).join('\n');
   if (mode === 'cookies') return (result.headers || []).filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value).join('\n');
   if (result.body_encoding === 'base64') return `[binary · ${result.content_type || 'application/octet-stream'}]\n\n${result.body}`;
@@ -1132,6 +1136,8 @@ function renderResponse() {
   const relation = result ? result.type === 'relation' : isRelationRequest(active().request);
   const receiving=requests.has(active().id);
   document.querySelector('.response-toolbar').hidden = relation;
+  $('downloadResponse').textContent=relation?'結果を保存 ▾':'保存';
+  $('downloadResponse').setAttribute('aria-label',relation?'試験結果を保存':'レスポンスを保存');
   for (const id of ['wrapResponse','extractResponse','responseActions']) $(id).hidden = relation;
   if (relation) {
     responsePreview = null;
@@ -1148,6 +1154,9 @@ function renderResponse() {
     return;
   }
   root.setAttribute('aria-label','受信データ');
+  const checks=result?.assertions||[],testsTab=$('response-tab-tests');
+  testsTab.hidden=!checks.length;testsTab.textContent=checks.length?`検証 ${checks.filter(check=>check.passed).length}/${checks.length}`:'検証';
+  if(responseView==='tests'&&!checks.length&&!receiving)responseView='pretty';
   if(result&&!receiving&&!responsePresentationApplied.has(result)){
     responsePresentationApplied.add(result);
     if(['pretty','raw','headers','cookies','preview'].includes(result.response_view)){responseView=result.response_view;saveNavigation();}
@@ -1170,11 +1179,13 @@ function renderResponse() {
   $('responseStatus').className = 'response-status'; $('responseTime').textContent = ''; $('responseSize').textContent = '';
   if (requests.has(active().id)) {$('responseStatus').textContent = 'Sending…'; root.append(createTransferView(transfers.get(active().id))); return;}
   if (!result) {$('responseStatus').textContent = '未送信'; return;}
-  if (result.error) {$('responseStatus').textContent = result.cancelled ? 'CANCELLED' : result.errorTitle || 'ERROR'; $('responseStatus').classList.add('error'); root.append(codeView(result.error)); return;}
+  if (result.error) {$('responseStatus').textContent = result.cancelled ? 'CANCELLED' : result.errorTitle || 'ERROR'; $('responseStatus').classList.add('error'); root.append(responseView==='tests'&&checks.length?createAssertionResults(checks):codeView(result.error)); return;}
   $('responseStatus').textContent = `${result.status} ${result.status_text || ''}`;
   $('responseStatus').classList.add(result.status < 400 ? 'good' : 'error'); $('responseTime').textContent = `${result.elapsed_ms} ms`; $('responseSize').textContent = bytes(result.size);
   const search = $('responseSearch').value;
-  if (responseView === 'headers' || responseView === 'cookies') {
+  if (responseView === 'tests') {
+    root.append(createAssertionResults(checks.filter(check=>!search||`${check.name} ${check.path} ${JSON.stringify(check.expected)} ${JSON.stringify(check.actual)} ${check.error||''}`.toLowerCase().includes(search.toLowerCase()))));
+  } else if (responseView === 'headers' || responseView === 'cookies') {
     let entries = result.headers || []; if (responseView === 'cookies') entries = entries.filter(h => h.key.toLowerCase() === 'set-cookie');
     entries = entries.filter(h => `${h.key} ${h.value}`.toLowerCase().includes(search.toLowerCase()));
     if (!entries.length) {root.append(emptyResponse(responseView === 'cookies' ? 'Set-Cookieはありません' : '該当するヘッダーはありません', '')); return;}
@@ -1209,7 +1220,7 @@ async function sendRequest() {
   } catch (error) {
     const cancelled = error.name === 'AbortError';
     const result = relation ? {type:'relation',run:{...(responses.get(tab.id)?.run || {}),relationId:snapshot.request.relation.id,name:snapshot.name,status:cancelled?'cancelled':'failed',entries:responses.get(tab.id)?.run?.entries||[],error:error.message},received_at:new Date().toISOString()}
-      : {error: cancelled ? '受信を中止しました。送信先ですでに開始した処理は取り消せません。' : error.message, cancelled, errorTitle: error.title};
+      : {error: cancelled ? '受信を中止しました。送信先ですでに開始した処理は取り消せません。' : error.message, cancelled, errorTitle: error.title,assertions:error.assertions||[]};
     if (requestSession.get(tab.id)) responses.set(tab.id,result);
     if (!cancelled || relation) {workspace.history.push(historyEntry(canonicalRequestSnapshot(snapshot), relation ? result : error, historyContext)); persist();}
   } finally {transfer?.finish(); requests.delete(tab.id); if (active().id === tab.id) {renderRequestFooter(); renderResponse();} else studio.refreshRunningState(); renderSidebar();}
@@ -1272,9 +1283,18 @@ bindTabStrip($('responseTabs'), '[role="tab"]');
 bindTabStrip($('sidebarTabs'), '[role="tab"]');
 $('responseSearch').oninput = () => {clearTimeout(responseSearchTimer); responseSearchTimer = setTimeout(renderResponse, 180);};
 $('copyResponse').onclick = async () => {const value = responseText(currentResponse()); if (!value) return toast('コピーする結果がありません。'); await copyText(value);};
-$('downloadResponse').onclick = () => {
-  const result = currentResponse(); if (!result || result.error) return toast('保存する結果がありません。');
-  if (result.type === 'relation') return exportFile(`${active().name || 'relation'}.run.json`,result.run);
+$('downloadResponse').onclick = event => {
+  const result = currentResponse(); if (!result) return toast('保存する結果がありません。');
+  if (result.type === 'relation') {
+    if(!result.run||result.run.status==='running')return toast('実行の完了後に保存できます。');
+    const name=(active().name||'test-results').replace(/[\\/:*?"<>|]/g,'_');
+    return openItemMenu(event.currentTarget,[
+      {label:'JSON',run:()=>download(name+'.run.json',new Blob([relationRunJson(result.run)],{type:'application/json;charset=utf-8'}))},
+      {label:'JUnit XML',run:()=>download(name+'.xml',new Blob([relationRunJUnit(result.run)],{type:'application/xml;charset=utf-8'}))}
+    ]);
+  }
+  if(responseView==='tests'&&result.assertions?.length)return exportFile('test-results.json',result.assertions);
+  if (result.error) return toast('保存する結果がありません。');
   const raw = result.body_base64 || (result.body_encoding === 'base64' ? result.body : null);
   const data = raw != null ? Uint8Array.from(atob(raw), c => c.charCodeAt(0)) : result.body;
   const suffix = /json/i.test(result.content_type) ? '.json' : /html/i.test(result.content_type) ? '.html' : result.body_encoding === 'base64' ? '.bin' : '.txt';

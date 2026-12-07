@@ -26,15 +26,17 @@ export async function executeRequest({workspace,tab,files={},primary,environment
   }
   const snapshot=clone(tab),view={...workspace,environmentId},automation=requestAutomation(snapshot.request),scripts=clone(workspace.scripts||[]),bindings=clone(workspace.scriptBindings||{});
   const ribbonScopeId=scriptRibbonSnapshot(workspace,{ribbonOwner:tab}).ribbonScopeId;
+  const assertions=[];
   let attachments=copyAttachments(typeof files?.then==='function'?await files:files);throwIfAborted(signal);
   const environment=workspace.environments.find(e=>e.id===environmentId);
   async function run(source,result,phase,preview=[]) {
     if(!automation.enabled)return;
     const scriptId=automation[`${phase}ScriptId`];
+    let phaseAssertions=[];
     try {
-      let timeoutMs=automation.timeoutMs;
-      if(scriptId){const saved=scripts.find(item=>item.id===scriptId);if(!saved)throw new Error(`スクリプトが見つかりません: ${scriptId}`);source=saved.source;timeoutMs=saved.timeoutMs;}
-      if(!source.trim())return;
+      let timeoutMs=automation.timeoutMs,saved;
+      if(scriptId){saved=scripts.find(item=>item.id===scriptId);if(!saved)throw new Error(`スクリプトが見つかりません: ${scriptId}`);source=saved.source;timeoutMs=saved.timeoutMs;}
+      if(!source.trim()&&saved?.mode!=='actions')return;
       onProgress?.({phase:phase==='before'?'script':'processing'});
       const previewRows=preview.map(row=>({key:row.key,value:row.value}));
       const metadata=responseMetadata(result),previewPrimary=new PrimaryVariables();
@@ -45,6 +47,7 @@ export async function executeRequest({workspace,tab,files={},primary,environment
         primaryCommitBaseline:primary.snapshot(),primaryRowsCommitBaseline:clone(primary.rows),
         scripts:clone(scripts),bindings:clone(bindings),bindingId:automation.scriptBindingId,data:clone(workspace.scriptData||{}),scriptId,input:phase==='before'?clone(snapshot.request):metadata},
       {signal,timeoutMs,onCall:scriptCall,onLog:entry=>onScriptLog?.({phase,...entry})});
+      phaseAssertions=output.assertions||[];
       throwIfAborted(signal);
       const changedRequest=Object.hasOwn(output,'request')?applyRequestMutation(snapshot.request,output.request):snapshot.request;
       if(phase!=='before'&&Object.hasOwn(output,'request'))throw new Error('送信後のリクエストは変更できません。送信前スクリプトで変更してください。');
@@ -66,9 +69,10 @@ export async function executeRequest({workspace,tab,files={},primary,environment
       }
       onVariables(applyScriptWrites(workspace,primary,environment,changes),changes);
       if(phase==='before'){snapshot.request=changedRequest;attachments=changedAttachments;}
-      onScript({phase,logs:output.logs,result:output.result,error:null});
+      onScript({phase,logs:output.logs,result:output.result,assertions:phaseAssertions,error:null});
       return changedResponse;
-    } catch(error){onScript({phase,logs:error.logs||[],error:error.message});throw error;}
+    } catch(error){phaseAssertions=error.assertions||phaseAssertions;onScript({phase,logs:error.logs||[],assertions:phaseAssertions,error:error.message});throw error;}
+    finally{assertions.push(...phaseAssertions.map(row=>({...row,phase})));}
   }
   await run(automation.before,null,'before');
   throwIfAborted(signal);
@@ -76,14 +80,14 @@ export async function executeRequest({workspace,tab,files={},primary,environment
     filesFor,requestFor,getResponses,onResponse,onRelationProgress,relationAncestors});
   const compiled=compileRequest(view,snapshot,attachments,primary.rows);
   const received=await send(compiled.payload,signal,onProgress);throwIfAborted(signal);
-  let result={...received,received_at:new Date().toISOString(),automationErrors:[]},preview=[];
+  let result={...received,received_at:new Date().toISOString(),automationErrors:[]},preview=[],extracted=false;
   try {preview=extractionWrites(automation.extractions,responseMetadata(result));}catch{}
   try {
     const processed=await run(automation.after,result,'after',preview);
-    if(processed)return processed;
+    if(processed){result=processed;extracted=true;}
   }
   catch(error){if(error.name==='AbortError')throw error;result.automationErrors.push(error.message);}
-  try {primary.apply(extractionWrites(automation.extractions,responseMetadata(result)));onVariables(false);}
+  try {if(!extracted){primary.apply(extractionWrites(automation.extractions,responseMetadata(result)));onVariables(false);}}
   catch(error){if(!result.automationErrors.includes(error.message))result.automationErrors.push(error.message);}
-  return result;
+  return {...result,assertions};
 }

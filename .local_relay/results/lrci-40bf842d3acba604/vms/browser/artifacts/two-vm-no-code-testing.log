@@ -1,0 +1,13 @@
+PASS a saved no-code script executes form-built typed assignments and multiple checks in the real isolated Worker
+PASS a no-code script records every failed/passed check and rolls back its pending shared-data change on assertion failure
+PASS an action script selected as an HTTP after-hook runs and exposes typed expected/actual values in the response test tab
+PASS the UI creates request, extraction and typed assertion steps; a real response element selects the token path
+PASS CSV imports editable cases, preserves case names and downloads the configured variable table
+PASS both success and expected 401 cases pass using extracted Bearer tokens; temporary case variables restore exact duplicate/inactive rows
+PASS the same saved no-code script executes inside both relation cases and contributes its typed assertions to the combined report
+PASS steps, typed assertions and CSV case data persist and execute after a full browser reload
+PASS an intentionally wrong JSON expectation records failure while later conditions and the other case retain their verdicts
+PASS JSON and JUnit downloads preserve the observed failed check, expectation and actual value without another API execution
+PASS 1440, 390 and 320px layouts keep execution/data controls visible and confine wide tables to their own scrolling areas
+PASS Stop cancels a pending case before HTTP and restores temporary values, duplicate rows and disabled flags
+ARTIFACTS .local_relay/output/no-code-testing

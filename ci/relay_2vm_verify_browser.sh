@@ -38,6 +38,7 @@ run_ui_suite() {
     tail -80 ".local_relay/output/${log}" >&2
   fi
 }
+run_ui_suite ui_no_code_testing two-vm-no-code-testing.log
 run_ui_suite ui_ribbons two-vm-ribbons.log
 run_ui_suite ui_script_workspace_api two-vm-script-workspace-api.log
 run_ui_suite ui_script_editor two-vm-script-editor.log
@@ -75,6 +76,9 @@ standalone=json.loads((root/'standalone-scripts/results.json').read_text())
 workspace_api=json.loads((root/'script-workspace-api/results.json').read_text())
 intelligence=json.loads((root/'script-intelligence/results.json').read_text())
 response_scripts=json.loads((root/'script-response/results.json').read_text())
+no_code=json.loads((root/'no-code-testing/results.json').read_text())
+assert no_code['ok'] and no_code['mode']=='native Chromium HTTP'
+assert not no_code['page_errors'] and not no_code['native_dialogs']
 ribbons=json.loads((root/'ribbons/results.json').read_text())
 assert ribbons['ok'] and ribbons['mode']=='native Chromium HTTP' and ribbons['native_indexeddb']
 assert not any(ribbons[key] for key in ['page_errors','native_dialogs','crashes','unexpected_requests'])
@@ -147,6 +151,8 @@ summary['script_workspace_api_checks']=len(workspace_api['checks'])
 summary['screenshots']+=len(workspace_api['screenshots'])
 summary['relation_request_checks']=len(relation_requests['checks'])
 summary['screenshots']+=len(relation_requests['screenshots'])
+summary['no_code_checks']=len(no_code['checks'])
+summary['screenshots']+=len(no_code['screenshots'])
 (root/'two-vm-summary.json').write_text(json.dumps(summary,indent=2))
 print(json.dumps(summary,indent=2))
 PY

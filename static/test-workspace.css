@@ -1,0 +1,52 @@
+/* Test definitions and results share the existing request workspace. */
+.relation-tools {min-width:0;}
+.relation-tools .button {white-space:nowrap;}
+.step-timing .step-expected-status {flex:1 1 200px;max-width:340px;}
+.step-expected-status input {min-width:0;width:100%;min-height:28px;padding:5px 6px;}
+.relation-assignments {min-width:0;margin-top:6px;}
+.relation-assignment {padding:6px 0;border-top:1px solid var(--subtle);min-width:0;}
+.relation-assignment-head {display:flex;align-items:end;gap:6px;margin-bottom:5px;}
+.relation-assignment-head .form-field {flex:1;min-width:0;margin:0;}
+.relation-assignment-head .form-field input,.relation-assignment-head .form-field select {width:100%;min-width:0;padding:5px 6px;min-height:30px;}
+.relation-assignment-head .form-field label {display:block;font-size:11px;margin:0 0 3px;}
+.relation-assignment-head > .icon-button {flex:0 0 28px;min-width:28px;width:28px;}
+.test-result-tools {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 7px;}
+.test-result-tools > .button {margin-left:auto;min-height:28px;padding:4px 8px;}
+.test-result-counts {display:flex;flex-wrap:wrap;gap:5px 12px;font-variant-numeric:tabular-nums;font-size:12px;}
+.test-case-count {font-size:12px;color:var(--muted);}
+.test-pass {color:var(--text);}
+.test-fail {color:var(--red);}
+.run-table > tbody > .test-check-row > td {padding:2px 0 7px 26px;color:var(--text);}
+.assertion-results {width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--surface);}
+.assertion-results th,.assertion-results td {padding:4px 7px;text-align:left;overflow-wrap:anywhere;white-space:pre-wrap;border-bottom:1px solid var(--subtle);vertical-align:top;}
+.assertion-results th {font-size:11px;color:var(--muted);font-weight:500;}
+.assertion-results th:last-child {width:70px;}
+.assertion-results .test-fail {background:color-mix(in srgb,var(--red) 4%,var(--surface));}
+.test-check-error {font-size:11px;line-height:1.5;}
+#modal[data-kind=test-dataset] {width:calc(100vw - 40px);max-width:none;}
+.test-dataset {min-width:0;}
+.test-dataset-tools {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.test-dataset-tools > input {flex:1 1 160px;min-width:100px;padding:6px;}
+.test-dataset-tools .settings-line {margin:0 8px 0 0;white-space:nowrap;}
+.test-dataset-table-wrap {max-width:100%;overflow:auto;max-height:calc(100dvh - 230px);}
+.test-dataset-table {width:100%;border-collapse:collapse;font-size:12px;}
+.test-dataset-table th {position:sticky;top:0;background:var(--surface);font-weight:500;text-align:left;z-index:1;}
+.test-dataset-table th,.test-dataset-table td {padding:4px;border-bottom:1px solid var(--subtle);}
+.test-dataset-table input[type=text] {width:100%;min-width:130px;min-height:30px;padding:5px 6px;}
+.test-dataset-table th > div {display:flex;align-items:center;gap:2px;}
+.test-dataset-table th > div input {flex:1;}
+.test-dataset-table .icon-button {min-width:26px;width:26px;min-height:28px;}
+.test-dataset-table th:first-child {width:32px;}
+.test-dataset-table td:nth-child(2),.test-dataset-table th:nth-child(2) {min-width:140px;}
+.test-dataset-empty {margin:12px 0;color:var(--muted);font-size:12px;}
+@media(max-width:650px){
+ .step-timing .step-expected-status {grid-column:1/-1;max-width:none;}
+ .step-timing .step-expected-status input {flex:1;}
+ .relation-tools {gap:4px;overflow:auto;}
+ .relation-tools .button {font-size:11px;padding:5px;}
+ .run-table > tbody > .test-check-row > td {padding-left:0;}
+ .assertion-results th,.assertion-results td {padding:4px;font-size:11px;}
+ .assertion-results th:last-child {width:48px;}
+ .test-dataset-tools .settings-line {flex-basis:100%;}
+ #modal[data-kind=test-dataset] {width:calc(100vw - 16px);}
+}

@@ -178,6 +178,7 @@ def main():
             # must stay attached to the same editor across autosave and repaint.
             side('scripts');page.locator('#sidebarAdd').click();menu('スクリプトを作成')
             page.locator('#modal').get_by_label('スクリプト名',exact=True).fill('Embedded request hook')
+            page.locator('#modal').get_by_label('編集形式',exact=True).select_option('javascript')
             page.locator('#modalSubmit').click()
             hook_original="request.header.push({key:'X-Embedded-Hook',value:'initial'});"
             hook_changed="request.header.push({key:'X-Embedded-Hook',value:'edited'});"
@@ -320,6 +321,7 @@ def main():
             page.set_viewport_size({'width':1440,'height':1000})
             side('scripts');page.locator('#sidebarAdd').click();menu('スクリプトを作成')
             page.locator('#modal').get_by_label('スクリプト名',exact=True).fill('Record loop')
+            page.locator('#modal').get_by_label('編集形式',exact=True).select_option('javascript')
             page.locator('#modalSubmit').click()
             page.get_by_label('スクリプトのコード',exact=True).fill("if(input?.reset){store.set('loopSeen',[]);vars.set('counter',0);return null;} const value=vars.get('item'); const index=vars.get('index'); const seen=store.get('loopSeen')||[]; seen.push({item:value===undefined?null:JSON.parse(value),index:index===undefined?null:Number(index)}); store.set('loopSeen',seen); vars.set('counter',Number(vars.get('counter')||0)+1); return {ready:true};")
             script_id=next(script['id'] for script in stored()['scripts'] if script['name']=='Record loop')
