@@ -97,7 +97,11 @@ def main():
             expect(page.get_by_label('Raw body')).to_contain_text('')
             send(); payload = body_json(); assert json.loads(payload['body'])['message'] == 'hello workspace'
             page.get_by_label('Raw body').fill('{\n  "message": "edited {{label}}",\n  "count": 3,\n  "enabled": true\n}')
-            page.keyboard.press('Control+s'); fixture.reload(page); expect(page.get_by_label('リクエスト名')).to_have_value('JSON request')
+            page.keyboard.press('Control+s')
+            # The shortcut starts an IndexedDB transaction. Reload only after
+            # its completion is visible, as in the saved-preview check below.
+            expect(page.locator('#saveState')).to_have_text('ローカルに保存済み')
+            fixture.reload(page); expect(page.get_by_label('リクエスト名')).to_have_value('JSON request')
             expect(page.locator('section.editor-section[data-pane=body] .editor-section-body')).to_be_visible(); expect(page.get_by_label('Raw body')).to_have_value('{\n  "message": "edited {{label}}",\n  "count": 3,\n  "enabled": true\n}')
             send(); assert json.loads(body_json()['body'])['message'] == 'edited workspace'
             passed('JSON body variables, keyboard save and reload persistence')

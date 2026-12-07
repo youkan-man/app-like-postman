@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {newRequest,clone} from '../static/core.mjs';
 import {newScript,validScripts,applyScriptWrites} from '../static/scripts.mjs';
@@ -221,9 +222,10 @@ test('browser host call-result and serialized Worker preserve nested assertion f
     body:{append(frame){queueMicrotask(()=>{for(const listener of [...listeners])listener({source:frame.contentWindow,data:{ready:true}});});}}
   };
   const source=await readFile(new URL('../static/script-runner.mjs',import.meta.url),'utf8');
-  module=Function('scriptExecutorSource','document','window',source.replace(/^import .*;$/gm,'').replace('export function runScript','function runScript')+'\nreturn {runScript,workerSource};')(scriptExecutorSource,document,browser);
+  module=Function('scriptExecutorSource','document','window','crypto',source.replace(/^import .*;$/gm,'').replace('export function runScript','function runScript')+'\nreturn {runScript,workerSource};')(scriptExecutorSource,document,browser,webcrypto);
   const context=makeScriptContext(state.workspace,state.primary,{scriptId:'sequence',input:{ready:true}}),seen=[];
   await assert.rejects(module.runScript('',context,{timeoutMs:2000,onCall:state.host,onAssertion:row=>seen.push(row)}),error=>{
+    assert.equal(error.name,'Error',error.message);assert.ok(Array.isArray(error.assertions),`relation failure must retain its assertion results: ${error.message}`);
     assert.equal(error.assertions.length,2);assert.equal(error.assertions[1].name,'child environment');assert.equal(error.assertions[1].actual,'original');return true;
   });
   assert.equal(seen.length,2);assert.equal(listeners.size,0);
