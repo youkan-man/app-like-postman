@@ -235,12 +235,17 @@ export function initWorkbench(storage = localStorage) {
 /** Keyboard navigation shared by the static editor and response tab strips. */
 export function bindTabStrip(root, selector) {
   root.addEventListener('keydown', event => {
-    const tabs = [...root.querySelectorAll(selector)], current = event.target.closest(selector);
+    const current = event.target.closest(selector);
     const vertical = root.getAttribute('aria-orientation') === 'vertical';
     const previous = vertical ? 'ArrowUp' : 'ArrowLeft', next = vertical ? 'ArrowDown' : 'ArrowRight';
     if (!current || ![previous, next, 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
+    const tabs = [...root.querySelectorAll(selector)].filter(tab =>
+      !tab.hidden && !tab.disabled && tab.getAttribute('aria-disabled') !== 'true' &&
+      !tab.closest('[hidden],[inert],[aria-hidden="true"]') && tab.getClientRects().length &&
+      getComputedStyle(tab).visibility === 'visible');
     let index = tabs.indexOf(current);
+    if (index < 0) return;
+    event.preventDefault();
     index = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === next ? 1 : -1) + tabs.length) % tabs.length;
     tabs[index].click(); tabs[index].focus(); tabs[index].scrollIntoView({block: 'nearest', inline: 'nearest'});
   });

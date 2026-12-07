@@ -151,7 +151,9 @@ def main():
                 page.set_viewport_size({'width':width,'height':920 if width==768 else 844})
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 for root in ('editorTabs','responseTabs'):
-                    for tab in page.locator(f'#{root} button').all():
+                    # Conditional response tabs are absent from this HTTP-only
+                    # fixture. Scroll each available format into the viewport.
+                    for tab in page.locator(f'#{root} button:visible').all():
                         tab.scroll_into_view_if_needed()
                         b=tab.bounding_box()
                         assert b and b['x']>=0 and b['x']+b['width']<=width+1, (root,b)

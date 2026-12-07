@@ -89,7 +89,10 @@ def main():
             assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()") == '#f4f6f9'
             expect(page.locator('#sidebarTabs [data-sidebar=collections]')).to_have_attribute('aria-selected', 'true')
             expect(page.locator('#editorTabs [role=tab]')).to_have_count(7)
-            expect(page.locator('#responseTabs [role=tab]')).to_have_count(5)
+            # The empty response hides the entire toolbar. Count the available
+            # formats while excluding the conditional test-results tab itself.
+            expect(page.locator('#responseTabs [role=tab]:not([hidden])')).to_have_count(5)
+            expect(page.locator('#response-tab-tests')).not_to_be_visible()
             expect(page.locator('#editor-tab-all')).to_have_attribute('aria-selected', 'true')
             assert page.locator('#requestTabs, .request-tab').count() == 0
             capture('empty-desktop')
@@ -252,7 +255,26 @@ def main():
             expect(page.locator('.kv-readonly')).to_contain_text('application/json')
             page.locator('#response-tab-pretty').click()
             expect(page.locator('#response-tab-pretty')).to_have_attribute('aria-selected', 'true')
-            expect(page.locator('#responseTabs [role=tab]')).to_have_count(5)
+            expect(page.locator('#responseTabs [role=tab]:visible')).to_have_count(5)
+            expect(page.locator('#response-tab-tests')).not_to_be_visible()
+            page.locator('#response-tab-pretty').focus()
+            page.keyboard.press('End')
+            expect(page.locator('#response-tab-preview')).to_be_focused()
+            expect(page.locator('#response-tab-preview')).to_have_attribute('aria-selected', 'true')
+            page.keyboard.press('Home')
+            expect(page.locator('#response-tab-pretty')).to_be_focused()
+            page.keyboard.press('ArrowLeft')
+            expect(page.locator('#response-tab-preview')).to_be_focused()
+            page.keyboard.press('ArrowRight')
+            expect(page.locator('#response-tab-pretty')).to_be_focused()
+            page.locator('#response-tab-raw').evaluate('tab => tab.disabled = true')
+            page.keyboard.press('ArrowRight')
+            expect(page.locator('#response-tab-headers')).to_be_focused()
+            expect(page.locator('#response-tab-headers')).to_have_attribute('aria-selected', 'true')
+            page.locator('#response-tab-raw').evaluate('tab => tab.disabled = false')
+            page.keyboard.press('Home')
+            expect(page.locator('#response-tab-pretty')).to_be_focused()
+            expect(page.locator('#responseTabs [tabindex="0"]')).to_have_count(1)
             passed('response format tabs switch with pointer and keyboard')
 
             before = page.locator('.sidebar').bounding_box()['width']

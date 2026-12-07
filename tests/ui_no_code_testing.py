@@ -124,9 +124,16 @@ def main():
                 return page.evaluate("JSON.parse(sessionStorage.getItem('minipost.primary.v1') || '[]')")
 
             def sidebar(kind='collections'):
-                if page.locator('#toggleSidebar').get_attribute('aria-expanded') != 'true':
+                # matchMedia updates the workbench on the next rendering turn.
+                # After a phone/desktop resize, wait for that application update
+                # before toggling; a stale expanded value can otherwise close an
+                # already-open desktop sidebar.
+                page.wait_for_function("document.querySelector('#navigation').getAttribute('role') === (matchMedia('(max-width: 820px)').matches ? 'dialog' : 'region')")
+                category = page.locator(f'#sidebarTabs [data-sidebar="{kind}"]')
+                if not category.is_visible():
                     page.locator('#toggleSidebar').click()
-                page.locator(f'[data-sidebar="{kind}"]').click()
+                expect(category).to_be_visible()
+                category.click()
 
             def choose(item_id):
                 sidebar()
