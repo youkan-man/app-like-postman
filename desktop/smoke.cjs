@@ -26,7 +26,7 @@ async function waitFor(window, expression, timeout = 30000) {
   throw new Error('Desktop smoke timed out: ' + expression);
 }
 
-async function runSmoke({window, appSession, output, phase, backendBase}) {
+async function runSmoke({window, appSession, output, phase, backendBase, diagnostics}) {
   if (!output || !['seed', 'check'].includes(phase)) throw new Error('Smoke requires --smoke-output and --smoke-phase seed/check.');
   const destination = path.resolve(output), stem = destination.replace(/\.json$/i, '');
   await fs.mkdir(path.dirname(destination), {recursive: true});
@@ -138,7 +138,7 @@ async function runSmoke({window, appSession, output, phase, backendBase}) {
     record('Blob export/download reaches a real local file');
     appSession.flushStorageData();
     await fs.writeFile(stem + '.png', (await window.webContents.capturePage()).toPNG());
-    await fs.writeFile(destination, JSON.stringify({ok: true, phase, platform: process.platform, arch: process.arch, checks, security}, null, 2));
+    await fs.writeFile(destination, JSON.stringify({ok: true, phase, platform: process.platform, arch: process.arch, checks, security, diagnostics}, null, 2));
   } finally { fixture.closeAllConnections(); await new Promise(resolve => fixture.close(resolve)); }
 }
 

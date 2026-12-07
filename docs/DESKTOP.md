@@ -23,6 +23,8 @@ WindowsのPortable版も、保存データはUSBメモリーや実行ファイ�
 
 Linux版はUbuntu 22.04上でビルドします。glibc 2.35以降とデスクトップ環境が必要です。AppImageの起動に必要なFUSE 2がない場合は、FUSEを使わないtar.gz版も利用できます。tar.gz版は実行ファイルだけを移動せず、展開したフォルダー全体を保持してください。Chromiumのサンドボックスは有効なまま起動します。
 
+Linuxで日本語が四角い文字になる場合は、OSに日本語フォントを追加してください。Ubuntuでは `sudo apt-get install fonts-noto-cjk` で導入し、MiniPostを再起動します。アプリはOSのフォントを使用します。
+
 Windows版はコード署名なし、macOS版はアドホック署名のみでDeveloper IDの署名・Appleの公証はありません。Windowsでは発行元が未確認と表示され、macOSでは通常のダブルクリックだけでは起動できない場合があります。これは署名状況による制限です。
 
 ## 保存データ

@@ -82,23 +82,46 @@ def smoke(arch):
         executable = distribution_executable(arch, directory)
         if not executable.is_file():
             raise SystemExit(f'Packaged desktop app missing: {executable}')
-        # An actual process restart uses the same persistent profile in both runs.
-        environment = dict(os.environ, MINIPOST_USER_DATA=str(Path(directory) / 'profile with spaces 日本語'))
+        # Every process restart uses the same persistent profile.
+        profile = Path(directory) / 'profile with spaces 日本語'
+        environment = dict(os.environ, MINIPOST_USER_DATA=str(profile))
         if sys.platform == 'linux':
             # Exercise the real AppImage launcher without requiring a FUSE mount
             # in CI. This does not disable Chromium's sandbox.
             environment['APPIMAGE_EXTRACT_AND_RUN'] = '1'
-        for phase in ('seed', 'check'):
-            result = evidence / (phase + '.json')
-            run([executable, '--smoke-test', '--smoke-output', result,
-                 '--smoke-phase', phase], env=environment, timeout=120)
-            if not result.is_file():
-                raise RuntimeError(f'Desktop smoke result missing: {result}')
-            report = json.loads(result.read_text(encoding='utf-8'))
-            if report.get('ok') is not True:
-                raise RuntimeError(f'Desktop smoke failed: {report}')
-            if not result.with_suffix('.png').is_file():
-                raise RuntimeError(f'Desktop screenshot missing: {result.with_suffix(".png")}')
+        phases = [('seed', 'seed'), ('check', 'check')]
+        if sys.platform == 'win32':
+            # Repeated Windows portable launches exposed a startup race. Each
+            # launch must succeed independently; this is not a failure retry.
+            phases.append(('check', 'check-again'))
+        for phase, evidence_name in phases:
+            result = evidence / (evidence_name + '.json')
+            try:
+                run([executable, '--smoke-test', '--smoke-output', result,
+                     '--smoke-phase', phase], env=environment, timeout=120)
+                if not result.is_file():
+                    raise RuntimeError(f'Desktop smoke result missing: {result}')
+                report = json.loads(result.read_text(encoding='utf-8'))
+                if report.get('ok') is not True:
+                    raise RuntimeError(f'Desktop smoke failed: {report}')
+                if not result.with_suffix('.png').is_file():
+                    raise RuntimeError(f'Desktop screenshot missing: {result.with_suffix(".png")}')
+            finally:
+                # NSIS does not forward the desktop process's stderr. Preserve
+                # only diagnostic logs from this temporary test profile before
+                # cleanup; never upload the workspace or browser profile.
+                for name in ('desktop.log', 'desktop.log.previous'):
+                    source = profile / name
+                    if not source.is_file() or source.is_symlink():
+                        continue
+                    target = evidence / (evidence_name + '-' + name)
+                    try:
+                        descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                        with os.fdopen(descriptor, 'wb') as output, source.open('rb') as input_file:
+                            shutil.copyfileobj(input_file, output)
+                        target.chmod(0o600)
+                    except OSError as error:
+                        print(f'Could not retain smoke diagnostic {name}: {error}', file=sys.stderr)
     collect_assets(arch)
 
 

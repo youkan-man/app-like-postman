@@ -123,7 +123,12 @@ def main():
         import app as backend
         from http.server import ThreadingHTTPServer
 
-        server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(backend.Handler))
+        class DesktopHTTPServer(ThreadingHTTPServer):
+            # Chromium can request the ES module graph as a burst. Keep room
+            # for pending loopback connections while handler threads start.
+            request_queue_size = 128
+
+        server = DesktopHTTPServer(("127.0.0.1", 0), make_handler(backend.Handler))
         server.desktop_token = token
 
         def stop_with_parent():

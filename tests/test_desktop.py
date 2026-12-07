@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import http.client
 import json
 import os
@@ -185,6 +186,22 @@ class DesktopSidecarTests(unittest.TestCase):
                 self.assertTrue(body)
         self.assertFalse((self.data_dir / "workspace.json").exists())
         self.assertFalse((self.cwd / ".minipost").exists())
+
+    def test_parallel_module_requests_all_complete(self):
+        process = self.start()
+        paths = ["/assets/app.js", "/assets/storage.mjs", "/assets/script-worker.mjs"]
+        ready = threading.Barrier(32)
+
+        def request_module(number):
+            ready.wait(timeout=10)
+            return process.request("GET", paths[number % len(paths)])
+
+        with ThreadPoolExecutor(max_workers=32) as workers:
+            responses = list(workers.map(request_module, range(32)))
+        for status, headers, body in responses:
+            self.assertEqual(status, 200)
+            self.assertIn("javascript", headers.get("content-type", ""))
+            self.assertTrue(body)
 
     def test_api_and_assets_require_the_private_desktop_token(self):
         process = self.start()

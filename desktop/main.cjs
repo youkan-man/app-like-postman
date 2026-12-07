@@ -18,6 +18,9 @@ const APP_ORIGIN = 'minipost://app';
 const APP_URL = APP_ORIGIN + '/';
 const TOKEN_HEADER = 'X-MiniPost-Desktop-Token';
 const MAX_BODY_BYTES = 256 * 1024 * 1024;
+// Custom-scheme module loads bypass Chromium's normal HTTP host connection pool.
+// Bound the private bridge rather than opening a socket for every ESM import.
+const backendAgent = new http.Agent({keepAlive: true, maxSockets: 8, maxFreeSockets: 4, timeout: 0});
 const smokeMode = process.argv.includes('--smoke-test');
 const argument = name => {
   const at = process.argv.indexOf(name);
@@ -55,6 +58,21 @@ let shutdownPromise = null;
 let lastBackendErrors = '';
 let logFile = '';
 const sessionToken = randomBytes(32).toString('hex');
+const smokeDiagnostics = {console: [], network: [], transport: []};
+const pendingProtocolRequests = new Map();
+let protocolRequestId = 0;
+
+function diagnosticPath(value) {
+  try { return new URL(value).pathname.replace(/(\/api\/uploads\/)[a-f0-9]{64}/g, '$1[session]'); }
+  catch { return ''; }
+}
+
+function diagnose(category, value) {
+  if (!smokeMode) return;
+  const entries = smokeDiagnostics[category];
+  entries.push({time: new Date().toISOString(), ...value});
+  if (entries.length > 80) entries.shift();
+}
 
 function isAppURL(value) {
   try {
@@ -167,7 +185,7 @@ function forwardToBackend(target, {method, headers, body, signal}) {
   // No bridge timeout: MiniPost's request timeout (including 0 = unlimited)
   // remains authoritative. Node fetch would impose an additional 5 minute cap.
   return new Promise((resolve, reject) => {
-    const outgoing = http.request(target, {method, headers: Object.fromEntries(headers), signal, agent: false}, incoming => {
+    const outgoing = http.request(target, {method, headers: Object.fromEntries(headers), signal, agent: backendAgent}, incoming => {
       const responseHeaders = new Headers();
       for (let at = 0; at < incoming.rawHeaders.length; at += 2) responseHeaders.append(incoming.rawHeaders[at], incoming.rawHeaders[at + 1]);
       resolve({status: incoming.statusCode, statusText: incoming.statusMessage,
@@ -182,10 +200,14 @@ function forwardToBackend(target, {method, headers, body, signal}) {
 }
 
 async function serveApp(request) {
-  if (!isAppURL(request.url)) return errorResponse(403, 'このアドレスは開けません。');
+  if (!isAppURL(request.url)) {
+    diagnose('transport', {path: diagnosticPath(request.url), status: 403, reason: 'unexpected app URL'});
+    return errorResponse(403, 'このアドレスは開けません。');
+  }
   const origin = request.headers.get('origin');
   const initiator = request.initiatorOrigin;
   if ((origin !== null && origin !== APP_ORIGIN) || (initiator !== undefined && initiator !== APP_ORIGIN)) {
+    diagnose('transport', {path: diagnosticPath(request.url), status: 403, origin, initiator, reason: 'unexpected origin'});
     return errorResponse(403, '別のページからのアクセスは許可されていません。');
   }
   if (!backendReady || quitting) return errorResponse(503, '内蔵サーバーが停止しています。');
@@ -199,9 +221,14 @@ async function serveApp(request) {
   headers.set('Origin', APP_ORIGIN);
   headers.set('Accept-Encoding', 'identity');
   let upload = null;
+  const requestId = ++protocolRequestId;
+  const requestInfo = {method: request.method, path: diagnosticPath(request.url), startedAt: Date.now()};
+  if (smokeMode) pendingProtocolRequests.set(requestId, requestInfo);
   try {
     upload = await requestBody(request, headers);
     const response = await forwardToBackend(target, {method: request.method, headers, body: upload.body, signal: request.signal});
+    diagnose('transport', {...requestInfo, status: response.status, elapsedMs: Date.now() - requestInfo.startedAt});
+    if (response.status >= 400) log(`App transport ${requestInfo.path}: HTTP ${response.status}`);
     const responseHeaders = new Headers(response.headers);
     // The bridge does not decompress or buffer the response, or follow redirects.
     for (const name of ['transfer-encoding', 'connection', 'set-cookie']) responseHeaders.delete(name);
@@ -222,9 +249,10 @@ async function serveApp(request) {
     const noBody = request.method === 'HEAD' || [204, 205, 304].includes(response.status);
     return new Response(noBody ? null : response.body, {status: response.status, statusText: response.statusText, headers: responseHeaders});
   } catch (error) {
-    if (error.name !== 'AbortError') log(`App transport: ${error.message}`);
+    diagnose('transport', {...requestInfo, error: error.code || error.message, elapsedMs: Date.now() - requestInfo.startedAt});
+    if (error.name !== 'AbortError') log(`App transport ${requestInfo.path}: ${error.code || error.message}`);
     return errorResponse(error.name === 'AbortError' ? 499 : 502, error.name === 'AbortError' ? '処理を停止しました。' : '内蔵サーバーとの通信に失敗しました。');
-  } finally { if (upload) await upload.cleanup(); }
+  } finally { pendingProtocolRequests.delete(requestId); if (upload) await upload.cleanup(); }
 }
 
 function installMenu() {
@@ -262,6 +290,23 @@ async function createWindow() {
   mainWindow.webContents.on('will-navigate', (event, url) => { if (!isAppURL(url)) event.preventDefault(); });
   mainWindow.webContents.on('will-redirect', (event, url) => { if (!isAppURL(url)) event.preventDefault(); });
   mainWindow.webContents.on('will-attach-webview', event => event.preventDefault());
+  if (smokeMode) {
+    mainWindow.webContents.on('console-message', details => {
+      if (!['warning', 'error'].includes(details.level)) return;
+      const message = String(details.message || '').replaceAll(sessionToken, '[redacted]').slice(0, 2000);
+      diagnose('console', {level: details.level, message, path: diagnosticPath(details.sourceId), line: details.lineNumber});
+      log(`Renderer ${details.level}: ${message}`);
+    });
+    mainWindow.webContents.on('did-fail-load', (_event, code, description, url, mainFrame) => {
+      diagnose('network', {path: diagnosticPath(url), code, error: description, mainFrame});
+    });
+    mainWindow.webContents.on('preload-error', (_event, _preload, error) => {
+      diagnose('console', {level: 'error', message: String(error.message).slice(0, 2000)});
+    });
+    desktopSession.webRequest.onErrorOccurred(details => {
+      if (isAppURL(details.url)) diagnose('network', {path: diagnosticPath(details.url), error: details.error, resourceType: details.resourceType, fromCache: details.fromCache});
+    });
+  }
   mainWindow.webContents.on('render-process-gone', (_event, details) => {
     if (!quitting) void fail(new Error(`画面の処理が終了しました (${details.reason})。`));
   });
@@ -274,7 +319,7 @@ async function createWindow() {
     const {runSmoke} = require('./smoke.cjs');
     try {
       await runSmoke({window: mainWindow, appSession: desktopSession, output: smokeOutput,
-        phase: argument('--smoke-phase') || 'seed', backendBase});
+        phase: argument('--smoke-phase') || 'seed', backendBase, diagnostics: smokeDiagnostics});
       await shutdown(0);
     } catch (error) { await fail(error); }
   }
@@ -298,6 +343,7 @@ function shutdown(code = 0) {
   quitting = true;
   shutdownPromise = (async () => {
     try { desktopSession?.flushStorageData(); } catch {}
+    backendAgent.destroy();
     await stopBackend();
     app.exit(code);
   })();
@@ -311,7 +357,16 @@ async function fail(error) {
     if (smokeOutput) {
       try {
         await fsp.mkdir(path.dirname(path.resolve(smokeOutput)), {recursive: true});
-        await fsp.writeFile(smokeOutput, JSON.stringify({ok: false, error: String(error.stack || error), phase: argument('--smoke-phase') || 'seed'}, null, 2));
+        let renderer = null, timer;
+        try {
+          if (mainWindow && !mainWindow.isDestroyed()) renderer = await Promise.race([
+            mainWindow.webContents.executeJavaScript(`({readyState: document.readyState, saveState: document.querySelector('#saveState')?.textContent, connection: document.querySelector('#connectionStatus')?.textContent, resources: performance.getEntriesByType('resource').slice(-120).map(value => ({name: value.name.split('?')[0], type: value.initiatorType, duration: value.duration, status: value.responseStatus}))})`),
+            new Promise(resolve => {timer = setTimeout(() => resolve({error: 'renderer diagnostics timed out'}), 1500);}),
+          ]);
+        } catch (failure) { renderer = {error: String(failure.message)}; }
+        finally { clearTimeout(timer); }
+        await fsp.writeFile(smokeOutput, JSON.stringify({ok: false, error: String(error.stack || error), phase: argument('--smoke-phase') || 'seed',
+          diagnostics: smokeDiagnostics, pending: [...pendingProtocolRequests.values()], renderer}, null, 2));
         if (mainWindow && !mainWindow.isDestroyed()) await fsp.writeFile(smokeOutput.replace(/\.json$/i, '') + '.png', (await mainWindow.webContents.capturePage()).toPNG());
       } catch {}
     }
