@@ -1,0 +1,23 @@
+{
+  "branch": "feat/no-code-api-testing-20261207",
+  "cleanup_verified": true,
+  "ended_at": "0001-01-01T00:00:00Z",
+  "environment": {
+    "expires_at": "2026-12-07T10:43:20.735291Z",
+    "id": "lrce-43a74414701a09757192befd",
+    "release_verified": true,
+    "retained": true,
+    "reused": false,
+    "revision": "be59f6a5598510de6fbbae96f4be7f4e4e654549cdf7ddef776d4a157ddd97e6",
+    "sandbox_id": "sb-1f22635b6218",
+    "source_generation": 1
+  },
+  "reason": "",
+  "repository": "youkan-man/app-like-postman",
+  "request_issue": 0,
+  "run_id": "lrci-02afb8c01249856b-app",
+  "source_sha": "207ecdd5d11b73d27a2f8246d3a4d11a41867f5e",
+  "started_at": "2026-12-07T07:43:02.573991284Z",
+  "status": "failed",
+  "version": 1
+}
