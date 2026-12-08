@@ -1,0 +1,1062 @@
+{
+  "kind": "minipost.workspace",
+  "version": 1,
+  "exported_at": "2026-12-08T02:51:34.373Z",
+  "workspace": {
+    "version": 2,
+    "collections": [
+      {
+        "_mpId": "library-api",
+        "info": {
+          "name": "Library API"
+        },
+        "item": [
+          {
+            "_mpId": "echo",
+            "name": "Library echo",
+            "settings": {
+              "timeout_ms": 10000,
+              "verify_tls": false,
+              "follow_redirects": true
+            },
+            "request": {
+              "method": "POST",
+              "url": "http://10.240.0.103:18081/echo",
+              "header": [
+                {
+                  "key": "X-Library-Test",
+                  "value": "python-module"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\"count\":0,\"enabled\":false,\"label\":\"library\"}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "_mpId": "mp-1796698271657-c18pgamllw",
+            "name": "Library acceptance",
+            "request": {
+              "type": "relation",
+              "relation": {
+                "id": "mp-1796698271657-z72ewirrnoh",
+                "name": "Library acceptance",
+                "repeat": 1,
+                "intervalMs": 0,
+                "maxExecutions": 0,
+                "stopOnError": true,
+                "steps": [
+                  {
+                    "id": "mp-1796698271773-8fbb503ssuk",
+                    "type": "script",
+                    "scriptId": "mp-1796698266009-aknp2e9k6et",
+                    "inputFormat": "saved",
+                    "input": "null",
+                    "resultVariable": ""
+                  }
+                ]
+              }
+            },
+            "settings": {
+              "verify_tls": false,
+              "follow_redirects": true,
+              "timeout_ms": 30000
+            }
+          }
+        ]
+      }
+    ],
+    "environments": [],
+    "environmentId": "",
+    "globals": [],
+    "tabs": [],
+    "history": [
+      {
+        "id": "mp-1796698260885-eq9o9p3trgs",
+        "at": "2026-12-08T02:51:00.885Z",
+        "tab": {
+          "id": "echo",
+          "name": "Library echo",
+          "collectionId": "library-api",
+          "itemId": "echo",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "http://10.240.0.103:18081/echo",
+              "base": "http://10.240.0.103:18081/echo",
+              "hash": "",
+              "query": [],
+              "variable": [],
+              "_mpTextParts": true
+            },
+            "header": [
+              {
+                "key": "X-Library-Test",
+                "value": "python-module",
+                "disabled": false
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"count\":0,\"enabled\":false,\"label\":\"library\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "settings": {
+            "timeout_ms": 10000,
+            "verify_tls": false,
+            "follow_redirects": true
+          }
+        },
+        "environmentId": "",
+        "environmentName": "",
+        "status": 200,
+        "elapsed_ms": 3,
+        "sent_requests": [
+          {
+            "method": "POST",
+            "url": "http://10.240.0.103:18081/echo",
+            "request_target": "/echo",
+            "headers": [
+              {
+                "key": "Host",
+                "value": "10.240.0.103:18081"
+              },
+              {
+                "key": "X-Library-Test",
+                "value": "python-module"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Connection",
+                "value": "close"
+              },
+              {
+                "key": "Content-Length",
+                "value": "45"
+              }
+            ],
+            "body_size": 45,
+            "body_mode": "text",
+            "body": "{\"count\":0,\"enabled\":false,\"label\":\"library\"}",
+            "transmission": "sent",
+            "response_status": 200
+          }
+        ]
+      },
+      {
+        "id": "mp-1796698275530-nkfh36megye",
+        "at": "2026-12-08T02:51:11.873Z",
+        "tab": {
+          "id": "mp-1796698271662-redrwpoy8oq",
+          "name": "Library acceptance",
+          "request": {
+            "type": "relation",
+            "relation": {
+              "id": "mp-1796698271657-z72ewirrnoh",
+              "name": "Library acceptance",
+              "repeat": 1,
+              "intervalMs": 0,
+              "maxExecutions": 0,
+              "stopOnError": true,
+              "steps": [
+                {
+                  "id": "mp-1796698271773-8fbb503ssuk",
+                  "type": "script",
+                  "scriptId": "mp-1796698266009-aknp2e9k6et",
+                  "inputFormat": "saved",
+                  "input": "null",
+                  "resultVariable": ""
+                }
+              ]
+            }
+          },
+          "settings": {
+            "verify_tls": false,
+            "follow_redirects": true,
+            "timeout_ms": 30000
+          },
+          "dirty": false,
+          "collectionId": "library-api",
+          "itemId": "mp-1796698271657-c18pgamllw"
+        },
+        "environmentId": "",
+        "environmentName": "",
+        "status": "succeeded",
+        "type": "relation",
+        "relation_run": {
+          "id": "mp-1796698271879-8lbcrjdo49y",
+          "relationId": "mp-1796698271657-z72ewirrnoh",
+          "name": "Library acceptance",
+          "environmentId": "",
+          "environmentName": "",
+          "startedAt": "2026-12-08T02:51:11.879Z",
+          "status": "succeeded",
+          "entries": [
+            {
+              "stepId": "mp-1796698271773-8fbb503ssuk",
+              "index": 0,
+              "stepPath": "1",
+              "type": "script",
+              "round": 1,
+              "loops": [],
+              "requestName": "No-code libraries",
+              "iteration": 1,
+              "startedAt": "2026-12-08T02:51:11.883Z",
+              "status": "succeeded",
+              "logs": [
+                {
+                  "level": "test",
+                  "message": "PASS Composed result"
+                }
+              ],
+              "assertions": [
+                {
+                  "id": "action-1796698266955-87jkadsyjmh",
+                  "name": "Composed result",
+                  "source": "result",
+                  "path": "",
+                  "operator": "eq",
+                  "expected": 39,
+                  "actual": 39,
+                  "actualPresent": true,
+                  "passed": true,
+                  "actionId": "action-1796698266955-3mbi05wnnj5",
+                  "actionName": "",
+                  "scriptId": "mp-1796698266009-aknp2e9k6et"
+                }
+              ],
+              "finishedAt": "2026-12-08T02:51:15.496Z",
+              "elapsed_ms": 3610
+            }
+          ],
+          "cases": [],
+          "summary": {
+            "passed": 1,
+            "failed": 0,
+            "cancelled": 0,
+            "total": 1,
+            "assertions": {
+              "passed": 1,
+              "failed": 0,
+              "total": 1
+            },
+            "cases": {
+              "passed": 0,
+              "failed": 0,
+              "cancelled": 0,
+              "total": 0
+            }
+          },
+          "finishedAt": "2026-12-08T02:51:15.510Z"
+        },
+        "elapsed_ms": 3652
+      }
+    ],
+    "scripts": [
+      {
+        "id": "mp-1796698239960-60v0uv9w99s",
+        "name": "JS add",
+        "source": "return left + right;",
+        "input": "{\"left\":3,\"right\":4}",
+        "inputFormat": "json",
+        "timeoutMs": 0,
+        "mode": "javascript",
+        "actions": [],
+        "kind": "function",
+        "params": [
+          "left",
+          "right"
+        ]
+      },
+      {
+        "id": "mp-1796698241425-powwdu5e07k",
+        "name": "JS helpers",
+        "source": "let count = 0;\nexports.next = amount => { count += amount; return count; };\nexports.zero = () => ({count:0, enabled:false, empty:null});",
+        "input": "[2]",
+        "inputFormat": "json",
+        "timeoutMs": 0,
+        "mode": "javascript",
+        "actions": [],
+        "kind": "module",
+        "entryPoint": "next"
+      },
+      {
+        "id": "mp-1796698242324-yqhfro3238",
+        "name": "Module caller",
+        "source": "const py = await modules.import(\"Python helpers\");\nreturn {triple:await py.triple(5), mixed:await py.through_javascript(7), direct:await functions.call(\"Python sum\",6,9)};",
+        "input": "null",
+        "inputFormat": "json",
+        "timeoutMs": 0,
+        "mode": "javascript",
+        "actions": []
+      },
+      {
+        "id": "mp-1796698243374-qt0v35zdkyq",
+        "name": "Python sum",
+        "source": "import math\nreturn {\"total\": left + right, \"gcd\": math.gcd(left, right), \"enabled\": False, \"empty\": None}",
+        "input": "[6, 9]",
+        "inputFormat": "json",
+        "timeoutMs": 0,
+        "mode": "python",
+        "actions": [],
+        "kind": "function",
+        "params": [
+          "left",
+          "right"
+        ]
+      },
+      {
+        "id": "mp-1796698248424-bi0r6apnosg",
+        "name": "Python helpers",
+        "source": "def triple(value):\n    return value * 3\n\nasync def through_javascript(value):\n    return await functions.call(\"JS add\", value, 1)\n\nasync def verify_api():\n    response = await minipost.requests.send(\"library-api:echo\")\n    pm.test(\"Python HTTP status\", lambda: pm.expect(response[\"status\"]).to.equal(200))\n    store.set(\"pythonHttp\", response[\"body\"])\n    return response[\"body\"]\n",
+        "input": "[4]",
+        "inputFormat": "json",
+        "timeoutMs": 0,
+        "mode": "python",
+        "actions": [],
+        "kind": "module",
+        "entryPoint": "triple"
+      },
+      {
+        "id": "mp-1796698266009-aknp2e9k6et",
+        "name": "No-code libraries",
+        "source": "",
+        "input": "null",
+        "inputFormat": "json",
+        "timeoutMs": 0,
+        "mode": "actions",
+        "actions": [
+          {
+            "id": "action-1796698266477-8f870ynbvbi",
+            "type": "call",
+            "name": "",
+            "enabled": true,
+            "moduleRef": "mp-1796698239960-60v0uv9w99s",
+            "functionName": "",
+            "arguments": [
+              {
+                "source": "literal",
+                "path": "",
+                "value": "5",
+                "valueType": "number"
+              },
+              {
+                "source": "literal",
+                "path": "",
+                "value": "8",
+                "valueType": "number"
+              }
+            ],
+            "resultVariable": "sum"
+          },
+          {
+            "id": "action-1796698266710-tvt0x0gljwo",
+            "type": "call",
+            "name": "",
+            "enabled": true,
+            "moduleRef": "mp-1796698248424-bi0r6apnosg",
+            "functionName": "triple",
+            "arguments": [
+              {
+                "source": "result",
+                "path": "",
+                "value": "",
+                "valueType": "text"
+              }
+            ],
+            "resultVariable": "tripled"
+          },
+          {
+            "id": "action-1796698266955-3mbi05wnnj5",
+            "type": "assert",
+            "name": "",
+            "enabled": true,
+            "assertions": [
+              {
+                "id": "action-1796698266955-87jkadsyjmh",
+                "name": "Composed result",
+                "enabled": true,
+                "source": "result",
+                "path": "",
+                "operator": "eq",
+                "value": "39",
+                "valueType": "number"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mp-1796698276223-8ybftppepga",
+        "name": "Python rollback",
+        "source": "vars.set(\"stopLeak\", \"pending\")\nprint(\"python-loop-entered\")\nwhile True:\n    pass",
+        "input": "null",
+        "inputFormat": "json",
+        "timeoutMs": 0,
+        "mode": "python",
+        "actions": []
+      }
+    ],
+    "scriptData": {
+      "pythonHttp": {
+        "received": {
+          "count": 0,
+          "enabled": false,
+          "label": "library"
+        },
+        "header": "python-module",
+        "ok": true
+      }
+    },
+    "scriptBindings": {},
+    "relations": [],
+    "relationRuns": [
+      {
+        "id": "mp-1796698271879-8lbcrjdo49y",
+        "relationId": "mp-1796698271657-z72ewirrnoh",
+        "name": "Library acceptance",
+        "environmentId": "",
+        "environmentName": "",
+        "startedAt": "2026-12-08T02:51:11.879Z",
+        "status": "succeeded",
+        "entries": [
+          {
+            "stepId": "mp-1796698271773-8fbb503ssuk",
+            "index": 0,
+            "stepPath": "1",
+            "type": "script",
+            "round": 1,
+            "loops": [],
+            "requestName": "No-code libraries",
+            "iteration": 1,
+            "startedAt": "2026-12-08T02:51:11.883Z",
+            "status": "succeeded",
+            "logs": [
+              {
+                "level": "test",
+                "message": "PASS Composed result"
+              }
+            ],
+            "assertions": [
+              {
+                "id": "action-1796698266955-87jkadsyjmh",
+                "name": "Composed result",
+                "source": "result",
+                "path": "",
+                "operator": "eq",
+                "expected": 39,
+                "actual": 39,
+                "actualPresent": true,
+                "passed": true,
+                "actionId": "action-1796698266955-3mbi05wnnj5",
+                "actionName": "",
+                "scriptId": "mp-1796698266009-aknp2e9k6et"
+              }
+            ],
+            "finishedAt": "2026-12-08T02:51:15.496Z",
+            "elapsed_ms": 3610
+          }
+        ],
+        "cases": [],
+        "summary": {
+          "passed": 1,
+          "failed": 0,
+          "cancelled": 0,
+          "total": 1,
+          "assertions": {
+            "passed": 1,
+            "failed": 0,
+            "total": 1
+          },
+          "cases": {
+            "passed": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "total": 0
+          }
+        },
+        "finishedAt": "2026-12-08T02:51:15.510Z"
+      }
+    ],
+    "collapsed": [],
+    "theme": "light",
+    "activeId": "",
+    "ribbons": [],
+    "activeRibbonId": "",
+    "ribbonBindings": {},
+    "revisions": {
+      "script:mp-1796698239960-60v0uv9w99s": [
+        {
+          "id": "mp-1796698240181-9j90hook1v9",
+          "at": "2026-12-08T02:50:40.181Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "source",
+            "input",
+            "inputFormat",
+            "timeoutMs",
+            "mode",
+            "actions",
+            "kind",
+            "params"
+          ],
+          "value": {
+            "name": "JS add",
+            "source": "return value;",
+            "input": "[null]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": [],
+            "kind": "function",
+            "params": [
+              "value"
+            ]
+          }
+        },
+        {
+          "id": "mp-1796698240877-xzjwf001zyn",
+          "at": "2026-12-08T02:50:40.877Z",
+          "reason": "変更",
+          "changed": [
+            "source",
+            "input",
+            "params"
+          ],
+          "value": {
+            "name": "JS add",
+            "source": "return left + right;",
+            "input": "{\"left\":3,\"right\":4}",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": [],
+            "kind": "function",
+            "params": [
+              "left",
+              "right"
+            ]
+          }
+        }
+      ],
+      "script:mp-1796698241425-powwdu5e07k": [
+        {
+          "id": "mp-1796698241645-ooo48ckxdcl",
+          "at": "2026-12-08T02:50:41.645Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "source",
+            "input",
+            "inputFormat",
+            "timeoutMs",
+            "mode",
+            "actions",
+            "kind",
+            "entryPoint"
+          ],
+          "value": {
+            "name": "JS helpers",
+            "source": "exports.identity = value => value;",
+            "input": "[null]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": [],
+            "kind": "module",
+            "entryPoint": "identity"
+          }
+        },
+        {
+          "id": "mp-1796698242137-je7yct6y31r",
+          "at": "2026-12-08T02:50:42.137Z",
+          "reason": "変更",
+          "changed": [
+            "source",
+            "input",
+            "entryPoint"
+          ],
+          "value": {
+            "name": "JS helpers",
+            "source": "let count = 0;\nexports.next = amount => { count += amount; return count; };\nexports.zero = () => ({count:0, enabled:false, empty:null});",
+            "input": "[2]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": [],
+            "kind": "module",
+            "entryPoint": "next"
+          }
+        }
+      ],
+      "script:mp-1796698242324-yqhfro3238": [
+        {
+          "id": "mp-1796698242545-w9mh80xyo9",
+          "at": "2026-12-08T02:50:42.545Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "source",
+            "input",
+            "inputFormat",
+            "timeoutMs",
+            "mode",
+            "actions"
+          ],
+          "value": {
+            "name": "Module caller",
+            "source": "",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796698243045-r9sjwyw639g",
+          "at": "2026-12-08T02:50:43.045Z",
+          "reason": "変更",
+          "changed": [
+            "source"
+          ],
+          "value": {
+            "name": "Module caller",
+            "source": "const a = await modules.import(\"JS helpers\");\nconst b = await modules.import(\"JS helpers\");\nreturn [await a.next(1), await b.next(2), await b.zero(), await functions.call(\"JS add\", 2, 4)];",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796698253311-372hf3lxnsx",
+          "at": "2026-12-08T02:50:53.310Z",
+          "reason": "変更",
+          "changed": [
+            "source"
+          ],
+          "value": {
+            "name": "Module caller",
+            "source": "const py = await modules.import(\"Python helpers\");\nreturn {triple:await py.triple(5), mixed:await py.through_javascript(7), direct:await functions.call(\"Python sum\",6,9)};",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        }
+      ],
+      "script:mp-1796698243374-qt0v35zdkyq": [
+        {
+          "id": "mp-1796698243595-5ajw0djkeoc",
+          "at": "2026-12-08T02:50:43.595Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "source",
+            "input",
+            "inputFormat",
+            "timeoutMs",
+            "mode",
+            "actions",
+            "kind",
+            "params"
+          ],
+          "value": {
+            "name": "Python sum",
+            "source": "return value",
+            "input": "[null]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "python",
+            "actions": [],
+            "kind": "function",
+            "params": [
+              "value"
+            ]
+          }
+        },
+        {
+          "id": "mp-1796698244114-xpat2ero37n",
+          "at": "2026-12-08T02:50:44.114Z",
+          "reason": "変更",
+          "changed": [
+            "source",
+            "input",
+            "params"
+          ],
+          "value": {
+            "name": "Python sum",
+            "source": "import math\nreturn {\"total\": left + right, \"gcd\": math.gcd(left, right), \"enabled\": False, \"empty\": None}",
+            "input": "[6, 9]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "python",
+            "actions": [],
+            "kind": "function",
+            "params": [
+              "left",
+              "right"
+            ]
+          }
+        }
+      ],
+      "script:mp-1796698248424-bi0r6apnosg": [
+        {
+          "id": "mp-1796698248646-udev52mlc6i",
+          "at": "2026-12-08T02:50:48.646Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "source",
+            "input",
+            "inputFormat",
+            "timeoutMs",
+            "mode",
+            "actions",
+            "kind",
+            "entryPoint"
+          ],
+          "value": {
+            "name": "Python helpers",
+            "source": "def identity(value):\n    return value\n",
+            "input": "[null]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "python",
+            "actions": [],
+            "kind": "module",
+            "entryPoint": "identity"
+          }
+        },
+        {
+          "id": "mp-1796698249165-lssd6hwx1b",
+          "at": "2026-12-08T02:50:49.165Z",
+          "reason": "変更",
+          "changed": [
+            "source",
+            "input",
+            "entryPoint"
+          ],
+          "value": {
+            "name": "Python helpers",
+            "source": "def triple(value):\n    return value * 3\n\nasync def through_javascript(value):\n    return await functions.call(\"JS add\", value, 1)\n\nasync def verify_api():\n    response = await minipost.requests.send(\"library-api:echo\")\n    pm.test(\"Python HTTP status\", lambda: pm.expect(response[\"status\"]).to.equal(200))\n    store.set(\"pythonHttp\", response[\"body\"])\n    return response[\"body\"]\n",
+            "input": "[4]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "python",
+            "actions": [],
+            "kind": "module",
+            "entryPoint": "triple"
+          }
+        },
+        {
+          "id": "mp-1796698257623-yoe0u9vgha",
+          "at": "2026-12-08T02:50:57.623Z",
+          "reason": "変更",
+          "changed": [
+            "input",
+            "entryPoint"
+          ],
+          "value": {
+            "name": "Python helpers",
+            "source": "def triple(value):\n    return value * 3\n\nasync def through_javascript(value):\n    return await functions.call(\"JS add\", value, 1)\n\nasync def verify_api():\n    response = await minipost.requests.send(\"library-api:echo\")\n    pm.test(\"Python HTTP status\", lambda: pm.expect(response[\"status\"]).to.equal(200))\n    store.set(\"pythonHttp\", response[\"body\"])\n    return response[\"body\"]\n",
+            "input": "[]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "python",
+            "actions": [],
+            "kind": "module",
+            "entryPoint": "verify_api"
+          }
+        },
+        {
+          "id": "mp-1796698262001-wooh8ua819",
+          "at": "2026-12-08T02:51:02.001Z",
+          "reason": "変更",
+          "changed": [
+            "input",
+            "entryPoint"
+          ],
+          "value": {
+            "name": "Python helpers",
+            "source": "def triple(value):\n    return value * 3\n\nasync def through_javascript(value):\n    return await functions.call(\"JS add\", value, 1)\n\nasync def verify_api():\n    response = await minipost.requests.send(\"library-api:echo\")\n    pm.test(\"Python HTTP status\", lambda: pm.expect(response[\"status\"]).to.equal(200))\n    store.set(\"pythonHttp\", response[\"body\"])\n    return response[\"body\"]\n",
+            "input": "[4]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "python",
+            "actions": [],
+            "kind": "module",
+            "entryPoint": "triple"
+          }
+        }
+      ],
+      "script:mp-1796698266009-aknp2e9k6et": [
+        {
+          "id": "mp-1796698266230-1cltr2cha6v",
+          "at": "2026-12-08T02:51:06.230Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "source",
+            "input",
+            "inputFormat",
+            "timeoutMs",
+            "mode",
+            "actions"
+          ],
+          "value": {
+            "name": "No-code libraries",
+            "source": "",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "actions",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796698267283-usn5qt9v3zo",
+          "at": "2026-12-08T02:51:07.283Z",
+          "reason": "変更",
+          "changed": [
+            "actions"
+          ],
+          "value": {
+            "name": "No-code libraries",
+            "source": "",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "actions",
+            "actions": [
+              {
+                "id": "action-1796698266477-8f870ynbvbi",
+                "type": "call",
+                "name": "",
+                "enabled": true,
+                "moduleRef": "mp-1796698239960-60v0uv9w99s",
+                "functionName": "",
+                "arguments": [
+                  {
+                    "source": "literal",
+                    "path": "",
+                    "value": "5",
+                    "valueType": "number"
+                  },
+                  {
+                    "source": "literal",
+                    "path": "",
+                    "value": "8",
+                    "valueType": "number"
+                  }
+                ],
+                "resultVariable": "sum"
+              },
+              {
+                "id": "action-1796698266710-tvt0x0gljwo",
+                "type": "call",
+                "name": "",
+                "enabled": true,
+                "moduleRef": "mp-1796698248424-bi0r6apnosg",
+                "functionName": "triple",
+                "arguments": [
+                  {
+                    "source": "result",
+                    "path": "",
+                    "value": "",
+                    "valueType": "text"
+                  }
+                ],
+                "resultVariable": "tripled"
+              },
+              {
+                "id": "action-1796698266955-3mbi05wnnj5",
+                "type": "assert",
+                "name": "",
+                "enabled": true,
+                "assertions": [
+                  {
+                    "id": "action-1796698266955-87jkadsyjmh",
+                    "name": "Composed result",
+                    "enabled": true,
+                    "source": "result",
+                    "path": "",
+                    "operator": "eq",
+                    "value": "39",
+                    "valueType": "number"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "request:library-api:mp-1796698271657-c18pgamllw": [
+        {
+          "id": "mp-1796698271662-3fg42m41kpa",
+          "at": "2026-12-08T02:51:11.662Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "request",
+            "settings"
+          ],
+          "value": {
+            "name": "Library acceptance",
+            "request": {
+              "type": "relation",
+              "relation": {
+                "id": "mp-1796698271657-z72ewirrnoh",
+                "name": "Library acceptance",
+                "repeat": 1,
+                "intervalMs": 0,
+                "maxExecutions": 0,
+                "stopOnError": true,
+                "steps": []
+              }
+            },
+            "settings": {
+              "verify_tls": false,
+              "follow_redirects": true,
+              "timeout_ms": 30000
+            }
+          }
+        },
+        {
+          "id": "mp-1796698272029-19c4lv9ibzu",
+          "at": "2026-12-08T02:51:12.029Z",
+          "reason": "変更",
+          "changed": [
+            "request"
+          ],
+          "value": {
+            "name": "Library acceptance",
+            "request": {
+              "type": "relation",
+              "relation": {
+                "id": "mp-1796698271657-z72ewirrnoh",
+                "name": "Library acceptance",
+                "repeat": 1,
+                "intervalMs": 0,
+                "maxExecutions": 0,
+                "stopOnError": true,
+                "steps": [
+                  {
+                    "id": "mp-1796698271773-8fbb503ssuk",
+                    "type": "script",
+                    "scriptId": "mp-1796698266009-aknp2e9k6et",
+                    "inputFormat": "saved",
+                    "input": "null",
+                    "resultVariable": ""
+                  }
+                ]
+              }
+            },
+            "settings": {
+              "verify_tls": false,
+              "follow_redirects": true,
+              "timeout_ms": 30000
+            }
+          }
+        }
+      ],
+      "script:mp-1796698276223-8ybftppepga": [
+        {
+          "id": "mp-1796698276444-8tr4m71bmdm",
+          "at": "2026-12-08T02:51:16.444Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "source",
+            "input",
+            "inputFormat",
+            "timeoutMs",
+            "mode",
+            "actions"
+          ],
+          "value": {
+            "name": "Python rollback",
+            "source": "",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "python",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796698276942-mtyhi77cjrr",
+          "at": "2026-12-08T02:51:16.942Z",
+          "reason": "変更",
+          "changed": [
+            "source"
+          ],
+          "value": {
+            "name": "Python rollback",
+            "source": "vars.set(\"pythonLeak\", \"pending\")\nstore.set(\"pythonLeak\", True)\npm.test(\"Expected failure\", lambda: pm.expect(2).to.equal(3))\nreturn None",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "python",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796698281143-tua0rcx072",
+          "at": "2026-12-08T02:51:21.143Z",
+          "reason": "変更",
+          "changed": [
+            "source"
+          ],
+          "value": {
+            "name": "Python rollback",
+            "source": "vars.set(\"stopLeak\", \"pending\")\nprint(\"python-loop-entered\")\nwhile True:\n    pass",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "python",
+            "actions": []
+          }
+        }
+      ]
+    },
+    "activeRequest": {
+      "collectionId": "library-api",
+      "itemId": "mp-1796698271657-c18pgamllw"
+    }
+  },
+  "layout": {
+    "layout": null,
+    "sections": [
+      "params",
+      "headers",
+      "authorization",
+      "body",
+      "settings",
+      "scripts"
+    ],
+    "navigation": {
+      "editor": "all",
+      "sidebar": "scripts",
+      "response": "pretty"
+    }
+  }
+}
