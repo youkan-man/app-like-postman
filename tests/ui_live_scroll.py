@@ -44,13 +44,38 @@ TABLE_METRICS = """node => {
   const cell=node.querySelector('tbody tr:first-child td:nth-child(3)'),range=document.createRange();
   range.selectNodeContents(cell);const glyph=range.getBoundingClientRect();
   return {left:node.scrollLeft,width:node.clientWidth,total:node.scrollWidth,
+    top:node.scrollTop,height:node.clientHeight,totalHeight:node.scrollHeight,
     rows:node.querySelectorAll('tbody tr').length,glyphX:glyph.x,glyphY:glyph.y,
     sameNode:node===window.__liveWheelTable,sameRow:cell.parentElement===window.__liveWheelRow};
 }"""
 
 LOG_METRICS = """node => ({top:node.scrollTop,left:node.scrollLeft,height:node.clientHeight,total:node.scrollHeight,
   lines:node.textContent.split('\\n').length,gap:node.scrollHeight-node.clientHeight-node.scrollTop,
-  sameText:node.firstChild===window.__liveLogText,selection:getSelection().toString()})"""
+  sameText:node.firstChild===window.__liveLogText,selection:getSelection().toString(),
+  selectionInLog:getSelection().anchorNode===node.firstChild&&getSelection().focusNode===node.firstChild})"""
+
+# Observe a fully visible word; native mouse input below performs the selection.
+# Fixed offsets from a clipped pane can land on padding or a different row.
+VISIBLE_WORD = """node => {
+  const clip=(""" + VISIBLE_POINT + """)(node),text=node.firstChild,range=document.createRange(),words=[];
+  for(const match of text.textContent.matchAll(/\\b(?:LOG|readable|content)\\b/g)){
+    range.setStart(text,match.index);range.setEnd(text,match.index+match[0].length);
+    for(const rect of range.getClientRects()){
+      if(rect.left<clip.left+3||rect.right>clip.right-3||rect.top<clip.top+3||rect.bottom>clip.bottom-3)continue;
+      words.push({text:match[0],offset:match.index,x:(rect.left+rect.right)/2,y:(rect.top+rect.bottom)/2});
+    }
+  }
+  words.sort((a,b)=>Math.abs(a.y-clip.y)-Math.abs(b.y-clip.y));
+  if(!words.length)throw new Error('No fully visible log word for native selection');
+  return words[0];
+}"""
+
+WORD_POSITION = """(node,word) => {
+  const range=document.createRange(),box=node.getBoundingClientRect();
+  range.setStart(node.firstChild,word.offset);range.setEnd(node.firstChild,word.offset+word.text.length);
+  const glyph=range.getBoundingClientRect();
+  return {paneX:box.x,paneY:box.y,glyphX:glyph.x,glyphY:glyph.y,top:node.scrollTop,left:node.scrollLeft};
+}"""
 
 
 def main():
@@ -156,8 +181,14 @@ def main():
                 assert after['sameNode'] and after['sameRow'], 'Streaming results replaced the native wheel target or visible row'
                 assert after['left'] > before['left'] + 20, 'New results reset horizontal wheel movement'
                 assert abs(after['glyphX'] - before['glyphX'] + after['left'] - before['left']) < 2, 'Visible result text did not follow the native scrollbar'
+                assert after['totalHeight'] > after['height'] + 100, 'Streaming checks need their own vertical scroll range'
+                native_wheel(table, 0, 80)
+                page.wait_for_function('top=>document.querySelector("#standaloneScriptChecks .nc-table-scroll").scrollTop>top+20',arg=after['top'])
+                vertical = table.evaluate(TABLE_METRICS)
+                measurements[-1]['table_vertical'] = vertical
+                assert abs(vertical['glyphY'] - after['glyphY'] + vertical['top'] - after['top']) < 2, 'Visible result rows did not follow vertical wheel movement'
                 capture(f'assertions-wheel-{width}')
-                passed(f'{width}px: horizontal wheel moves visible assertion values and retains their scroller across incoming results')
+                passed(f'{width}px: native wheel moves visible assertion values in both axes and retains their scroller across incoming results')
 
                 # The precision-wheel gesture is intentionally smaller than the
                 # old 12px tail threshold: new lines must not undo that movement.
@@ -188,15 +219,38 @@ def main():
 
                 native_wheel(log, 0, -240)
                 page.wait_for_timeout(180)
-                visible = point(log)
-                page.mouse.dblclick(visible['left'] + 20, visible['top'] + 14)
+                point(log)
                 log.evaluate('node=>window.__liveLogText=node.firstChild')
+                word = log.evaluate(VISIBLE_WORD)
+                position = log.evaluate(WORD_POSITION,word)
+                rows = table.locator('tbody tr').count()
+                page.wait_for_function('rows=>document.querySelectorAll("#standaloneScriptChecks tbody tr").length>=rows+3',arg=rows)
+                continued = log.evaluate(WORD_POSITION,word)
+                measurements[-1].update({'word':word,'position':position,'position_after_rows':continued})
+                assert all(abs(continued[key]-position[key])<2 for key in position), {'before':position,'after':continued}
+                passed(f'{width}px: incoming assertion rows preserve the log pane and visible word position')
+
+                log.evaluate('''(node,word)=>{
+                  window.__logSelectionClick=null;
+                  document.addEventListener('dblclick',event=>{
+                    const caret=document.caretRangeFromPoint(event.clientX,event.clientY);
+                    window.__logSelectionClick={trusted:event.isTrusted,x:event.clientX,y:event.clientY,
+                      targetInLog:node.contains(event.target),textNode:caret?.startContainer===node.firstChild,
+                      offset:caret?.startOffset,selection:getSelection().toString()};
+                  },{capture:true,once:true});
+                }''',word)
+                page.mouse.dblclick(word['x'],word['y'])
+                page.wait_for_function('()=>window.__logSelectionClick!==null')
+                clicked = page.evaluate('()=>window.__logSelectionClick')
                 selected = log.evaluate(LOG_METRICS)
-                assert selected['selection'].strip(), 'Native mouse did not select a visible log word'
+                measurements[-1].update({'native_click':clicked,'selected':selected})
+                assert clicked['trusted'] and clicked['targetInLog'] and clicked['textNode'],clicked
+                assert word['offset']<=clicked['offset']<=word['offset']+len(word['text']),clicked
+                assert selected['selectionInLog'] and selected['selection'].strip()==word['text'], 'Native mouse did not select the intended visible log word'
                 page.wait_for_function('(lines)=>document.querySelector("#standaloneScriptLog").textContent.split("\\n").length>=lines+3', arg=selected['lines'])
                 updated = log.evaluate(LOG_METRICS)
                 assert updated['sameText'], 'A streaming update replaced the selected log text node'
-                assert updated['selection'] == selected['selection'], 'Incoming output discarded the selected log text'
+                assert updated['selectionInLog'] and updated['selection'] == selected['selection'], 'Incoming output discarded the selected log text'
                 assert abs(updated['top'] - selected['top']) < 2, {'selected': selected, 'updated': updated}
                 measurements[-1].update({'tail': at_tail, 'reading': reading, 'selected': selected, 'updated': updated})
                 capture(f'log-wheel-selection-{width}')

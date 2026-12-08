@@ -27,6 +27,8 @@
 .standalone-script-status[data-state=error] {color:var(--danger,#ac3434);}
 .standalone-script-result,.standalone-script-log {margin:0;padding:8px;flex:none;min-width:0;min-height:0;max-height:48dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:3px;background:var(--surface);font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;}
 .standalone-script-log {max-height:30dvh;background:var(--raised);}
+/* Streaming checks must scroll inside their pane, without pushing the log away. */
+#standaloneScriptChecks .nc-table-scroll {max-height:30dvh;}
 .script-reference {min-width:0;}
 .script-reference-toolbar {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
 .script-reference-toolbar .form-field {min-width:0;margin:0;}
