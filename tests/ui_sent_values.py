@@ -293,7 +293,9 @@ def main():
             area.press('ArrowRight')
             expect(tooltip).to_be_visible()
             expect(tooltip.locator('.variable-tooltip-value')).to_have_text('environment-token')
-            page.mouse.move(1,1)
+            # The pointer is still at (1, 1) after the keyboard-only interaction.
+            # Move it physically so dismissal does not depend on duplicate events.
+            page.mouse.move(3,3)
             expect(tooltip).not_to_be_visible()
             area.press('ArrowLeft')
             expect(tooltip).to_be_visible()

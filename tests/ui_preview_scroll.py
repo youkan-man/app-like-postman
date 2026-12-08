@@ -52,6 +52,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
                   'p{margin:0;padding:6px 14px;border-bottom:1px solid #dbe4ed}p:nth-child(even){background:#f1f6fb}'
                   '#rows{width:1500px}#preview-title{font-size:16px;line-height:28px;margin:0;padding:4px 14px}'
                   '.navigation{display:flex;gap:14px;align-items:center;padding:4px 14px}.navigation form{margin:0}'
+                  '.navigation a:link{color:#0645ad;text-decoration:underline solid #2a6da9}'
                   + ('html,body{height:100%;overflow:hidden}#shell{height:100%;display:grid;grid-template-rows:36px minmax(0,1fr)}#pane{overflow:auto;min-height:0}' if nested else '')
                   + '</style></head><body data-layout="' + ('nested' if nested else 'document') + '" onload="document.documentElement.dataset.untrusted=\'body\'">'
                   + clobber + '<div id="shell"><h1 id="preview-title">' + ('Nested' if nested else 'Document') + ' preview</h1><div id="pane">'
@@ -106,7 +107,7 @@ def main():
     PreviewHandler.blocked_requests = []
     out = Path(os.environ.get('ARTIFACT_DIR', tempfile.mkdtemp(prefix='minipost-preview-'))) / 'preview-scroll'
     out.mkdir(parents=True, exist_ok=True)
-    checks, screenshots, errors, dialogs, measurements = [], [], [], [], []
+    checks, screenshots, errors, dialogs, measurements, navigation_states = [], [], [], [], [], []
     completed, page = False, None
 
     def passed(message):
@@ -237,10 +238,24 @@ def main():
             frame = preview.element_handle().content_frame()
             frame.wait_for_function('()=>Boolean(Document.prototype.querySelector.call(document,"#clobber-form"))')
             initial = frame.evaluate(CLOBBER_METRICS)
+            original_document = frame.evaluate_handle('()=>document')
+
+            def assert_preview_document(stage):
+                state = {'stage': stage, 'frameURL': frame.url}
+                try:
+                    state.update(frame.evaluate('original=>({locationURL:location.href,sameDocument:document===original})', original_document))
+                except Exception as error:
+                    state['error'] = str(error)
+                navigation_states.append(state)
+                assert state.get('locationURL') == state['frameURL'] == 'about:srcdoc' and state.get('sameDocument'), state
+                assert not PreviewHandler.blocked_requests, PreviewHandler.blocked_requests
+
+            assert_preview_document('before clobbered link activation')
             assert initial['documentClobbered'] and initial['parentClobbered'], initial
             bounds = preview.bounding_box()
             page.mouse.move(bounds['x'] + initial['x'] + 5, bounds['y'] + initial['y'] + 5)
             page.mouse.click(bounds['x'] + initial['x'] + 5, bounds['y'] + initial['y'] + 5)
+            assert_preview_document('after clobbered link activation')
             page.locator('#responseStatus').hover()
             page.mouse.wheel(120, 160)
             frame.wait_for_function('''()=>{
@@ -256,18 +271,24 @@ def main():
             screenshots.append('clobbered-form-wheel.png')
             passed('Named document/form controls cannot replace the bridge DOM methods or trap ancestor traversal; native wheel moves actual nested glyphs')
 
+            assert_preview_document('before link scrollIntoView')
             navigation = frame.evaluate('''()=>{
                 const query=Document.prototype.querySelector,get=Element.prototype.getAttribute;
                 const link=query.call(document,'#blocked-link'),svg=query.call(document,'#svg-navigation');
                 Element.prototype.scrollIntoView.call(link,{block:'center',inline:'nearest'});
                 const rect=Element.prototype.getBoundingClientRect.call(link);
                 return {x:rect.x,y:rect.y,href:get.call(link,'href'),svg:Element.prototype.getAttributeNS.call(svg,'http://www.w3.org/1999/xlink','href'),
-                    animations:Document.prototype.querySelectorAll.call(document,'animate,set').length};
+                    animations:Document.prototype.querySelectorAll.call(document,'animate,set').length,
+                    color:getComputedStyle(link).color,decoration:getComputedStyle(link).textDecorationLine,decorationColor:getComputedStyle(link).textDecorationColor};
             }''')
-            assert navigation['href'] == '#' and navigation['svg'] == '#' and navigation['animations'] == 0
+            assert navigation['href'] is None and navigation['svg'] is None and navigation['animations'] == 0, navigation
+            assert navigation['color'] == 'rgb(6, 69, 173)' and navigation['decoration'] == 'underline' and navigation['decorationColor'] == 'rgb(42, 109, 169)', navigation
+            assert_preview_document('after link scrollIntoView')
             page.mouse.click(bounds['x'] + navigation['x'] + 5, bounds['y'] + navigation['y'] + 5, button='middle')
             page.wait_for_timeout(100)
-            assert frame.url == 'about:srcdoc' and not PreviewHandler.blocked_requests
+            assert_preview_document('after native middle-click')
+            page.screenshot(path=str(out / 'inert-link-after-middle-click.png'), full_page=True)
+            screenshots.append('inert-link-after-middle-click.png')
             passed('Clobbered link targets, native middle-click, SVG links and SVG href animations cannot navigate or request remote resources')
 
             cleanup = page.evaluate('''async()=>{
@@ -290,7 +311,7 @@ def main():
     finally:
         (out / 'results.json').write_text(json.dumps({'ok': completed, 'mode': 'native Chromium HTTP wheel',
             'checks': checks, 'screenshots': screenshots, 'page_errors': errors, 'native_dialogs': dialogs,
-            'unexpected_requests': PreviewHandler.blocked_requests, 'measurements': measurements}, ensure_ascii=False, indent=2))
+            'unexpected_requests': PreviewHandler.blocked_requests, 'measurements': measurements, 'navigation_states': navigation_states}, ensure_ascii=False, indent=2))
         if app:
             app.shutdown()
             app.server_close()

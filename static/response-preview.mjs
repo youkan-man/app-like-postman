@@ -14,7 +14,7 @@ function previewScrollBridge(channel,body) {
   const parentElement=getter(nodePrototype,'parentElement'),childNodes=getter(nodePrototype,'childNodes');
   const elementFromPoint=documentPrototype.elementFromPoint.bind(doc),queryAll=documentPrototype.querySelectorAll;
   const getAttribute=elementPrototype.getAttribute,hasAttribute=elementPrototype.hasAttribute,setAttribute=elementPrototype.setAttribute,removeAttribute=elementPrototype.removeAttribute;
-  const hasAttributeNS=elementPrototype.hasAttributeNS,setAttributeNS=elementPrototype.setAttributeNS;
+  const hasAttributeNS=elementPrototype.hasAttributeNS,removeAttributeNS=elementPrototype.removeAttributeNS;
   const closest=elementPrototype.closest,remove=elementPrototype.remove,scrollBy=elementPrototype.scrollBy;
   const appendChild=nodePrototype.appendChild,replaceChildren=elementPrototype.replaceChildren;
   const documentRoot=doc.documentElement,documentHead=doc.head,documentBody=doc.body,documentScroller=doc.scrollingElement;
@@ -85,12 +85,10 @@ function previewScrollBridge(channel,body) {
     if(read(node,'localName')!=='meta'||String(getAttribute.call(node,'http-equiv')).trim().toLowerCase()==='refresh')remove.call(node);
   }
   // Context-menu navigation is a browser action, not a cancellable click.
-  // Keep link styling while making every possible destination stay in-frame.
-  for(const link of queryAll.call(parsed,'a,area')){
-    if(hasAttribute.call(link,'href'))setAttribute.call(link,'href','#');
-    if(hasAttributeNS.call(link,'http://www.w3.org/1999/xlink','href'))setAttributeNS.call(link,'http://www.w3.org/1999/xlink','xlink:href','#');
-    for(const name of ['target','download','ping'])removeAttribute.call(link,name);
-  }
+  // Even '#' inherits the embedding page's URL in srcdoc. Remove destinations
+  // entirely before yielding to user input; retain basic rendered link styling.
+  const links=[...queryAll.call(parsed,'a,area')].filter(link=>hasAttribute.call(link,'href')||hasAttributeNS.call(link,'http://www.w3.org/1999/xlink','href'));
+  for(const link of links)for(const name of ['target','download','ping'])removeAttribute.call(link,name);
   for(const animation of queryAll.call(parsed,'animate,set'))if(/(?:^|:)href$/i.test(getAttribute.call(animation,'attributeName')||''))remove.call(animation);
   const parsedRoot=documentGetters.documentElement.call(parsed),parsedHead=documentGetters.head.call(parsed),parsedBody=documentGetters.body.call(parsed);
   for(const [source,destination]of [[parsedRoot,documentRoot],[parsedBody,documentBody]]){
@@ -99,6 +97,13 @@ function previewScrollBridge(channel,body) {
   for(const child of [...childNodes.call(parsedHead)])appendChild.call(documentHead,child);
   replaceChildren.call(documentBody);
   for(const child of [...childNodes.call(parsedBody)])appendChild.call(documentBody,child);
+  for(const link of links){
+    const properties=['color','text-decoration-line','text-decoration-color','text-decoration-style','text-decoration-thickness','cursor'];
+    const before=styleOf(link),appearance=properties.map(name=>[name,before.getPropertyValue(name)]);
+    removeAttribute.call(link,'href');removeAttributeNS.call(link,'http://www.w3.org/1999/xlink','href');
+    const after=styleOf(link);
+    for(const [name,value]of appearance)if(after.getPropertyValue(name)!==value)link.style.setProperty(name,value,'important');
+  }
   if(typeof Observer==='function')new Observer(schedule).observe(documentRoot);
   schedule();
 }
