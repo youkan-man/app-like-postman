@@ -21,10 +21,16 @@
       "run": "bash ci/relay_2vm_collect_node.sh --check"
     },
     {
-      "name": "python-regression",
+      "name": "python-regression-artifacts",
       "vm": "app",
       "needs": ["node-regression"],
-      "run": "python3 -m unittest discover -s tests -p 'test_*.py' -v >.local_relay/output/python-regression.log 2>&1"
+      "run": "bash ci/relay_2vm_collect_python.sh"
+    },
+    {
+      "name": "python-regression",
+      "vm": "app",
+      "needs": ["python-regression-artifacts"],
+      "run": "bash ci/relay_2vm_collect_python.sh --check"
     },
     {
       "name": "start-app",
