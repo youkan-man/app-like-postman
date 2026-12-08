@@ -1,0 +1,23 @@
+{
+  "branch": "feat/script-modules-python-scroll-20261208",
+  "cleanup_verified": true,
+  "ended_at": "0001-01-01T00:00:00Z",
+  "environment": {
+    "expires_at": "2026-12-08T04:47:47.217499Z",
+    "id": "lrce-30628ab89fd593a5e91094b0",
+    "release_verified": true,
+    "retained": true,
+    "reused": true,
+    "revision": "7f5df51e088605abcd0504842fc8c121e4aa62396f715785a8b44f4b41580af1",
+    "sandbox_id": "sb-74e487f6cdde",
+    "source_generation": 3
+  },
+  "reason": "",
+  "repository": "youkan-man/app-like-postman",
+  "request_issue": 0,
+  "run_id": "lrci-30edacfaf9c276a3-browser",
+  "source_sha": "e56f81a2e94d24cbef5bf3a7a7b544d0ea7898f0",
+  "started_at": "2026-12-08T02:25:20.605922538Z",
+  "status": "failed",
+  "version": 1
+}
