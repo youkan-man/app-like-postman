@@ -383,7 +383,8 @@ async def verify_api():
         if app:
             app.shutdown()
             app.server_close()
-        result = {'ok': completed, 'checks': checks, 'screenshots': screenshots, 'errors': errors, 'dialogs': dialogs,
+        result = {'ok': completed, 'mode': 'native Chromium HTTP', 'page_errors': errors, 'native_dialogs': dialogs,
+                  'checks': checks, 'screenshots': screenshots, 'errors': errors, 'dialogs': dialogs,
                   'crashes': crashes, 'metrics': metrics, 'received': received}
         (out / 'results.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
         print('ARTIFACTS ' + str(out), flush=True)

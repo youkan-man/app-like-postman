@@ -108,12 +108,23 @@ export function bindVariableHover({root = document, workspace, active, primary =
     const ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== tip.id);
     if (ids.length) control.setAttribute('aria-describedby', ids.join(' ')); else control.removeAttribute('aria-describedby');
   }
+  function cancelPointerInspection() {
+    if (animation !== null) window.cancelAnimationFrame(animation);
+    animation = pending = null;
+  }
   function hide() {
+    cancelPointerInspection();
     window.clearTimeout(hideTimer); window.clearInterval(refreshTimer); hideTimer = refreshTimer = null;
     if (state) clearDescription(state.control);
     state = null; tip.hidden = true; pointerInTip = false;
   }
-  function postponeHide() {window.clearTimeout(hideTimer); hideTimer = window.setTimeout(hide, 130);}
+  function postponeHide() {
+    cancelPointerInspection();
+    // A queued native selectionchange from the previous key can arrive after
+    // pointer departure. It must not cancel this dismissal and reopen the tip.
+    if (state) state.mode = 'pointer';
+    window.clearTimeout(hideTimer); hideTimer = window.setTimeout(hide, 130);
+  }
   function locate(control) {
     const box = control.getBoundingClientRect();
     const signature = [control.value, control.scrollLeft, control.scrollTop, box.left, box.top, box.width, box.height, window.getComputedStyle(control).font].join('\u0000');
@@ -181,18 +192,23 @@ export function bindVariableHover({root = document, workspace, active, primary =
     render();
   }
   function inspectPointer(event) {
-    if (event.pointerType === 'touch' || tip.contains(event.target)) return;
+    if (event.pointerType === 'touch') return;
+    if (state) state.mode = 'pointer';
+    if (tip.contains(event.target)) {cancelPointerInspection(); return;}
     const control = eligible(event.target);
-    if (!control) {if (state) postponeHide(); dismissed = null; return;}
+    if (!control) {if (state) postponeHide(); else cancelPointerInspection(); dismissed = null; return;}
     pending = {control, x:event.clientX, y:event.clientY};
     if (animation !== null) return;
     animation = window.requestAnimationFrame(() => {
       animation = null;
-      const {control, x, y} = pending, token = atPointer(control, x, y);
+      const next = pending; pending = null;
+      if (!next) return;
+      const {control, x, y} = next, token = atPointer(control, x, y);
       if (token) show(control, token, 'pointer', x); else {dismissed = null; hide();}
     });
   }
   function inspectCaret(control) {
+    cancelPointerInspection();
     if (!control || control.selectionStart == null) {hide(); return;}
     const token = variableAtCaret(control.value, control.selectionStart, control.selectionEnd);
     if (!token) {dismissed = null; hide(); return;}
@@ -202,7 +218,10 @@ export function bindVariableHover({root = document, workspace, active, primary =
   }
   listen(root, 'pointermove', inspectPointer);
   listen(root, 'pointerover', inspectPointer);
-  listen(root, 'pointerout', event => {if (state && (event.target === state.control || tip.contains(event.target)) && !tip.contains(event.relatedTarget) && event.relatedTarget !== state.control) {postponeHide(); dismissed = null;}});
+  listen(root, 'pointerout', event => {
+    if (event.target === pending?.control && event.relatedTarget !== pending.control) cancelPointerInspection();
+    if (state && (event.target === state.control || tip.contains(event.target)) && !tip.contains(event.relatedTarget) && event.relatedTarget !== state.control) {postponeHide(); dismissed = null;}
+  });
   listen(tip, 'pointerenter', () => {pointerInTip = true; window.clearTimeout(hideTimer);});
   listen(tip, 'pointerleave', () => {pointerInTip = false;});
   listen(root, 'focusin', event => {const control = eligible(event.target); if (control) {dismissed = null; if (state?.control !== control) hide();} else if (!tip.contains(event.target)) hide();});
@@ -218,6 +237,7 @@ export function bindVariableHover({root = document, workspace, active, primary =
   listen(root, 'change', () => render());
   listen(root, 'compositionstart', hide);
   listen(root, 'keydown', event => {
+    if (event.key === 'Escape') cancelPointerInspection();
     if (event.key === 'Escape' && state) {
       // Dismissing this preview must not also cancel a request or close a dialog.
       event.preventDefault(); event.stopPropagation();
@@ -229,5 +249,5 @@ export function bindVariableHover({root = document, workspace, active, primary =
   listen(window, 'resize', hide);
   listen(window, 'blur', hide);
   if (window.visualViewport) {listen(window.visualViewport, 'resize', hide); listen(window.visualViewport, 'scroll', hide);}
-  return {refresh:render, hide, destroy() {hide(); for (const remove of listeners) remove(); if (animation !== null) window.cancelAnimationFrame(animation); tip.remove();}};
+  return {refresh:render, hide, destroy() {hide(); for (const remove of listeners) remove(); tip.remove();}};
 }

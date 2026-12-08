@@ -69,7 +69,7 @@ def main():
         app, app_url = start_server(proxy.Handler)
     out = Path(os.environ.get('ARTIFACT_DIR', tempfile.mkdtemp(prefix='minipost-sent-values-'))) / 'sent-values'
     out.mkdir(parents=True, exist_ok=True)
-    checks, errors, dialogs, screenshots = [], [], [], []
+    checks, errors, dialogs, screenshots, observations = [], [], [], [], []
     page = None
 
     def passed(name):
@@ -302,6 +302,36 @@ def main():
             area.press('Escape');expect(tooltip).not_to_be_visible()
             passed('keyboard caret reveals a variable; leaving for another control or Escape dismisses it')
 
+            page.mouse.move(1,1)
+            area.press('ArrowRight')
+            expect(tooltip).to_be_visible()
+            # A native selectionchange is queued independently of pointer input.
+            # Change the real caret during a trusted move to reproduce the late
+            # event deterministically; the application still handles both events.
+            area.evaluate('''control=>{
+              window.__variableDeparture=null;
+              const moved=event=>{
+                if(!event.isTrusted||event.clientX!==5||event.clientY!==5)return;
+                document.removeEventListener('pointermove',moved,true);
+                const observation={pointer:{trusted:event.isTrusted,time:performance.now(),event_time:event.timeStamp},selection:null};
+                window.__variableDeparture=observation;
+                control.addEventListener('selectionchange',changed=>{
+                  observation.selection={trusted:changed.isTrusted,time:performance.now(),event_time:changed.timeStamp,
+                    start:control.selectionStart,end:control.selectionEnd};
+                },{once:true});
+                control.setSelectionRange(control.selectionStart+1,control.selectionEnd+1);
+              };
+              document.addEventListener('pointermove',moved,{capture:true,passive:true});
+            }''')
+            page.mouse.move(5,5)
+            page.wait_for_function('()=>Boolean(window.__variableDeparture?.selection)')
+            departure=page.evaluate('()=>window.__variableDeparture')
+            assert departure['pointer']['trusted'] and departure['selection']['trusted'],departure
+            assert departure['selection']['time']>=departure['pointer']['time'],departure
+            observations.append({'late_selection_after_pointer':departure})
+            expect(tooltip).not_to_be_visible()
+            passed('a delayed native selectionchange cannot reopen a tooltip after the pointer leaves')
+
             url.fill('http://'+('long-path/'*30)+'{{token}}')
             hover(url,'token','environment-token',scroll=True)
             url.fill(template_url)
@@ -409,7 +439,7 @@ def main():
             passed('no uncaught browser errors or native dialogs')
             browser.close();page=None
     finally:
-        (out/'results.json').write_text(json.dumps({'mode':'native Chromium HTTP','checks':checks,'page_errors':errors,'native_dialogs':dialogs,'screenshots':screenshots},ensure_ascii=False,indent=2))
+        (out/'results.json').write_text(json.dumps({'mode':'native Chromium HTTP','checks':checks,'page_errors':errors,'native_dialogs':dialogs,'screenshots':screenshots,'observations':observations},ensure_ascii=False,indent=2))
         if app:app.shutdown();app.server_close()
         receiver.shutdown();receiver.server_close()
 
