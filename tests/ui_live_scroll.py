@@ -101,6 +101,27 @@ def main():
                 page.mouse.move(value['x'], value['y'])
                 return value
 
+            def native_wheel(locator, delta_x, delta_y):
+                # CDP acknowledges injection before native event delivery. Wait
+                # for this exact trusted gesture, including reset/bottom inputs,
+                # so a pending earlier wheel cannot become the next baseline.
+                locator.evaluate('''(node,delta)=>{
+                    window.__nativeWheelObservation=null;
+                    const observe=event=>{
+                        if(!event.isTrusted||event.deltaX!==delta[0]||event.deltaY!==delta[1])return;
+                        node.removeEventListener('wheel',observe,true);
+                        window.__nativeWheelObservation={top:node.scrollTop,left:node.scrollLeft,
+                            height:node.clientHeight,total:node.scrollHeight,
+                            lines:node.textContent.split('\\n').length,
+                            gap:node.scrollHeight-node.clientHeight-node.scrollTop,
+                            deltaX:event.deltaX,deltaY:event.deltaY,trusted:event.isTrusted};
+                    };
+                    node.addEventListener('wheel',observe,{capture:true,passive:true});
+                }''', [delta_x, delta_y])
+                page.mouse.wheel(delta_x, delta_y)
+                page.wait_for_function('()=>window.__nativeWheelObservation!==null')
+                return page.evaluate('()=>window.__nativeWheelObservation')
+
             page.goto(url, wait_until='domcontentloaded')
             expect(page.locator('#connectionStatus')).to_contain_text('connected')
             page.locator('[data-sidebar="scripts"]').click()
@@ -123,12 +144,12 @@ def main():
                 table = page.locator('#standaloneScriptChecks .nc-table-scroll')
                 page.wait_for_function('()=>document.querySelectorAll("#standaloneScriptChecks tbody tr").length>=40')
                 point(table)
-                page.mouse.wheel(-100000, 0)
+                native_wheel(table, -100000, 0)
                 page.wait_for_function('()=>document.querySelector("#standaloneScriptChecks .nc-table-scroll").scrollLeft===0')
                 table.evaluate('node=>{window.__liveWheelTable=node;window.__liveWheelRow=node.querySelector("tbody tr");}')
                 before = table.evaluate(TABLE_METRICS)
                 assert before['total'] > before['width'] + 30, before
-                page.mouse.wheel(60, 0)
+                native_wheel(table, 60, 0)
                 page.wait_for_function('(count)=>document.querySelectorAll("#standaloneScriptChecks tbody tr").length>=count+3', arg=before['rows'])
                 after = table.evaluate(TABLE_METRICS)
                 measurements.append({'width': width, 'table_before': before, 'table_after': after})
@@ -142,25 +163,13 @@ def main():
                 # old 12px tail threshold: new lines must not undo that movement.
                 log = page.locator('#standaloneScriptLog')
                 point(log)
-                page.mouse.wheel(0, 100000)
+                native_wheel(log, 0, 100000)
                 page.wait_for_function('()=>{const n=document.querySelector("#standaloneScriptLog");return n.scrollHeight-n.clientHeight-n.scrollTop<=1;}')
                 at_tail = log.evaluate(LOG_METRICS)
                 # Output can arrive between the previous CDP observation and
                 # native input delivery. Observe the actual trusted wheel event
                 # so its reading position is compared with the same log content.
-                log.evaluate('''node=>{
-                    window.__precisionWheelStart=null;
-                    node.addEventListener('wheel',event=>{
-                        window.__precisionWheelStart={top:node.scrollTop,left:node.scrollLeft,
-                            height:node.clientHeight,total:node.scrollHeight,
-                            lines:node.textContent.split('\\n').length,
-                            gap:node.scrollHeight-node.clientHeight-node.scrollTop,
-                            deltaY:event.deltaY,trusted:event.isTrusted};
-                    },{capture:true,passive:true,once:true});
-                }''')
-                page.mouse.wheel(0, -6)
-                page.wait_for_function('()=>window.__precisionWheelStart!==null')
-                wheel_start = page.evaluate('()=>window.__precisionWheelStart')
+                wheel_start = native_wheel(log, 0, -6)
                 assert wheel_start['trusted'] and wheel_start['deltaY'] == -6, wheel_start
                 page.wait_for_function('(lines)=>document.querySelector("#standaloneScriptLog").textContent.split("\\n").length>=lines+3', arg=wheel_start['lines'])
                 reading = log.evaluate(LOG_METRICS)
@@ -177,7 +186,7 @@ def main():
                 assert abs(stable['top'] - reading['top']) < 2, {'reading': reading, 'stable': stable}
                 passed(f'{width}px: precise upward wheel leaves live-log tail following and preserves the reading position')
 
-                page.mouse.wheel(0, -240)
+                native_wheel(log, 0, -240)
                 page.wait_for_timeout(180)
                 visible = point(log)
                 page.mouse.dblclick(visible['left'] + 20, visible['top'] + 14)
@@ -194,7 +203,7 @@ def main():
                 passed(f'{width}px: streaming logs preserve native text selection and the visible reading position')
 
                 point(log)
-                page.mouse.wheel(0, 100000)
+                native_wheel(log, 0, 100000)
                 page.wait_for_function('()=>{const n=document.querySelector("#standaloneScriptLog");return n.scrollHeight-n.clientHeight-n.scrollTop<=1;}')
                 returned = log.evaluate(LOG_METRICS)
                 page.wait_for_function('(lines)=>document.querySelector("#standaloneScriptLog").textContent.split("\\n").length>=lines+2', arg=returned['lines'])

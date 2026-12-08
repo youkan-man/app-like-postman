@@ -135,8 +135,12 @@ jobs:
         with:
           name: scroll-verification-${{ github.run_attempt }}
           path: |
+            artifacts/browser/wheel-scroll/
+            artifacts/browser/scroll-sync/
             artifacts/browser/live-scroll/
             artifacts/browser/preview-scroll/
+            artifacts/browser/ui-wheel-scroll.log
+            artifacts/browser/ui-scroll-sync.log
             artifacts/browser/ui-live-scroll.log
             artifacts/browser/ui-preview-scroll.log
             artifacts/browser/tested-commit.txt
