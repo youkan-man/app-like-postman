@@ -113,7 +113,9 @@ def main():
 
             for width in [1100, 390]:
                 page.set_viewport_size({'width': width, 'height': 920 if width > 820 else 844})
-                page.wait_for_function('(width)=>innerWidth===width&&matchMedia("(max-width:820px)").matches===(width<=820)', arg=width)
+                page.wait_for_function('''width=>innerWidth===width&&
+                    matchMedia('(max-width:820px)').matches===(width<=820)&&
+                    document.querySelector('#navigation').getAttribute('role')===(width<=820?'dialog':'region')''', arg=width)
                 if width <= 820 and page.locator('#toggleSidebar').get_attribute('aria-expanded') == 'true':
                     page.locator('#navClose').click()
                 page.locator('#runStandaloneScript').click()
@@ -143,11 +145,36 @@ def main():
                 page.mouse.wheel(0, 100000)
                 page.wait_for_function('()=>{const n=document.querySelector("#standaloneScriptLog");return n.scrollHeight-n.clientHeight-n.scrollTop<=1;}')
                 at_tail = log.evaluate(LOG_METRICS)
+                # Output can arrive between the previous CDP observation and
+                # native input delivery. Observe the actual trusted wheel event
+                # so its reading position is compared with the same log content.
+                log.evaluate('''node=>{
+                    window.__precisionWheelStart=null;
+                    node.addEventListener('wheel',event=>{
+                        window.__precisionWheelStart={top:node.scrollTop,left:node.scrollLeft,
+                            height:node.clientHeight,total:node.scrollHeight,
+                            lines:node.textContent.split('\\n').length,
+                            gap:node.scrollHeight-node.clientHeight-node.scrollTop,
+                            deltaY:event.deltaY,trusted:event.isTrusted};
+                    },{capture:true,passive:true,once:true});
+                }''')
                 page.mouse.wheel(0, -6)
-                page.wait_for_function('(lines)=>document.querySelector("#standaloneScriptLog").textContent.split("\\n").length>=lines+3', arg=at_tail['lines'])
+                page.wait_for_function('()=>window.__precisionWheelStart!==null')
+                wheel_start = page.evaluate('()=>window.__precisionWheelStart')
+                assert wheel_start['trusted'] and wheel_start['deltaY'] == -6, wheel_start
+                page.wait_for_function('(lines)=>document.querySelector("#standaloneScriptLog").textContent.split("\\n").length>=lines+3', arg=wheel_start['lines'])
                 reading = log.evaluate(LOG_METRICS)
+                measurements[-1].update({'tail': at_tail, 'wheel_start': wheel_start, 'reading': reading})
                 assert reading['gap'] > 10, 'Incoming log lines pulled a small upward wheel gesture back to the tail'
-                assert reading['top'] <= at_tail['top'] - 3, {'at_tail': at_tail, 'reading': reading}
+                # A passive wheel observer may run after the compositor has
+                # already applied some/all of this 6px gesture. Account only for
+                # that gesture, never for output appended before input delivery.
+                gesture_origin = wheel_start['top'] + min(max(wheel_start['gap'], 0), abs(wheel_start['deltaY']))
+                assert reading['top'] <= gesture_origin - 3, {'wheel_start': wheel_start, 'reading': reading}
+                page.wait_for_function('(lines)=>document.querySelector("#standaloneScriptLog").textContent.split("\\n").length>=lines+2', arg=reading['lines'])
+                stable = log.evaluate(LOG_METRICS)
+                measurements[-1]['reading_after_more_lines'] = stable
+                assert abs(stable['top'] - reading['top']) < 2, {'reading': reading, 'stable': stable}
                 passed(f'{width}px: precise upward wheel leaves live-log tail following and preserves the reading position')
 
                 page.mouse.wheel(0, -240)

@@ -190,7 +190,9 @@ def main():
                 preview.evaluate('node=>window.__retainedPreview=node')
                 for width in [1440, 390]:
                     page.set_viewport_size({'width': width, 'height': 920 if width > 820 else 844})
-                    page.wait_for_function('(width)=>innerWidth===width&&matchMedia("(max-width:820px)").matches===(width<=820)', arg=width)
+                    page.wait_for_function('''width=>innerWidth===width&&
+                        matchMedia('(max-width:820px)').matches===(width<=820)&&
+                        document.querySelector('#navigation').getAttribute('role')===(width<=820?'dialog':'region')''', arg=width)
                     if width <= 820 and page.locator('#toggleSidebar').get_attribute('aria-expanded') == 'true':
                         page.locator('#navClose').click()
                     # Keep the pointer outside the frame: these are the gestures

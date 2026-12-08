@@ -129,6 +129,18 @@ jobs:
       - name: Opaque HTML preview toolbar wheel and hostile-content isolation
         if: ${{ !cancelled() }}
         run: python tests/ui_preview_scroll.py 2>&1 | tee artifacts/browser/ui-preview-scroll.log
+      - name: Upload scroll verification evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: scroll-verification-${{ github.run_attempt }}
+          path: |
+            artifacts/browser/live-scroll/
+            artifacts/browser/preview-scroll/
+            artifacts/browser/ui-live-scroll.log
+            artifacts/browser/ui-preview-scroll.log
+            artifacts/browser/tested-commit.txt
+          retention-days: 14
       - name: Upgrade with cached modules and bulk deletion
         if: ${{ !cancelled() }}
         run: python tests/ui_asset_update.py 2>&1 | tee artifacts/browser/ui-asset-update.log
