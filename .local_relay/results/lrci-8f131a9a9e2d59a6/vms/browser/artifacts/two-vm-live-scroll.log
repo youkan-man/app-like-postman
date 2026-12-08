@@ -1,0 +1,13 @@
+PASS 1100px: horizontal wheel moves visible assertion values and retains their scroller across incoming results
+PASS 1100px: precise upward wheel leaves live-log tail following and preserves the reading position
+PASS 1100px: streaming logs preserve native text selection and the visible reading position
+PASS 1100px: wheel reaches the live-log bottom, resumes following, and the script remains stoppable
+PASS 390px: horizontal wheel moves visible assertion values and retains their scroller across incoming results
+PASS 390px: precise upward wheel leaves live-log tail following and preserves the reading position
+Traceback (most recent call last):
+  File "/workspace/tests/ui_live_scroll.py", line 228, in <module>
+    main()
+  File "/workspace/tests/ui_live_scroll.py", line 195, in main
+    assert selected['selection'].strip(), 'Native mouse did not select a visible log word'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Native mouse did not select a visible log word
