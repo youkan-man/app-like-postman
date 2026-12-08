@@ -1,0 +1,4504 @@
+TAP version 13
+# Subtest: primary variables override environment, collection and path values without changing persisted request
+ok 1 - primary variables override environment, collection and path values without changing persisted request
+  ---
+  duration_ms: 7.834023
+  ...
+# Subtest: false/null/object extraction produces template-compatible text
+ok 2 - false/null/object extraction produces template-compatible text
+  ---
+  duration_ms: 0.558169
+  ...
+# Subtest: script variable writes are atomic and preserve unrelated concurrent keys
+ok 3 - script variable writes are atomic and preserve unrelated concurrent keys
+  ---
+  duration_ms: 0.558128
+  ...
+# Subtest: variable set updates the effective last duplicate
+ok 4 - variable set updates the effective last duplicate
+  ---
+  duration_ms: 0.442829
+  ...
+# Subtest: placeholder extraction walks URL/header/auth/body nested objects and excludes dynamic variables
+ok 5 - placeholder extraction walks URL/header/auth/body nested objects and excludes dynamic variables
+  ---
+  duration_ms: 0.5375
+  ...
+# Subtest: response metadata retains duplicate cookies and JSON values
+ok 6 - response metadata retains duplicate cookies and JSON values
+  ---
+  duration_ms: 1.392703
+  ...
+# Subtest: paths do not walk prototypes or evaluate expressions
+ok 7 - paths do not walk prototypes or evaluate expressions
+  ---
+  duration_ms: 0.480983
+  ...
+# Subtest: metadata list includes selectable object and leaf paths
+ok 8 - metadata list includes selectable object and leaf paths
+  ---
+  duration_ms: 1.029853
+  ...
+# Subtest: manual extraction rejects a missing path, automatic extraction can keep or empty it
+ok 9 - manual extraction rejects a missing path, automatic extraction can keep or empty it
+  ---
+  duration_ms: 0.659532
+  ...
+# Subtest: JSON and HTML highlighting escapes hostile markup and keeps source intact
+ok 10 - JSON and HTML highlighting escapes hostile markup and keeps source intact
+  ---
+  duration_ms: 2.890244
+  ...
+# Subtest: condition comparisons preserve zero, null and missing semantics
+ok 11 - condition comparisons preserve zero, null and missing semantics
+  ---
+  duration_ms: 0.765232
+  ...
+# Subtest: relation executes saved requests in order, with per-step and whole-plan repeats
+ok 12 - relation executes saved requests in order, with per-step and whole-plan repeats
+  ---
+  duration_ms: 34.716267
+  ...
+# Subtest: relation branches on the latest response and skips the other request
+ok 13 - relation branches on the latest response and skips the other request
+  ---
+  duration_ms: 3.555545
+  ...
+# Subtest: relation cycle branches using evolving primary values and exits
+ok 14 - relation cycle branches using evolving primary values and exits
+  ---
+  duration_ms: 9.029862
+  ...
+# Subtest: relation validates all references before sending anything
+ok 15 - relation validates all references before sending anything
+  ---
+  duration_ms: 1.275981
+  ...
+# Subtest: relation accepts existing unsaved drafts
+ok 16 - relation accepts existing unsaved drafts
+  ---
+  duration_ms: 3.812043
+  ...
+# Subtest: stop aborts a relation during delay without sending
+ok 17 - stop aborts a relation during delay without sending
+  ---
+  duration_ms: 6.729007
+  ...
+# Subtest: explicit maximum prevents an accidental unbounded cycle
+ok 18 - explicit maximum prevents an accidental unbounded cycle
+  ---
+  duration_ms: 9.814281
+  ...
+# Subtest: HTTP failure policy can stop or continue without a silent successful run
+ok 19 - HTTP failure policy can stop or continue without a silent successful run
+  ---
+  duration_ms: 7.275424
+  ...
+# Subtest: pre-script failure performs no HTTP call
+ok 20 - pre-script failure performs no HTTP call
+  ---
+  duration_ms: 3.342151
+  ...
+# Subtest: pre-script variables are compiled and response extraction is available to the after-script
+ok 21 - pre-script variables are compiled and response extraction is available to the after-script
+  ---
+  duration_ms: 3.00934
+  ...
+# Subtest: after-script error keeps the real HTTP response available
+ok 22 - after-script error keeps the real HTTP response available
+  ---
+  duration_ms: 1.110117
+  ...
+# Subtest: script environment writes bind to the starting environment, not a later UI selection
+ok 23 - script environment writes bind to the starting environment, not a later UI selection
+  ---
+  duration_ms: 1.511407
+  ...
+# Subtest: relation settings have independent revision restore
+ok 24 - relation settings have independent revision restore
+  ---
+  duration_ms: 4.003635
+  ...
+# Subtest: full backup merges relations and remaps request, step, branch and revision references
+ok 25 - full backup merges relations and remaps request, step, branch and revision references
+  ---
+  duration_ms: 7.84281
+  ...
+# Subtest: JavaScript private fields do not turn the remainder of a class into a comment
+ok 26 - JavaScript private fields do not turn the remainder of a class into a comment
+  ---
+  duration_ms: 5.96651
+  ...
+# Subtest: only a leading JavaScript hashbang is a hash comment
+ok 27 - only a leading JavaScript hashbang is a hash comment
+  ---
+  duration_ms: 0.534946
+  ...
+# Subtest: regexp slash and comment characters inside character classes remain literal
+ok 28 - regexp slash and comment characters inside character classes remain literal
+  ---
+  duration_ms: 0.791772
+  ...
+# Subtest: regexp escapes and escaped class endings do not terminate the token early
+ok 29 - regexp escapes and escaped class endings do not terminate the token early
+  ---
+  duration_ms: 0.380331
+  ...
+# Subtest: division after values and calls stays distinct from a following regexp
+ok 30 - division after values and calls stays distinct from a following regexp
+  ---
+  duration_ms: 0.50073
+  ...
+# Subtest: regexp expressions are recognized after control parentheses, return and arrows
+ok 31 - regexp expressions are recognized after control parentheses, return and arrows
+  ---
+  duration_ms: 0.427111
+  ...
+# Subtest: a function, class or arrow expression remains a value after its body closes
+ok 32 - a function, class or arrow expression remains a value after its body closes
+  ---
+  duration_ms: 0.434234
+  ...
+# Subtest: strings and comments protect their contents and recover at their own delimiters
+ok 33 - strings and comments protect their contents and recover at their own delimiters
+  ---
+  duration_ms: 0.769259
+  ...
+# Subtest: template substitutions highlight code and return to raw text after balanced objects
+ok 34 - template substitutions highlight code and return to raw text after balanced objects
+  ---
+  duration_ms: 0.6166
+  ...
+# Subtest: nested templates, comments and regexps inside substitutions preserve lexical states
+ok 35 - nested templates, comments and regexps inside substitutions preserve lexical states
+  ---
+  duration_ms: 0.605639
+  ...
+# Subtest: escaped backticks and interpolation openings stay in template text
+ok 36 - escaped backticks and interpolation openings stay in template text
+  ---
+  duration_ms: 0.312944
+  ...
+# Subtest: unfinished ordinary literals stop at a line boundary while template text spans lines
+ok 37 - unfinished ordinary literals stop at a line boundary while template text spans lines
+  ---
+  duration_ms: 0.336299
+  ...
+# Subtest: numeric forms include signs, exponent notation, separators, radix literals and bigint
+ok 38 - numeric forms include signs, exponent notation, separators, radix literals and bigint
+  ---
+  duration_ms: 0.23717
+  ...
+# Subtest: subtraction is an operator while a negative operand retains its sign
+ok 39 - subtraction is an operator while a negative operand retains its sign
+  ---
+  duration_ms: 0.364281
+  ...
+# Subtest: Unicode identifiers keep embedded keyword spellings and digits together
+ok 40 - Unicode identifiers keep embedded keyword spellings and digits together
+  ---
+  duration_ms: 1.041586
+  ...
+# Subtest: JSON highlights quoted keys and JSON values without JavaScript hash comments
+ok 41 - JSON highlights quoted keys and JSON values without JavaScript hash comments
+  ---
+  duration_ms: 0.882273
+  ...
+# Subtest: GraphQL hash comments, operation words, variables and block strings are independent
+ok 42 - GraphQL hash comments, operation words, variables and block strings are independent
+  ---
+  duration_ms: 0.629895
+  ...
+# Subtest: XML attributes containing closing brackets or markup do not end their tag
+ok 43 - XML attributes containing closing brackets or markup do not end their tag
+  ---
+  duration_ms: 0.698655
+  ...
+# Subtest: XML declarations, doctype subsets, comments and CDATA preserve exact boundaries
+ok 44 - XML declarations, doctype subsets, comments and CDATA preserve exact boundaries
+  ---
+  duration_ms: 0.526429
+  ...
+# Subtest: HTML, XML and text remain escaped even for hostile tags and existing entities
+ok 45 - HTML, XML and text remain escaped even for hostile tags and existing entities
+  ---
+  duration_ms: 2.2983
+  ...
+# Subtest: MiniPost placeholders remain visible in request text, JSON strings and HTML attributes
+ok 46 - MiniPost placeholders remain visible in request text, JSON strings and HTML attributes
+  ---
+  duration_ms: 0.599187
+  ...
+# Subtest: a large literal stays in one span and dense data keeps all text with bounded markup
+ok 47 - a large literal stays in one span and dense data keeps all text with bounded markup
+  ---
+  duration_ms: 106.016077
+  ...
+# Subtest: incomplete placeholders and deeply nested templates do not recurse or lose text
+ok 48 - incomplete placeholders and deeply nested templates do not recurse or lose text
+  ---
+  duration_ms: 74.530017
+  ...
+# Subtest: empty and non-string input retain the existing public API
+ok 49 - empty and non-string input retain the existing public API
+  ---
+  duration_ms: 0.322272
+  ...
+# Subtest: one sibling boundary has one key, intent and fixed line across both row halves and the gap
+ok 50 - one sibling boundary has one key, intent and fixed line across both row halves and the gap
+  ---
+  duration_ms: 7.008367
+  ...
+# Subtest: a visible list of n siblings exposes n+1 distinct canonical gaps
+ok 51 - a visible list of n siblings exposes n+1 distinct canonical gaps
+  ---
+  duration_ms: 1.092724
+  ...
+# Subtest: first and last gaps remain reachable just outside row edges within bounded padding
+ok 52 - first and last gaps remain reachable just outside row edges within bounded padding
+  ---
+  duration_ms: 0.65814
+  ...
+# Subtest: source removal normalizes its two neighboring slots into one stable no-op
+ok 53 - source removal normalizes its two neighboring slots into one stable no-op
+  ---
+  duration_ms: 0.692103
+  ...
+# Subtest: first and last source positions do not shift on their normalized no-op boundary
+ok 54 - first and last source positions do not shift on their normalized no-op boundary
+  ---
+  duration_ms: 0.96381
+  ...
+# Subtest: expanded folder to shallow next sibling is one outer gap after all descendants
+ok 55 - expanded folder to shallow next sibling is one outer gap after all descendants
+  ---
+  duration_ms: 0.782846
+  ...
+# Subtest: folder middle is inside, while header-to-first-child gap prepends its children
+ok 56 - folder middle is inside, while header-to-first-child gap prepends its children
+  ---
+  duration_ms: 0.524155
+  ...
+# Subtest: folder append remains available through its center when the outer boundary owns the line
+ok 57 - folder append remains available through its center when the outer boundary owns the line
+  ---
+  duration_ms: 0.613145
+  ...
+# Subtest: moving a folder child before the next root sibling keeps the line at the rendered boundary
+ok 58 - moving a folder child before the next root sibling keeps the line at the rendered boundary
+  ---
+  duration_ms: 0.559181
+  ...
+# Subtest: after a folder before the next collection includes the source child in its physical block
+ok 59 - after a folder before the next collection includes the source child in its physical block
+  ---
+  duration_ms: 0.414476
+  ...
+# Subtest: the final after-folder line stays below its rendered source subtree
+ok 60 - the final after-folder line stays below its rendered source subtree
+  ---
+  duration_ms: 1.670903
+  ...
+# Subtest: end of a visible collection uses the last row parent, root append stays on its header
+ok 61 - end of a visible collection uses the last row parent, root append stays on its header
+  ---
+  duration_ms: 0.454233
+  ...
+# Subtest: source folder and every visible descendant are forbidden without jumping to a nearby slot
+ok 62 - source folder and every visible descendant are forbidden without jumping to a nearby slot
+  ---
+  duration_ms: 0.434485
+  ...
+# Subtest: collapsed and empty parents have reachable inside targets without hidden anchors
+ok 63 - collapsed and empty parents have reachable inside targets without hidden anchors
+  ---
+  duration_ms: 0.581215
+  ...
+# Subtest: filtered siblings share one visible gap anchored before the next shown item
+ok 64 - filtered siblings share one visible gap anchored before the next shown item
+  ---
+  duration_ms: 0.605761
+  ...
+# Subtest: collection reordering treats expanded collections as complete blocks
+ok 65 - collection reordering treats expanded collections as complete blocks
+  ---
+  duration_ms: 0.669342
+  ...
+# Subtest: collection source normalization also produces only one no-op slot
+ok 66 - collection source normalization also produces only one no-op slot
+  ---
+  duration_ms: 0.678548
+  ...
+# Subtest: cross-collection ID collisions, invalid sources and stale rows never produce unsafe targets
+ok 67 - cross-collection ID collisions, invalid sources and stale rows never produce unsafe targets
+  ---
+  duration_ms: 1.083768
+  ...
+# Subtest: outside, malformed and source-only geometry does not select a remote target
+ok 68 - outside, malformed and source-only geometry does not select a remote target
+  ---
+  duration_ms: 0.457489
+  ...
+# Subtest: geometry refresh changes only line coordinates; keys and intents remain stable
+ok 69 - geometry refresh changes only line coordinates; keys and intents remain stable
+  ---
+  duration_ms: 0.907613
+  ...
+# Subtest: all returned plans agree with normalized indices and building never mutates workspace or rows
+ok 70 - all returned plans agree with normalized indices and building never mutates workspace or rows
+  ---
+  duration_ms: 0.799338
+  ...
+# Subtest: reorder preserves the actual object and IDs
+ok 71 - reorder preserves the actual object and IDs
+  ---
+  duration_ms: 5.095886
+  ...
+# Subtest: folder move transfers descendant refs, active draft and per-setting history
+ok 72 - folder move transfers descendant refs, active draft and per-setting history
+  ---
+  duration_ms: 8.096966
+  ...
+# Subtest: invalid descendant, stale and non-folder drops are atomic
+ok 73 - invalid descendant, stale and non-folder drops are atomic
+  ---
+  duration_ms: 0.735437
+  ...
+# Subtest: drop inside folder then move to root preserves identity and ordering
+ok 74 - drop inside folder then move to root preserves identity and ordering
+  ---
+  duration_ms: 0.244024
+  ...
+# Subtest: adjacent reorder is a no-op, top-level collections can reorder
+ok 75 - adjacent reorder is a no-op, top-level collections can reorder
+  ---
+  duration_ms: 0.258201
+  ...
+# Subtest: ID collisions do not overwrite a target or its history
+ok 76 - ID collisions do not overwrite a target or its history
+  ---
+  duration_ms: 0.486153
+  ...
+# Subtest: Collection v2.0 and v2.1 including BOM
+ok 77 - Collection v2.0 and v2.1 including BOM
+  ---
+  duration_ms: 4.461732
+  ...
+# Subtest: request shorthand strings and nested folders
+ok 78 - request shorthand strings and nested folders
+  ---
+  duration_ms: 1.192825
+  ...
+# Subtest: Collection and Environment API wrappers
+ok 79 - Collection and Environment API wrappers
+  ---
+  duration_ms: 0.802734
+  ...
+# Subtest: Environment, Globals and data dump
+ok 80 - Environment, Globals and data dump
+  ---
+  duration_ms: 0.512333
+  ...
+# Subtest: separate imports never share IDs
+ok 81 - separate imports never share IDs
+  ---
+  duration_ms: 0.380452
+  ...
+# Subtest: reject invalid JSON, unknown formats, v1 and unknown variable scopes
+ok 82 - reject invalid JSON, unknown formats, v1 and unknown variable scopes
+  ---
+  duration_ms: 0.60567
+  ...
+# Subtest: query object overrides raw and preserves duplicate and disabled values
+ok 83 - query object overrides raw and preserves duplicate and disabled values
+  ---
+  duration_ms: 2.606168
+  ...
+# Subtest: query string is parsed without duplication and keeps hash separate
+ok 84 - query string is parsed without duplication and keeps hash separate
+  ---
+  duration_ms: 0.727462
+  ...
+# Subtest: URL editing and Params editing remain synchronized
+ok 85 - URL editing and Params editing remain synchronized
+  ---
+  duration_ms: 0.642189
+  ...
+# Subtest: construct structured URL with protocol, host, port, path
+ok 86 - construct structured URL with protocol, host, port, path
+  ---
+  duration_ms: 0.509137
+  ...
+# Subtest: environment wins over collection and global; disabled overrides skipped
+ok 87 - environment wins over collection and global; disabled overrides skipped
+  ---
+  duration_ms: 0.641378
+  ...
+# Subtest: variable recursion, false and zero values, cycles, missing and prototype keys
+ok 88 - variable recursion, false and zero values, cycles, missing and prototype keys
+  ---
+  duration_ms: 0.812262
+  ...
+# Subtest: dynamic variables stable within one request
+ok 89 - dynamic variables stable within one request
+  ---
+  duration_ms: 0.293958
+  ...
+# Subtest: path variables with slash and UTF-8 are passed as text to the backend
+ok 90 - path variables with slash and UTF-8 are passed as text to the backend
+  ---
+  duration_ms: 0.83228
+  ...
+# Subtest: dynamic full URL query retained and additional params appended once
+ok 91 - dynamic full URL query retained and additional params appended once
+  ---
+  duration_ms: 0.286575
+  ...
+# Subtest: URL query and header variables are escaped correctly
+ok 92 - URL query and header variables are escaped correctly
+  ---
+  duration_ms: 0.568229
+  ...
+# Subtest: raw header string supports colon in values and duplicate names
+ok 93 - raw header string supports colon in values and duplicate names
+  ---
+  duration_ms: 0.683569
+  ...
+# Subtest: inherited bearer and explicit noauth
+ok 94 - inherited bearer and explicit noauth
+  ---
+  duration_ms: 2.131417
+  ...
+# Subtest: folder auth overrides collection and request overrides folder
+ok 95 - folder auth overrides collection and request overrides folder
+  ---
+  duration_ms: 0.552069
+  ...
+# Subtest: Basic UTF-8 and single generated Authorization
+ok 96 - Basic UTF-8 and single generated Authorization
+  ---
+  duration_ms: 1.273038
+  ...
+# Subtest: API key header and query placement
+ok 97 - API key header and query placement
+  ---
+  duration_ms: 0.822893
+  ...
+# Subtest: OAuth access token only and unsupported auth errors
+ok 98 - OAuth access token only and unsupported auth errors
+  ---
+  duration_ms: 1.041829
+  ...
+# Subtest: raw JSON substitutes variables without forcing valid JSON
+ok 99 - raw JSON substitutes variables without forcing valid JSON
+  ---
+  duration_ms: 0.591794
+  ...
+# Subtest: all raw languages and explicit content type respected
+ok 100 - all raw languages and explicit content type respected
+  ---
+  duration_ms: 0.939333
+  ...
+# Subtest: urlencoded repeated keys and inactive entries
+ok 101 - urlencoded repeated keys and inactive entries
+  ---
+  duration_ms: 0.397656
+  ...
+# Subtest: binary and multipart require reselection and preserve chosen bytes
+ok 102 - binary and multipart require reselection and preserve chosen bytes
+  ---
+  duration_ms: 1.133293
+  ...
+# Subtest: GraphQL JSON variables and query
+ok 103 - GraphQL JSON variables and query
+  ---
+  duration_ms: 0.615338
+  ...
+# Subtest: none and disabled bodies do not send data; GET body is allowed
+ok 104 - none and disabled bodies do not send data; GET body is allowed
+  ---
+  duration_ms: 0.548331
+  ...
+# Subtest: settings preserve self-signed TLS default, infinite timeout, redirects
+ok 105 - settings preserve self-signed TLS default, infinite timeout, redirects
+  ---
+  duration_ms: 0.300009
+  ...
+# Subtest: unsupported scripts are preserved, visible in context and warned about
+ok 106 - unsupported scripts are preserved, visible in context and warned about
+  ---
+  duration_ms: 1.260344
+  ...
+# Subtest: unknown metadata and auth data survive re-export
+ok 107 - unknown metadata and auth data survive re-export
+  ---
+  duration_ms: 0.469211
+  ...
+# Subtest: Gateway sample imports with nested folders and no embedded token
+ok 108 - Gateway sample imports with nested folders and no embedded token
+  ---
+  duration_ms: 2.656494
+  ...
+# Subtest: copy name avoids repeated collisions
+ok 109 - copy name avoids repeated collisions
+  ---
+  duration_ms: 2.098625
+  ...
+# Subtest: subtree copies get distinct IDs at every level without modifying the original
+ok 110 - subtree copies get distinct IDs at every level without modifying the original
+  ---
+  duration_ms: 0.624096
+  ...
+# Subtest: collection copy preserves content but replaces export and UI identities
+ok 111 - collection copy preserves content but replaces export and UI identities
+  ---
+  duration_ms: 0.43731
+  ...
+# Subtest: environment duplication deep-copies disabled and secret metadata
+ok 112 - environment duplication deep-copies disabled and secret metadata
+  ---
+  duration_ms: 0.487626
+  ...
+# Subtest: environment settings paste preserves target name and id
+ok 113 - environment settings paste preserves target name and id
+  ---
+  duration_ms: 0.577257
+  ...
+# Subtest: scope paste replaces variables and auth but not child requests
+ok 114 - scope paste replaces variables and auth but not child requests
+  ---
+  duration_ms: 1.675151
+  ...
+# Subtest: request copy includes transport settings but preserves destination tab identity
+ok 115 - request copy includes transport settings but preserves destination tab identity
+  ---
+  duration_ms: 0.390702
+  ...
+# Subtest: incompatible clipboard types fail without changing target
+ok 116 - incompatible clipboard types fail without changing target
+  ---
+  duration_ms: 0.919316
+  ...
+# Subtest: Tab indents a selected block without replacing its source and preserves the selection
+ok 117 - Tab indents a selected block without replacing its source and preserves the selection
+  ---
+  duration_ms: 5.249107
+  ...
+# Subtest: a block selection ending at the next line start leaves that line unchanged
+ok 118 - a block selection ending at the next line start leaves that line unchanged
+  ---
+  duration_ms: 0.266927
+  ...
+# Subtest: a single-line selection also preserves selected text while indenting its line
+ok 119 - a single-line selection also preserves selected text while indenting its line
+  ---
+  duration_ms: 0.220728
+  ...
+# Subtest: a caret inserts whitespace to the next tab stop, including after an existing tab
+ok 120 - a caret inserts whitespace to the next tab stop, including after an existing tab
+  ---
+  duration_ms: 0.414949
+  ...
+# Subtest: outdent removes an indentation unit rather than non-whitespace code
+ok 121 - outdent removes an indentation unit rather than non-whitespace code
+  ---
+  duration_ms: 0.254092
+  ...
+# Subtest: outdent handles mixed tabs and spaces in visual columns
+ok 122 - outdent handles mixed tabs and spaces in visual columns
+  ---
+  duration_ms: 0.476705
+  ...
+# Subtest: block indentation retains CRLF line endings and UTF-16 selection offsets
+ok 123 - block indentation retains CRLF line endings and UTF-16 selection offsets
+  ---
+  duration_ms: 0.342269
+  ...
+# Subtest: indentation of blank lines and a final selected line is deterministic
+ok 124 - indentation of blank lines and a final selected line is deterministic
+  ---
+  duration_ms: 0.226511
+  ...
+# Subtest: Enter carries leading whitespace into the new line
+ok 125 - Enter carries leading whitespace into the new line
+  ---
+  duration_ms: 1.341486
+  ...
+# Subtest: Enter splits paired delimiters and places the caret inside (javascript)
+ok 126 - Enter splits paired delimiters and places the caret inside (javascript)
+  ---
+  duration_ms: 0.326029
+  ...
+# Subtest: Enter splits paired delimiters and places the caret inside (json)
+ok 127 - Enter splits paired delimiters and places the caret inside (json)
+  ---
+  duration_ms: 0.166436
+  ...
+# Subtest: Enter splits paired delimiters and places the caret inside (graphql)
+ok 128 - Enter splits paired delimiters and places the caret inside (graphql)
+  ---
+  duration_ms: 0.16308
+  ...
+# Subtest: paired delimiter indentation keeps outer indentation and removes only intervening horizontal whitespace
+ok 129 - paired delimiter indentation keeps outer indentation and removes only intervening horizontal whitespace
+  ---
+  duration_ms: 0.406752
+  ...
+# Subtest: Enter replaces a selected range without duplicating the selected source
+ok 130 - Enter replaces a selected range without duplicating the selected source
+  ---
+  duration_ms: 0.193708
+  ...
+# Subtest: Enter uses CRLF for a CRLF document and preserves surrogate pairs
+ok 131 - Enter uses CRLF for a CRLF document and preserves surrogate pairs
+  ---
+  duration_ms: 0.319447
+  ...
+# Subtest: literal or comment delimiters do not add indentation:   // {
+ok 132 - literal or comment delimiters do not add indentation:   // {
+  ---
+  duration_ms: 0.237701
+  ...
+# Subtest: literal or comment delimiters do not add indentation:   /* {
+ok 133 - literal or comment delimiters do not add indentation:   /* {
+  ---
+  duration_ms: 0.24784
+  ...
+# Subtest: literal or comment delimiters do not add indentation:   const text = "{
+ok 134 - literal or comment delimiters do not add indentation:   const text = "{
+  ---
+  duration_ms: 0.299047
+  ...
+# Subtest: literal or comment delimiters do not add indentation:   const text = '{
+ok 135 - literal or comment delimiters do not add indentation:   const text = '{
+  ---
+  duration_ms: 0.148492
+  ...
+# Subtest: literal or comment delimiters do not add indentation:   const text = `raw {
+ok 136 - literal or comment delimiters do not add indentation:   const text = `raw {
+  ---
+  duration_ms: 0.362639
+  ...
+# Subtest: literal or comment delimiters do not add indentation:   const expression = /[({
+ok 137 - literal or comment delimiters do not add indentation:   const expression = /[({
+  ---
+  duration_ms: 0.160095
+  ...
+# Subtest: literal or comment delimiters do not add indentation:   return /[({
+ok 138 - literal or comment delimiters do not add indentation:   return /[({
+  ---
+  duration_ms: 0.114919
+  ...
+# Subtest: an opening brace before a trailing comment still starts an indented code block
+ok 139 - an opening brace before a trailing comment still starts an indented code block
+  ---
+  duration_ms: 0.241569
+  ...
+# Subtest: braces inside GraphQL comments or block strings do not indent code
+ok 140 - braces inside GraphQL comments or block strings do not indent code
+  ---
+  duration_ms: 0.207745
+  ...
+# Subtest: template interpolation is code while nested template text remains literal
+ok 141 - template interpolation is code while nested template text remains literal
+  ---
+  duration_ms: 0.232772
+  ...
+# Subtest: text mode only carries indentation and never interprets braces
+ok 142 - text mode only carries indentation and never interprets braces
+  ---
+  duration_ms: 0.134495
+  ...
+# Subtest: Backspace in indentation removes to the preceding tab stop
+ok 143 - Backspace in indentation removes to the preceding tab stop
+  ---
+  duration_ms: 0.558522
+  ...
+# Subtest: smart Backspace respects tab widths and preserves whitespace after the caret
+ok 144 - smart Backspace respects tab widths and preserves whitespace after the caret
+  ---
+  duration_ms: 0.239275
+  ...
+# Subtest: smart Backspace leaves code, selected text and line joins to native editing
+ok 145 - smart Backspace leaves code, selected text and line joins to native editing
+  ---
+  duration_ms: 0.207515
+  ...
+# Subtest: Home alternates between first nonblank character and column zero
+ok 146 - Home alternates between first nonblank character and column zero
+  ---
+  duration_ms: 0.334537
+  ...
+# Subtest: Shift+Home preserves its anchor and changes only the selection focus
+ok 147 - Shift+Home preserves its anchor and changes only the selection focus
+  ---
+  duration_ms: 0.448523
+  ...
+# Subtest: Home uses the active end of backward and forward multiline selections
+ok 148 - Home uses the active end of backward and forward multiline selections
+  ---
+  duration_ms: 0.158782
+  ...
+# Subtest: Home handles blank lines, tabs, CRLF and UTF-16 positions
+ok 149 - Home handles blank lines, tabs, CRLF and UTF-16 positions
+  ---
+  duration_ms: 0.427733
+  ...
+# Subtest: JavaScript comments align at the shared indentation and toggle losslessly
+ok 150 - JavaScript comments align at the shared indentation and toggle losslessly
+  ---
+  duration_ms: 1.121121
+  ...
+# Subtest: comment toggling removes one level only when every nonblank line is commented
+ok 151 - comment toggling removes one level only when every nonblank line is commented
+  ---
+  duration_ms: 0.493878
+  ...
+# Subtest: GraphQL uses hash comments while JSON and text do not gain invalid comments
+ok 152 - GraphQL uses hash comments while JSON and text do not gain invalid comments
+  ---
+  duration_ms: 0.31607
+  ...
+# Subtest: comment selection ending at the next column zero does not touch the following line
+ok 153 - comment selection ending at the next column zero does not touch the following line
+  ---
+  duration_ms: 1.802966
+  ...
+# Subtest: comment toggling preserves a partial token selection and Unicode positions
+ok 154 - comment toggling preserves a partial token selection and Unicode positions
+  ---
+  duration_ms: 0.641771
+  ...
+# Subtest: comment toggling preserves tabs even when indentation columns do not align
+ok 155 - comment toggling preserves tabs even when indentation columns do not align
+  ---
+  duration_ms: 0.54179
+  ...
+# Subtest: comment toggling works on an empty line and whitespace-only blocks
+ok 156 - comment toggling works on an empty line and whitespace-only blocks
+  ---
+  duration_ms: 0.266916
+  ...
+# Subtest: comment alignment handles long indentation without a per-column argument list
+ok 157 - comment alignment handles long indentation without a per-column argument list
+  ---
+  duration_ms: 56.610363
+  ...
+# Subtest: moving a line keeps the caret at the same position inside its code
+ok 158 - moving a line keeps the caret at the same position inside its code
+  ---
+  duration_ms: 0.738553
+  ...
+# Subtest: moving selected lines excludes the following column-zero line and retains the block selection
+ok 159 - moving selected lines excludes the following column-zero line and retains the block selection
+  ---
+  duration_ms: 0.250686
+  ...
+# Subtest: line movement at either document boundary is a no-op
+ok 160 - line movement at either document boundary is a no-op
+  ---
+  duration_ms: 0.441679
+  ...
+# Subtest: line movement preserves the original terminal newline and line-ending bytes
+ok 161 - line movement preserves the original terminal newline and line-ending bytes
+  ---
+  duration_ms: 0.426541
+  ...
+# Subtest: line movement keeps an explicitly present blank line and UTF-16 token selection
+ok 162 - line movement keeps an explicitly present blank line and UTF-16 token selection
+  ---
+  duration_ms: 0.192787
+  ...
+# Subtest: duplicating a line above or below selects the new copy at the original column
+ok 163 - duplicating a line above or below selects the new copy at the original column
+  ---
+  duration_ms: 0.233054
+  ...
+# Subtest: duplicating a multiline selection retains its ending at column zero
+ok 164 - duplicating a multiline selection retains its ending at column zero
+  ---
+  duration_ms: 0.200431
+  ...
+# Subtest: line duplication preserves final newline presence, CRLF and Unicode selections
+ok 165 - line duplication preserves final newline presence, CRLF and Unicode selections
+  ---
+  duration_ms: 0.20565
+  ...
+# Subtest: duplicating empty and terminal blank lines creates exactly one blank line
+ok 166 - duplicating empty and terminal blank lines creates exactly one blank line
+  ---
+  duration_ms: 0.253122
+  ...
+# Subtest: Undo and Redo replace only the changed range and restore their exact selections
+ok 167 - Undo and Redo replace only the changed range and restore their exact selections
+  ---
+  duration_ms: 4.46709
+  ...
+# Subtest: typing and deleting back to the same text never makes Undo jump over the last input
+ok 168 - typing and deleting back to the same text never makes Undo jump over the last input
+  ---
+  duration_ms: 0.443983
+  ...
+# Subtest: new editing after Undo permanently discards the previous Redo branch
+ok 169 - new editing after Undo permanently discards the previous Redo branch
+  ---
+  duration_ms: 0.507153
+  ...
+# Subtest: repeated identical full documents are distinct chronological edit positions
+ok 170 - repeated identical full documents are distinct chronological edit positions
+  ---
+  duration_ms: 0.343894
+  ...
+# Subtest: native coalesced Undo and Redo walk all constituent edits and restore the outer selections
+ok 171 - native coalesced Undo and Redo walk all constituent edits and restore the outer selections
+  ---
+  duration_ms: 0.481054
+  ...
+# Subtest: native reconciliation can stop at an intermediate edit and branch from there
+ok 172 - native reconciliation can stop at an intermediate edit and branch from there
+  ---
+  duration_ms: 0.569763
+  ...
+# Subtest: native coalesced operations can cross edits whose net text is unchanged
+ok 173 - native coalesced operations can cross edits whose net text is unchanged
+  ---
+  duration_ms: 0.423063
+  ...
+# Subtest: native reconciliation never searches in the opposite direction for matching text
+ok 174 - native reconciliation never searches in the opposite direction for matching text
+  ---
+  duration_ms: 0.237652
+  ...
+# Subtest: an unrelated native result resets the journal instead of applying stale entries
+ok 175 - an unrelated native result resets the journal instead of applying stale entries
+  ---
+  duration_ms: 0.407745
+  ...
+# Subtest: Undo and Redo reject a mismatched current source and forget the invalid chain
+ok 176 - Undo and Redo reject a mismatched current source and forget the invalid chain
+  ---
+  duration_ms: 0.327322
+  ...
+# Subtest: record rejects a mismatched before value instead of joining unrelated documents
+ok 177 - record rejects a mismatched before value instead of joining unrelated documents
+  ---
+  duration_ms: 0.245005
+  ...
+# Subtest: a no-op or selection-only record leaves the Redo chain intact
+ok 178 - a no-op or selection-only record leaves the Redo chain intact
+  ---
+  duration_ms: 0.192135
+  ...
+# Subtest: selection snapshots and returned reconciliation selections are independent of caller mutation
+ok 179 - selection snapshots and returned reconciliation selections are independent of caller mutation
+  ---
+  duration_ms: 0.413686
+  ...
+# Subtest: maxEntries drops the oldest edits while preserving a usable linear Undo and Redo chain
+ok 180 - maxEntries drops the oldest edits while preserving a usable linear Undo and Redo chain
+  ---
+  duration_ms: 0.240788
+  ...
+# Subtest: maxText counts changed text only, not unchanged document prefixes or suffixes
+ok 181 - maxText counts changed text only, not unchanged document prefixes or suffixes
+  ---
+  duration_ms: 18.023331
+  ...
+# Subtest: maxText removes old deltas without losing the latest edit
+ok 182 - maxText removes old deltas without losing the latest edit
+  ---
+  duration_ms: 0.564273
+  ...
+# Subtest: native history older than the retained budget is accepted as text and resets local history
+ok 183 - native history older than the retained budget is accepted as text and resets local history
+  ---
+  duration_ms: 0.423425
+  ...
+# Subtest: UTF-16 offsets, CRLF and backward selections survive replacing a surrogate pair
+ok 184 - UTF-16 offsets, CRLF and backward selections survive replacing a surrogate pair
+  ---
+  duration_ms: 0.589581
+  ...
+# Subtest: reset clears Undo and Redo and starts a new independent document history
+ok 185 - reset clears Undo and Redo and starts a new independent document history
+  ---
+  duration_ms: 0.283479
+  ...
+# Subtest: reconcile rejects unsupported operations and a stale before value
+ok 186 - reconcile rejects unsupported operations and a stale before value
+  ---
+  duration_ms: 0.419057
+  ...
+# Subtest: adjacent typed characters Undo and Redo as one changed range, including Unicode inside repeated text
+ok 187 - adjacent typed characters Undo and Redo as one changed range, including Unicode inside repeated text
+  ---
+  duration_ms: 0.759834
+  ...
+# Subtest: typing over a selected word starts a new group that restores the original backward selection
+ok 188 - typing over a selected word starts a new group that restores the original backward selection
+  ---
+  duration_ms: 0.521862
+  ...
+# Subtest: a replacement or multi-character insert starts its own group while paste stays isolated
+ok 189 - a replacement or multi-character insert starts its own group while paste stays isolated
+  ---
+  duration_ms: 0.885402
+  ...
+# Subtest: adjacent backward and forward deletions group separately and preserve the original caret
+ok 190 - adjacent backward and forward deletions group separately and preserve the original caret
+  ---
+  duration_ms: 0.58927
+  ...
+# Subtest: typing groups require increasing timestamps at most one second apart
+ok 191 - typing groups require increasing timestamps at most one second apart
+  ---
+  duration_ms: 0.571877
+  ...
+# Subtest: caret movement, selection direction and a non-collapsed after-selection stop grouping
+ok 192 - caret movement, selection direction and a non-collapsed after-selection stop grouping
+  ---
+  duration_ms: 0.418225
+  ...
+# Subtest: a nonadjacent text change and an explicit group break remain independent transactions
+ok 193 - a nonadjacent text change and an explicit group break remain independent transactions
+  ---
+  duration_ms: 0.34175
+  ...
+# Subtest: native partial Undo and Redo retain individual records inside a typing group
+ok 194 - native partial Undo and Redo retain individual records inside a typing group
+  ---
+  duration_ms: 0.391544
+  ...
+# Subtest: Undo, Redo and even unavailable history navigation stop later typing joining an old group
+ok 195 - Undo, Redo and even unavailable history navigation stop later typing joining an old group
+  ---
+  duration_ms: 0.543614
+  ...
+# Subtest: trimming a typing group respects the retained per-record budget without breaking replay
+ok 196 - trimming a typing group respects the retained per-record budget without breaking replay
+  ---
+  duration_ms: 0.238654
+  ...
+# Subtest: literal search escapes every regexp metacharacter and keeps source offsets
+ok 197 - literal search escapes every regexp metacharacter and keeps source offsets
+  ---
+  duration_ms: 4.285645
+  ...
+# Subtest: empty searches have no matches or edits
+ok 198 - empty searches have no matches or edits
+  ---
+  duration_ms: 0.537061
+  ...
+# Subtest: search finds non-overlapping matches without losing an adjacent occurrence
+ok 199 - search finds non-overlapping matches without losing an adjacent occurrence
+  ---
+  duration_ms: 0.423666
+  ...
+# Subtest: case sensitivity is explicit and searching never changes source text
+ok 200 - case sensitivity is explicit and searching never changes source text
+  ---
+  duration_ms: 0.509528
+  ...
+# Subtest: Unicode case matching uses original UTF-16 offsets instead of a length-changing lowercase copy
+ok 201 - Unicode case matching uses original UTF-16 offsets instead of a length-changing lowercase copy
+  ---
+  duration_ms: 0.633725
+  ...
+# Subtest: Japanese, emoji and multiline literals preserve DOM selection offsets
+ok 202 - Japanese, emoji and multiline literals preserve DOM selection offsets
+  ---
+  duration_ms: 0.52653
+  ...
+# Subtest: a range only returns complete matches inside its boundaries
+ok 203 - a range only returns complete matches inside its boundaries
+  ---
+  duration_ms: 0.412373
+  ...
+# Subtest: a single replacement only changes the complete selected match
+ok 204 - a single replacement only changes the complete selected match
+  ---
+  duration_ms: 0.482157
+  ...
+# Subtest: replacement rechecks the current source rather than trusting stale offsets
+ok 205 - replacement rechecks the current source rather than trusting stale offsets
+  ---
+  duration_ms: 0.30565
+  ...
+# Subtest: replace all is one plan spanning all original matches and preserving everything between them
+ok 206 - replace all is one plan spanning all original matches and preserving everything between them
+  ---
+  duration_ms: 0.402455
+  ...
+# Subtest: dollar signs and replacement patterns are inserted literally
+ok 207 - dollar signs and replacement patterns are inserted literally
+  ---
+  duration_ms: 0.303676
+  ...
+# Subtest: replace all never searches its own inserted replacement
+ok 208 - replace all never searches its own inserted replacement
+  ---
+  duration_ms: 0.42102
+  ...
+# Subtest: empty replacement removes only original matches and returns a valid caret
+ok 209 - empty replacement removes only original matches and returns a valid caret
+  ---
+  duration_ms: 0.215349
+  ...
+# Subtest: same-text and missing matches produce no undo entry
+ok 210 - same-text and missing matches produce no undo entry
+  ---
+  duration_ms: 0.432643
+  ...
+# Subtest: Unicode replacement selects the complete inserted string using UTF-16 offsets
+ok 211 - Unicode replacement selects the complete inserted string using UTF-16 offsets
+  ---
+  duration_ms: 0.325248
+  ...
+# Subtest: embedded edits retain the shared script identity, update execution and capture source revisions
+ok 212 - embedded edits retain the shared script identity, update execution and capture source revisions
+  ---
+  duration_ms: 19.348029
+  ...
+# Subtest: embedded edits resolve the live model instead of updating a replaced saved-script object
+ok 213 - embedded edits resolve the live model instead of updating a replaced saved-script object
+  ---
+  duration_ms: 0.464142
+  ...
+# Subtest: stale or deleted embedded references cannot overwrite current code or recreate scripts
+ok 214 - stale or deleted embedded references cannot overwrite current code or recreate scripts
+  ---
+  duration_ms: 1.04697
+  ...
+# Subtest: v2.0 Basic object imports actual UTF-8 username and password
+ok 215 - v2.0 Basic object imports actual UTF-8 username and password
+  ---
+  duration_ms: 7.763235
+  ...
+# Subtest: v2.0 Bearer object is resolved at collection, folder and request scopes
+ok 216 - v2.0 Bearer object is resolved at collection, folder and request scopes
+  ---
+  duration_ms: 1.485064
+  ...
+# Subtest: v2.0 API Key object supports header and query placement
+ok 217 - v2.0 API Key object supports header and query placement
+  ---
+  duration_ms: 1.021523
+  ...
+# Subtest: v2.0 OAuth object supports header prefix and query token
+ok 218 - v2.0 OAuth object supports header prefix and query token
+  ---
+  duration_ms: 0.874535
+  ...
+# Subtest: explicit noauth still suppresses inherited v2.0 authentication
+ok 219 - explicit noauth still suppresses inherited v2.0 authentication
+  ---
+  duration_ms: 0.654585
+  ...
+# Subtest: object auth attributes work with the existing rows-based auth editor
+ok 220 - object auth attributes work with the existing rows-based auth editor
+  ---
+  duration_ms: 1.35655
+  ...
+# Subtest: v2.0 edited auth exports as objects at every supported scope
+ok 221 - v2.0 edited auth exports as objects at every supported scope
+  ---
+  duration_ms: 2.006155
+  ...
+# Subtest: v2.0 unchanged auth keeps additional metadata and value types
+ok 222 - v2.0 unchanged auth keeps additional metadata and value types
+  ---
+  duration_ms: 0.56293
+  ...
+# Subtest: v2.0 export omits disabled attributes from a converted editable array
+ok 223 - v2.0 export omits disabled attributes from a converted editable array
+  ---
+  duration_ms: 0.607976
+  ...
+# Subtest: v2.1 re-export retains array attribute metadata without mutating workspace
+ok 224 - v2.1 re-export retains array attribute metadata without mutating workspace
+  ---
+  duration_ms: 0.511442
+  ...
+# Subtest: v2.1 output converts legacy object attributes to the declared array schema
+ok 225 - v2.1 output converts legacy object attributes to the declared array schema
+  ---
+  duration_ms: 0.450577
+  ...
+# Subtest: v2.0 import, edit, export, re-import preserves the effective request
+ok 226 - v2.0 import, edit, export, re-import preserves the effective request
+  ---
+  duration_ms: 1.149507
+  ...
+# Subtest: data dump archive.json index does not abort sibling file imports
+ok 227 - data dump archive.json index does not abort sibling file imports
+  ---
+  duration_ms: 1.029227
+  ...
+# Subtest: empty and path-qualified archive indices are recognized
+ok 228 - empty and path-qualified archive indices are recognized
+  ---
+  duration_ms: 0.380213
+  ...
+# Subtest: index handling does not silently swallow malformed data or another file
+ok 229 - index handling does not silently swallow malformed data or another file
+  ---
+  duration_ms: 0.491143
+  ...
+# Subtest: a real embedded data dump named archive.json is imported, not skipped
+ok 230 - a real embedded data dump named archive.json is imported, not skipped
+  ---
+  duration_ms: 0.559484
+  ...
+# Subtest: unsupported legacy authentication is retained and still rejected on send
+ok 231 - unsupported legacy authentication is retained and still rejected on send
+  ---
+  duration_ms: 0.897797
+  ...
+# Subtest: ordinary selection replaces the previous group
+ok 232 - ordinary selection replaces the previous group
+  ---
+  duration_ms: 3.647708
+  ...
+# Subtest: individual toggles add and remove without losing the other rows
+ok 233 - individual toggles add and remove without losing the other rows
+  ---
+  duration_ms: 0.213435
+  ...
+# Subtest: ranges include both endpoints and can grow and shrink around one anchor
+ok 234 - ranges include both endpoints and can grow and shrink around one anchor
+  ---
+  duration_ms: 0.198548
+  ...
+# Subtest: backwards ranges follow displayed order and can cross the anchor
+ok 235 - backwards ranges follow displayed order and can cross the anchor
+  ---
+  duration_ms: 0.208927
+  ...
+# Subtest: Ctrl/Meta + Shift adds a range to an existing disjoint selection
+ok 236 - Ctrl/Meta + Shift adds a range to an existing disjoint selection
+  ---
+  duration_ms: 0.18932
+  ...
+# Subtest: plain Shift replaces a disjoint selection with the anchored range
+ok 237 - plain Shift replaces a disjoint selection with the anchored range
+  ---
+  duration_ms: 0.16764
+  ...
+# Subtest: range uses the displayed order, never a hidden row or source sort order
+ok 238 - range uses the displayed order, never a hidden row or source sort order
+  ---
+  duration_ms: 0.17379
+  ...
+# Subtest: filtering and rerendering discard stale selections and stale anchors
+ok 239 - filtering and rerendering discard stale selections and stale anchors
+  ---
+  duration_ms: 0.290563
+  ...
+# Subtest: rerendering after row actions preserves a disjoint selection and its keyboard anchor
+ok 240 - rerendering after row actions preserves a disjoint selection and its keyboard anchor
+  ---
+  duration_ms: 0.410811
+  ...
+# Subtest: select-all is restricted to the current view and preserves a visible anchor
+ok 241 - select-all is restricted to the current view and preserves a visible anchor
+  ---
+  duration_ms: 0.418876
+  ...
+# Subtest: switching from drafts to history cannot delete IDs from the previous view
+ok 242 - switching from drafts to history cannot delete IDs from the previous view
+  ---
+  duration_ms: 0.979773
+  ...
+# Subtest: selection snapshots cannot mutate state or create duplicate deletion targets
+ok 243 - selection snapshots cannot mutate state or create duplicate deletion targets
+  ---
+  duration_ms: 1.406986
+  ...
+# Subtest: unknown targets are ignored and clearing removes the range anchor
+ok 244 - unknown targets are ignored and clearing removes the range anchor
+  ---
+  duration_ms: 1.590204
+  ...
+# Subtest: removing the final row leaves no selected ID or stale keyboard target
+ok 245 - removing the final row leaves no selected ID or stale keyboard target
+  ---
+  duration_ms: 0.423505
+  ...
+# Subtest: actions, datasets, assertions and retained versions round-trip through full JSON export and read
+ok 246 - actions, datasets, assertions and retained versions round-trip through full JSON export and read
+  ---
+  duration_ms: 13.100747
+  ...
+# Subtest: malformed retained action versions are rejected by read and merge before touching live data
+ok 247 - malformed retained action versions are rejected by read and merge before touching live data
+  ---
+  duration_ms: 34.814802
+  ...
+# Subtest: merge remaps live and restorable request actions, relation references and hooks without changing originals
+ok 248 - merge remaps live and restorable request actions, relation references and hooks without changing originals
+  ---
+  duration_ms: 11.057701
+  ...
+# Subtest: unique request name, item ID and full path aliases bind to imported requests
+ok 249 - unique request name, item ID and full path aliases bind to imported requests
+  ---
+  duration_ms: 2.473994
+  ...
+# Subtest: missing and ambiguous imported action targets cannot bind to existing requests with the same IDs or names
+ok 250 - missing and ambiguous imported action targets cannot bind to existing requests with the same IDs or names
+  ---
+  duration_ms: 7.405634
+  ...
+# Subtest: script API creates, reads, updates and deletes new action and relation schemas atomically
+ok 251 - script API creates, reads, updates and deletes new action and relation schemas atomically
+  ---
+  duration_ms: 40.3659
+  ...
+# Subtest: invalid action, assertion and dataset edits roll back every accompanying field
+ok 252 - invalid action, assertion and dataset edits roll back every accompanying field
+  ---
+  duration_ms: 27.240357
+  ...
+# Subtest: API collection moves repair request actions in current and restorable scripts
+ok 253 - API collection moves repair request actions in current and restorable scripts
+  ---
+  duration_ms: 7.009472
+  ...
+# Subtest: invalid cross-collection move rolls back action remapping and request ownership
+ok 254 - invalid cross-collection move rolls back action remapping and request ownership
+  ---
+  duration_ms: 4.159821
+  ...
+# Subtest: serialized Worker can create the new schemas and commits only after successful script completion
+ok 255 - serialized Worker can create the new schemas and commits only after successful script completion
+  ---
+  duration_ms: 49.260766
+  ...
+# Subtest: script traversal includes every restorable version exactly once and ignores other histories
+ok 256 - script traversal includes every restorable version exactly once and ignores other histories
+  ---
+  duration_ms: 3.476146
+  ...
+# Subtest: canonical actions remap without touching named lookups, other actions, or JavaScript source
+ok 257 - canonical actions remap without touching named lookups, other actions, or JavaScript source
+  ---
+  duration_ms: 0.575114
+  ...
+# Subtest: collection moves repair live actions and their revisions and leave unrelated references alone
+ok 258 - collection moves repair live actions and their revisions and leave unrelated references alone
+  ---
+  duration_ms: 1.44945
+  ...
+# Subtest: saving a draft repairs no-code actions in both current and restorable scripts
+ok 259 - saving a draft repairs no-code actions in both current and restorable scripts
+  ---
+  duration_ms: 0.584141
+  ...
+# Subtest: no-code login, typed extraction, authorization and response checks use the unified request runtime
+ok 260 - no-code login, typed extraction, authorization and response checks use the unified request runtime
+  ---
+  duration_ms: 37.573607
+  ...
+# Subtest: a verification evaluates every rule and continues after failure when requested
+ok 261 - a verification evaluates every rule and continues after failure when requested
+  ---
+  duration_ms: 6.874523
+  ...
+# Subtest: expected HTTP status supports negative API cases while preserving the old default
+ok 262 - expected HTTP status supports negative API cases while preserving the old default
+  ---
+  duration_ms: 13.083932
+  ...
+# Subtest: expected status never hides transport, hook, or structured script assertion failures
+ok 263 - expected status never hides transport, hook, or structured script assertion failures
+  ---
+  duration_ms: 12.79977
+  ...
+# Subtest: assignments are atomic when a later extraction is missing
+ok 264 - assignments are atomic when a later extraction is missing
+  ---
+  duration_ms: 3.62007
+  ...
+# Subtest: set and extract preserve typed values, expand variables, and honor keep, empty and remove
+ok 265 - set and extract preserve typed values, expand variables, and honor keep, empty and remove
+  ---
+  duration_ms: 4.450871
+  ...
+# Subtest: bad assignment values and reserved paths are rejected before sending an earlier request
+ok 266 - bad assignment values and reserved paths are rejected before sending an earlier request
+  ---
+  duration_ms: 1.044097
+  ...
+# Subtest: dataset cases repeat with per-row status expectations and restore all original variable rows
+ok 267 - dataset cases repeat with per-row status expectations and restore all original variable rows
+  ---
+  duration_ms: 18.205829
+  ...
+# Subtest: invalid expanded status stops before HTTP and restores dataset variables
+ok 268 - invalid expanded status stops before HTTP and restores dataset variables
+  ---
+  duration_ms: 2.641026
+  ...
+# Subtest: every dataset case resets response and script result before the first step
+ok 269 - every dataset case resets response and script result before the first step
+  ---
+  duration_ms: 13.467641
+  ...
+# Subtest: failed case continues to later data rows and records separate verdicts
+ok 270 - failed case continues to later data rows and records separate verdicts
+  ---
+  duration_ms: 6.822374
+  ...
+# Subtest: cancelling a data case restores duplicate and disabled variables and sends nothing later
+ok 271 - cancelling a data case restores duplicate and disabled variables and sends nothing later
+  ---
+  duration_ms: 1.593002
+  ...
+# Subtest: dataset preflight rejects unusable columns and rows before effects
+ok 272 - dataset preflight rejects unusable columns and rows before effects
+  ---
+  duration_ms: 1.307228
+  ...
+# Subtest: script assertion records are retained on successful output and errors
+ok 273 - script assertion records are retained on successful output and errors
+  ---
+  duration_ms: 3.710481
+  ...
+# Subtest: script-invoked failed and cancelled relations retain completed checks on their exception
+ok 274 - script-invoked failed and cancelled relations retain completed checks on their exception
+  ---
+  duration_ms: 4.571811
+  ...
+# Subtest: assertions can inspect environment, globals and shared script data
+ok 275 - assertions can inspect environment, globals and shared script data
+  ---
+  duration_ms: 2.741628
+  ...
+# Subtest: summary counts nested checks once while retaining the parent call as one operation
+ok 276 - summary counts nested checks once while retaining the parent call as one operation
+  ---
+  duration_ms: 0.882559
+  ...
+# Subtest: new steps and dataset survive full backup and merge while malformed structures are rejected
+ok 277 - new steps and dataset survive full backup and merge while malformed structures are rejected
+  ---
+  duration_ms: 13.274694
+  ...
+# Subtest: action scripts round-trip with retained JavaScript and reject malformed declarative values
+ok 278 - action scripts round-trip with retained JavaScript and reject malformed declarative values
+  ---
+  duration_ms: 7.818039
+  ...
+# Subtest: typed actions extract input and share pending variables and data without running retained source
+ok 279 - typed actions extract input and share pending variables and data without running retained source
+  ---
+  duration_ms: 27.418282
+  ...
+# Subtest: every enabled assertion is recorded and a failure rolls back the whole action transaction
+ok 280 - every enabled assertion is recorded and a failure rolls back the whole action transaction
+  ---
+  duration_ms: 6.424046
+  ...
+# Subtest: missing, null, empty and false remain distinct and missing keep does not replace an earlier value
+ok 281 - missing, null, empty and false remain distinct and missing keep does not replace an earlier value
+  ---
+  duration_ms: 4.296016
+  ...
+# Subtest: saved no-code before and after hooks execute with empty source, mutate HTTP data and retain assertions
+ok 282 - saved no-code before and after hooks execute with empty source, mutate HTTP data and retain assertions
+  ---
+  duration_ms: 25.68899
+  ...
+# Subtest: a failed after-hook exposes all checks on the unchanged response and commits no action writes
+ok 283 - a failed after-hook exposes all checks on the unchanged response and commits no action writes
+  ---
+  duration_ms: 3.569393
+  ...
+# Subtest: replacing a JSON response root with a string keeps valid wire JSON and a typed assertion value
+ok 284 - replacing a JSON response root with a string keeps valid wire JSON and a typed assertion value
+  ---
+  duration_ms: 4.740672
+  ...
+# Subtest: JavaScript callers and no-code children share pending transactional data and test output
+ok 285 - JavaScript callers and no-code children share pending transactional data and test output
+  ---
+  duration_ms: 5.193354
+  ...
+# Subtest: a request action exposes its received response to following extraction and assertions
+ok 286 - a request action exposes its received response to following extraction and assertions
+  ---
+  duration_ms: 7.17209
+  ...
+# Subtest: cancelling a wait preserves completed checks and discards pending variable writes
+ok 287 - cancelling a wait preserves completed checks and discards pending variable writes
+  ---
+  duration_ms: 22.216893
+  ...
+# Subtest: the serialized Worker executes action factories without any hidden module dependency
+ok 288 - the serialized Worker executes action factories without any hidden module dependency
+  ---
+  duration_ms: 17.983525
+  ...
+# Subtest: embedded action edits reject stale writers while preserving retained JavaScript
+ok 289 - embedded action edits reject stale writers while preserving retained JavaScript
+  ---
+  duration_ms: 0.549616
+  ...
+# Subtest: a failed relation request keeps child assertions alongside earlier script checks
+ok 290 - a failed relation request keeps child assertions alongside earlier script checks
+  ---
+  duration_ms: 9.614598
+  ...
+# Subtest: a no-code relation call inherits successful child checks and rejects completed-with-errors
+ok 291 - a no-code relation call inherits successful child checks and rejects completed-with-errors
+  ---
+  duration_ms: 27.571704
+  ...
+# Subtest: transport errors fail a no-code send while an explicitly expected 401 remains testable
+ok 292 - transport errors fail a no-code send while an explicitly expected 401 remains testable
+  ---
+  duration_ms: 4.476129
+  ...
+# Subtest: browser host call-result and serialized Worker preserve nested assertion failures with empty source
+ok 293 - browser host call-result and serialized Worker preserve nested assertion failures with empty source
+  ---
+  duration_ms: 40.488486
+  ...
+# Subtest: application source never invokes browser alert, confirm or prompt
+ok 294 - application source never invokes browser alert, confirm or prompt
+  ---
+  duration_ms: 31.212276
+  ...
+# Subtest: Python highlighting keeps source intact across imports, decorators, triple strings and Unicode
+ok 295 - Python highlighting keeps source intact across imports, decorators, triple strings and Unicode
+  ---
+  duration_ms: 12.805529
+  ...
+# Subtest: Python Enter uses four-space suites and respects comments, strings and CRLF
+ok 296 - Python Enter uses four-space suites and respects comments, strings and CRLF
+  ---
+  duration_ms: 6.268519
+  ...
+# Subtest: Python comments and four-space tab/backspace edits preserve selections and data
+ok 297 - Python comments and four-space tab/backspace edits preserve selections and data
+  ---
+  duration_ms: 4.495983
+  ...
+# Subtest: vendored runtime executes CPython and the offline standard library
+ok 298 - vendored runtime executes CPython and the offline standard library
+  ---
+  duration_ms: 3637.96947
+  ...
+# Subtest: Python dictionaries, lists, None, false and zero cross both API boundaries intact
+ok 299 - Python dictionaries, lists, None, false and zero cross both API boundaries intact
+  ---
+  duration_ms: 10.35286
+  ...
+# Subtest: Python print logs and explicit failure retain diagnostics without returning staged writes
+ok 300 - Python print logs and explicit failure retain diagnostics without returning staged writes
+  ---
+  duration_ms: 12.105737
+  ...
+# Subtest: Python saved functions accept named positional parameters
+ok 301 - Python saved functions accept named positional parameters
+  ---
+  duration_ms: 10.687488
+  ...
+# Subtest: Python modules expose public sync and async functions and keep their own state
+ok 302 - Python modules expose public sync and async functions and keep their own state
+  ---
+  duration_ms: 37.184697
+  ...
+# Subtest: Python can await JavaScript functions and modules inside the same transaction
+ok 303 - Python can await JavaScript functions and modules inside the same transaction
+  ---
+  duration_ms: 21.157652
+  ...
+# Subtest: JavaScript can enter Python, await JavaScript and re-enter another Python function
+ok 304 - JavaScript can enter Python, await JavaScript and re-enter another Python function
+  ---
+  duration_ms: 18.171911
+  ...
+# Subtest: Python pm.test lambdas and async callbacks retain structured assertion outcomes
+ok 305 - Python pm.test lambdas and async callbacks retain structured assertion outcomes
+  ---
+  duration_ms: 25.664739
+  ...
+# Subtest: Python failed test records actual and expected values before rejecting
+ok 306 - Python failed test records actual and expected values before rejecting
+  ---
+  duration_ms: 19.107207
+  ...
+# Subtest: Python tools.assert_ exposes assertions without a reserved-keyword syntax error
+ok 307 - Python tools.assert_ exposes assertions without a reserved-keyword syntax error
+  ---
+  duration_ms: 23.498612
+  ...
+# Subtest: Python request and response access uses existing live editor objects
+ok 308 - Python request and response access uses existing live editor objects
+  ---
+  duration_ms: 9.357479
+  ...
+# Subtest: Python awaits host request calls with typed payloads
+ok 309 - Python awaits host request calls with typed payloads
+  ---
+  duration_ms: 10.942004
+  ...
+# Subtest: Python source namespaces do not leak between runs
+ok 310 - Python source namespaces do not leak between runs
+  ---
+  duration_ms: 9.11703
+  ...
+# Subtest: Python syntax errors identify the saved script filename
+ok 311 - Python syntax errors identify the saved script filename
+  ---
+  duration_ms: 8.062586
+  ...
+# Subtest: Python modules reject an exported then before Promise assimilation
+ok 312 - Python modules reject an exported then before Promise assimilation
+  ---
+  duration_ms: 8.670256
+  ...
+# Subtest: Python bridge rejects prototype access and non-JSON outputs
+ok 313 - Python bridge rejects prototype access and non-JSON outputs
+  ---
+  duration_ms: 46.007865
+  ...
+# Subtest: Python empty and comment-only scripts execute without an artificial indentation error
+ok 314 - Python empty and comment-only scripts execute without an artificial indentation error
+  ---
+  duration_ms: 7.697709
+  ...
+# Subtest: script-created literal array relation runs without an unused path and commits its child effects
+ok 315 - script-created literal array relation runs without an unused path and commits its child effects
+  ---
+  duration_ms: 71.176447
+  ...
+# Subtest: result array source defaults its omitted path to the root and does not need a literal value
+ok 316 - result array source defaults its omitted path to the root and does not need a literal value
+  ---
+  duration_ms: 15.889633
+  ...
+# Subtest: response input mode does not require an unused explicit input
+ok 317 - response input mode does not require an unused explicit input
+  ---
+  duration_ms: 1.70133
+  ...
+# Subtest: array source validation still rejects missing literal data and nonstring optional fields
+ok 318 - array source validation still rejects missing literal data and nonstring optional fields
+  ---
+  duration_ms: 0.980593
+  ...
+# Subtest: script input validation still requires explicit text or JSON and rejects invalid formats and types
+ok 319 - script input validation still requires explicit text or JSON and rejects invalid formats and types
+  ---
+  duration_ms: 0.458395
+  ...
+# Subtest: nested repeats execute complete blocks, retain legacy request repeat, and log their paths
+ok 320 - nested repeats execute complete blocks, retain legacy request repeat, and log their paths
+  ---
+  duration_ms: 93.295746
+  ...
+# Subtest: forEach preserves JSON values and index in compiled HTTP templates, then restores bindings
+ok 321 - forEach preserves JSON values and index in compiled HTTP templates, then restores bindings
+  ---
+  duration_ms: 23.5872
+  ...
+# Subtest: nested forEach using the same binding names restores the outer element before its next step
+ok 322 - nested forEach using the same binding names restores the outer element before its next step
+  ---
+  duration_ms: 29.691814
+  ...
+# Subtest: if/else and continue/break route the current loop without skipping later outer steps
+ok 323 - if/else and continue/break route the current loop without skipping later outer steps
+  ---
+  duration_ms: 21.146626
+  ...
+# Subtest: break ends only the innermost loop
+ok 324 - break ends only the innermost loop
+  ---
+  duration_ms: 20.111839
+  ...
+# Subtest: while reevaluates live variables and accepts response-driven conditions
+ok 325 - while reevaluates live variables and accepts response-driven conditions
+  ---
+  duration_ms: 24.803463
+  ...
+# Subtest: while iteration bound fails before another effect and zero-iteration condition skips the block
+ok 326 - while iteration bound fails before another effect and zero-iteration condition skips the block
+  ---
+  duration_ms: 10.329788
+  ...
+# Subtest: array source reads JSON primary values, nested response arrays and latest script result
+ok 327 - array source reads JSON primary values, nested response arrays and latest script result
+  ---
+  duration_ms: 37.501417
+  ...
+# Subtest: script step captures source, resolves typed input and exposes its result to conditions and primary values
+ok 328 - script step captures source, resolves typed input and exposes its result to conditions and primary values
+  ---
+  duration_ms: 6.078375
+  ...
+# Subtest: saved/text/response script inputs use their intended values without changing saved script input
+ok 329 - saved/text/response script inputs use their intended values without changing saved script input
+  ---
+  duration_ms: 6.24378
+  ...
+# Subtest: script failure follows stopOnError policy and never exposes an older script result
+ok 330 - script failure follows stopOnError policy and never exposes an older script result
+  ---
+  duration_ms: 6.708518
+  ...
+# Subtest: stop aborts nested wait and restores existing loop values without sending its following request
+ok 331 - stop aborts nested wait and restores existing loop values without sending its following request
+  ---
+  duration_ms: 2.479068
+  ...
+# Subtest: stop is delivered through a script callback and still restores forEach bindings
+ok 332 - stop is delivered through a script callback and still restores forEach bindings
+  ---
+  duration_ms: 7.496674
+  ...
+# Subtest: control-only loops yield to Stop and obey the global operation limit
+ok 333 - control-only loops yield to Stop and obey the global operation limit
+  ---
+  duration_ms: 11.369954
+  ...
+# Subtest: legacy END inside a nested group exits that whole round and preserves the next round
+ok 334 - legacy END inside a nested group exits that whole round and preserves the next round
+  ---
+  duration_ms: 5.37514
+  ...
+# Subtest: validation visits both branches and rejects missing references before any side effect
+ok 335 - validation visits both branches and rejects missing references before any side effect
+  ---
+  duration_ms: 1.250139
+  ...
+# Subtest: validation rejects cross-block jumps, duplicate nested IDs, orphan control and malformed blocks
+ok 336 - validation rejects cross-block jumps, duplicate nested IDs, orphan control and malformed blocks
+  ---
+  duration_ms: 0.819356
+  ...
+# Subtest: array errors fail visibly and preflight rejects absent mutation callbacks before sending
+ok 337 - array errors fail visibly and preflight rejects absent mutation callbacks before sending
+  ---
+  duration_ms: 0.901463
+  ...
+# Subtest: duplication remaps all nested IDs and local branch targets without changing the source
+ok 338 - duplication remaps all nested IDs and local branch targets without changing the source
+  ---
+  duration_ms: 0.811731
+  ...
+# Subtest: relation requests use unified execution, nest, retain child settings, and return flow results without an HTTP envelope
+ok 339 - relation requests use unified execution, nest, retain child settings, and return flow results without an HTTP envelope
+  ---
+  duration_ms: 39.720366
+  ...
+# Subtest: relation environments inherit into nested requests and explicit script options override the target definition
+ok 340 - relation environments inherit into nested requests and explicit script options override the target definition
+  ---
+  duration_ms: 40.452825
+  ...
+# Subtest: direct, transitive, and script-mediated recursion stops before any HTTP send
+ok 341 - direct, transitive, and script-mediated recursion stops before any HTTP send
+  ---
+  duration_ms: 10.140847
+  ...
+# Subtest: cancelling a nested relation wait stops the unified request and leaves a cancelled execution record
+ok 342 - cancelling a nested relation wait stops the unified request and leaves a cancelled execution record
+  ---
+  duration_ms: 4.228829
+  ...
+# Subtest: control blocks before the first request inherit the owning collection variables
+ok 343 - control blocks before the first request inherit the owning collection variables
+  ---
+  duration_ms: 5.462036
+  ...
+# Subtest: requests.send merges relation edits only on success and preserves the relations.run compatibility result
+ok 344 - requests.send merges relation edits only on success and preserves the relations.run compatibility result
+  ---
+  duration_ms: 56.15468
+  ...
+# Subtest: relation script steps use the targeted request ribbon even when invoked from another owner
+ok 345 - relation script steps use the targeted request ribbon even when invoked from another owner
+  ---
+  duration_ms: 17.874894
+  ...
+# Subtest: relation CRUD edits canonical saved requests with old ID aliases and symmetric request get/set
+ok 346 - relation CRUD edits canonical saved requests with old ID aliases and symmetric request get/set
+  ---
+  duration_ms: 15.792976
+  ...
+# Subtest: cloning relation requests rekeys nested steps and moving a target repairs canonical relation references
+ok 347 - cloning relation requests rekeys nested steps and moving a target repairs canonical relation references
+  ---
+  duration_ms: 5.847724
+  ...
+# Subtest: a before-script type change executes the relation snapshot without sending the former HTTP request
+ok 348 - a before-script type change executes the relation snapshot without sending the former HTTP request
+  ---
+  duration_ms: 14.809247
+  ...
+# Subtest: saved relation and HTTP drafts keep collection inheritance through both migrated and legacy draft targets
+ok 349 - saved relation and HTTP drafts keep collection inheritance through both migrated and legacy draft targets
+  ---
+  duration_ms: 42.553029
+  ...
+# Subtest: converted relation runs capture the actual environment and its original name for progress and history
+ok 350 - converted relation runs capture the actual environment and its original name for progress and history
+  ---
+  duration_ms: 15.158023
+  ...
+# Subtest: relation request normalization retains inactive HTTP values and rejects HTTP compilation
+ok 351 - relation request normalization retains inactive HTTP values and rejects HTTP compilation
+  ---
+  duration_ms: 5.575934
+  ...
+# Subtest: legacy catalog migration preserves nested definitions, identities, logs and restorable revisions
+ok 352 - legacy catalog migration preserves nested definitions, identities, logs and restorable revisions
+  ---
+  duration_ms: 12.093458
+  ...
+# Subtest: migration reuses an identical canonical owner and rejects divergent legacy definitions
+ok 353 - migration reuses an identical canonical owner and rejects divergent legacy definitions
+  ---
+  duration_ms: 1.091757
+  ...
+# Subtest: relation lookup shares saved and draft request references while ignoring saved editor caches
+ok 354 - relation lookup shares saved and draft request references while ignoring saved editor caches
+  ---
+  duration_ms: 1.175786
+  ...
+# Subtest: saved relation editors reload normally and history copies do not share relation or step identities
+ok 355 - saved relation editors reload normally and history copies do not share relation or step identities
+  ---
+  duration_ms: 4.997319
+  ...
+# Subtest: saving a historical relation repairs live, retained and restorable draft references without losing replay self targets
+ok 356 - saving a historical relation repairs live, retained and restorable draft references without losing replay self targets
+  ---
+  duration_ms: 3.189204
+  ...
+# Subtest: copying relation requests, folders and collections repairs branches and internal ownership references
+ok 357 - copying relation requests, folders and collections repairs branches and internal ownership references
+  ---
+  duration_ms: 1.163865
+  ...
+# Subtest: pasting request settings keeps target relation identity and owns copied steps independently
+ok 358 - pasting request settings keeps target relation identity and owns copied steps independently
+  ---
+  duration_ms: 0.663087
+  ...
+# Subtest: individual collection export/import preserves nested internal relation references and external references
+ok 359 - individual collection export/import preserves nested internal relation references and external references
+  ---
+  duration_ms: 3.474823
+  ...
+# Subtest: workspace merge remaps canonical relations, historical snapshots, revisions and nested run logs consistently
+ok 360 - workspace merge remaps canonical relations, historical snapshots, revisions and nested run logs consistently
+  ---
+  duration_ms: 5.764681
+  ...
+# Subtest: moving a request repairs nested relation references in stored, open, history and revision values
+ok 361 - moving a request repairs nested relation references in stored, open, history and revision values
+  ---
+  duration_ms: 1.091187
+  ...
+# Subtest: malformed canonical definitions and restorable snapshots are rejected before merging
+ok 362 - malformed canonical definitions and restorable snapshots are rejected before merging
+  ---
+  duration_ms: 5.055485
+  ...
+# Subtest: cross-level moves preserve node identities and internal branches, and repair references outside sibling scope
+ok 363 - cross-level moves preserve node identities and internal branches, and repair references outside sibling scope
+  ---
+  duration_ms: 4.805578
+  ...
+# Subtest: moving a branch subtree retains descendants and their internal request targets
+ok 364 - moving a branch subtree retains descendants and their internal request targets
+  ---
+  duration_ms: 0.479946
+  ...
+# Subtest: wrap retains the step ID, redirects incoming sibling branches, and supports nesting existing blocks
+ok 365 - wrap retains the step ID, redirects incoming sibling branches, and supports nesting existing blocks
+  ---
+  duration_ms: 0.668687
+  ...
+# Subtest: if branch moves and insertion target the requested body without changing its sibling branch
+ok 366 - if branch moves and insertion target the requested body without changing its sibling branch
+  ---
+  duration_ms: 0.437526
+  ...
+# Subtest: reordering siblings handles insertion offsets and detects no-op destinations
+ok 367 - reordering siblings handles insertion offsets and detects no-op destinations
+  ---
+  duration_ms: 0.587813
+  ...
+# Subtest: cycles, invalid destinations and escaping loop controls leave the entire tree unchanged
+ok 368 - cycles, invalid destinations and escaping loop controls leave the entire tree unchanged
+  ---
+  duration_ms: 3.549597
+  ...
+# Subtest: moves, insertions and wrapping enforce maximum depth before mutating any array
+ok 369 - moves, insertions and wrapping enforce maximum depth before mutating any array
+  ---
+  duration_ms: 3.056124
+  ...
+# Subtest: relation history carries the initial owned ribbon snapshot through saved and draft request repeats
+ok 370 - relation history carries the initial owned ribbon snapshot through saved and draft request repeats
+  ---
+  duration_ms: 24.966342
+  ...
+# (node:3453) ExperimentalWarning: buffer.File is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: file-backed selection preserves every byte: 0 bytes
+ok 371 - file-backed selection preserves every byte: 0 bytes
+  ---
+  duration_ms: 5.313798
+  ...
+# Subtest: file-backed selection preserves every byte: 1 bytes
+ok 372 - file-backed selection preserves every byte: 1 bytes
+  ---
+  duration_ms: 0.610789
+  ...
+# Subtest: file-backed selection preserves every byte: 2 bytes
+ok 373 - file-backed selection preserves every byte: 2 bytes
+  ---
+  duration_ms: 0.26695
+  ...
+# Subtest: file-backed selection preserves every byte: 255 bytes
+ok 374 - file-backed selection preserves every byte: 255 bytes
+  ---
+  duration_ms: 0.323258
+  ...
+# Subtest: file-backed selection preserves every byte: 256 bytes
+ok 375 - file-backed selection preserves every byte: 256 bytes
+  ---
+  duration_ms: 0.295565
+  ...
+# Subtest: file-backed selection preserves every byte: 49151 bytes
+ok 376 - file-backed selection preserves every byte: 49151 bytes
+  ---
+  duration_ms: 23.158005
+  ...
+# Subtest: file-backed selection preserves every byte: 49152 bytes
+ok 377 - file-backed selection preserves every byte: 49152 bytes
+  ---
+  duration_ms: 6.075795
+  ...
+# Subtest: file-backed selection preserves every byte: 49153 bytes
+ok 378 - file-backed selection preserves every byte: 49153 bytes
+  ---
+  duration_ms: 5.850475
+  ...
+# Subtest: file-backed selection preserves every byte: 6291456 bytes
+ok 379 - file-backed selection preserves every byte: 6291456 bytes
+  ---
+  duration_ms: 39.58994
+  ...
+# Subtest: send awaits the newly selected file, never the previous selection
+ok 380 - send awaits the newly selected file, never the previous selection
+  ---
+  duration_ms: 1.959707
+  ...
+# Subtest: an older slow read cannot replace a newer selection
+ok 381 - an older slow read cannot replace a newer selection
+  ---
+  duration_ms: 0.494857
+  ...
+# Subtest: failed replacement cannot send the previous file
+ok 382 - failed replacement cannot send the previous file
+  ---
+  duration_ms: 1.377395
+  ...
+# Subtest: empty chooser result preserves the existing file and cancellation leaves no data change
+ok 383 - empty chooser result preserves the existing file and cancellation leaves no data change
+  ---
+  duration_ms: 0.309693
+  ...
+# Subtest: multipart insertion and deletion move ready and pending files with their rows
+ok 384 - multipart insertion and deletion move ready and pending files with their rows
+  ---
+  duration_ms: 0.78438
+  ...
+# Subtest: deleted row and deleted request never reappear when their file reads finish
+ok 385 - deleted row and deleted request never reappear when their file reads finish
+  ---
+  duration_ms: 0.75881
+  ...
+# Subtest: Send snapshot cannot be changed by reselecting or removing a ready file
+ok 386 - Send snapshot cannot be changed by reselecting or removing a ready file
+  ---
+  duration_ms: 0.418931
+  ...
+# Subtest: changing rows while Send awaits a read fails instead of sending a different row
+ok 387 - changing rows while Send awaits a read fails instead of sending a different row
+  ---
+  duration_ms: 0.556624
+  ...
+# Subtest: Stop cancels waiting for a file without sending or destroying the selection
+ok 388 - Stop cancels waiting for a file without sending or destroying the selection
+  ---
+  duration_ms: 1.135981
+  ...
+# Subtest: disabled binary and multipart rows neither read nor wait for files
+ok 389 - disabled binary and multipart rows neither read nor wait for files
+  ---
+  duration_ms: 0.531596
+  ...
+# Subtest: binary compile preserves empty and all-byte files and user Content-Type
+ok 390 - binary compile preserves empty and all-byte files and user Content-Type
+  ---
+  duration_ms: 5.552806
+  ...
+# Subtest: file bytes are frozen before an asynchronous pre-request script
+ok 391 - file bytes are frozen before an asynchronous pre-request script
+  ---
+  duration_ms: 3.733007
+  ...
+# Subtest: request scopes use the saved owner and never fall back to preserved shared ribbons
+ok 392 - request scopes use the saved owner and never fall back to preserved shared ribbons
+  ---
+  duration_ms: 13.368437
+  ...
+# Subtest: scoped views serialize current request data and forward only its ribbon fields
+ok 393 - scoped views serialize current request data and forward only its ribbon fields
+  ---
+  duration_ms: 0.961699
+  ...
+# Subtest: same internal IDs in different requests stay isolated through scripts and active request switches
+ok 394 - same internal IDs in different requests stay isolated through scripts and active request switches
+  ---
+  duration_ms: 2.005875
+  ...
+# Subtest: deleted or replaced owners cannot redirect delayed writes to another request
+ok 395 - deleted or replaced owners cannot redirect delayed writes to another request
+  ---
+  duration_ms: 0.833885
+  ...
+# Subtest: request movement and draft registration preserve the owning ribbon scope
+ok 396 - request movement and draft registration preserve the owning ribbon scope
+  ---
+  duration_ms: 2.565245
+  ...
+# Subtest: a copied saved editor becomes an independent draft even when its caller copied the old scope ID
+ok 397 - a copied saved editor becomes an independent draft even when its caller copied the old scope ID
+  ---
+  duration_ms: 0.885763
+  ...
+# Subtest: keeping the editor of a deleted request cannot revive the scope of an in-flight script
+ok 398 - keeping the editor of a deleted request cannot revive the scope of an in-flight script
+  ---
+  duration_ms: 1.064275
+  ...
+# Subtest: request, folder and collection copies fork scopes while preserving literal control references
+ok 399 - request, folder and collection copies fork scopes while preserving literal control references
+  ---
+  duration_ms: 3.684915
+  ...
+# Subtest: history snapshots freeze ribbon values and opening history forks its editable scope
+ok 400 - history snapshots freeze ribbon values and opening history forks its editable scope
+  ---
+  duration_ms: 1.23932
+  ...
+# Subtest: request revisions restore ribbon definitions, values and active state to canonical saved editors
+ok 401 - request revisions restore ribbon definitions, values and active state to canonical saved editors
+  ---
+  duration_ms: 6.280126
+  ...
+# Subtest: multiple stale saved editor caches cannot replace the canonical ribbon in a revision
+ok 402 - multiple stale saved editor caches cannot replace the canonical ribbon in a revision
+  ---
+  duration_ms: 1.361924
+  ...
+# Subtest: backups validate owned states without imposing global control keys or IDs
+ok 403 - backups validate owned states without imposing global control keys or IDs
+  ---
+  duration_ms: 3.202844
+  ...
+# Subtest: append import remaps each owning scope and script group without changing private ribbon identities
+ok 404 - append import remaps each owning scope and script group without changing private ribbon identities
+  ---
+  duration_ms: 13.137511
+  ...
+# Subtest: blank editors and opening or editing history never enter saved drafts, revisions or backups
+ok 405 - blank editors and opening or editing history never enter saved drafts, revisions or backups
+  ---
+  duration_ms: 15.187873
+  ...
+# Subtest: reopening history in the session retains edits and the attachment identity
+ok 406 - reopening history in the session retains edits and the attachment identity
+  ---
+  duration_ms: 0.379766
+  ...
+# Subtest: history retains folder variables and auth while remaining detached from the saved request
+ok 407 - history retains folder variables and auth while remaining detached from the saved request
+  ---
+  duration_ms: 0.651517
+  ...
+# Subtest: explicitly saving a temporary editor creates exactly one recoverable draft
+ok 408 - explicitly saving a temporary editor creates exactly one recoverable draft
+  ---
+  duration_ms: 0.959064
+  ...
+# Subtest: saved requests restore their selection using a reference, without cached drafts
+ok 409 - saved requests restore their selection using a reference, without cached drafts
+  ---
+  duration_ms: 0.849706
+  ...
+# Subtest: saving history to a collection detaches the editor from subsequent history openings
+ok 410 - saving history to a collection detaches the editor from subsequent history openings
+  ---
+  duration_ms: 1.311709
+  ...
+# Subtest: selecting an existing draft restores that draft instead of the previous saved request
+ok 411 - selecting an existing draft restores that draft instead of the previous saved request
+  ---
+  duration_ms: 0.430244
+  ...
+# Subtest: deleting the final draft clears its revisions without generating a replacement draft
+ok 412 - deleting the final draft clears its revisions without generating a replacement draft
+  ---
+  duration_ms: 2.83814
+  ...
+# Subtest: old drafts, including previously orphaned drafts, are preserved unchanged
+ok 413 - old drafts, including previously orphaned drafts, are preserved unchanged
+  ---
+  duration_ms: 1.147355
+  ...
+# Subtest: deleting a saved request keeps its old editor temporary instead of exposing a new draft
+ok 414 - deleting a saved request keeps its old editor temporary instead of exposing a new draft
+  ---
+  duration_ms: 0.487103
+  ...
+# Subtest: moving a saved request updates its editor and reload reference even while history is active
+ok 415 - moving a saved request updates its editor and reload reference even while history is active
+  ---
+  duration_ms: 1.402012
+  ...
+# Subtest: moving a folder preserves variable context for temporary history and explicitly saved drafts
+ok 416 - moving a folder preserves variable context for temporary history and explicitly saved drafts
+  ---
+  duration_ms: 3.221403
+  ...
+# Subtest: revision restoration refreshes a temporary saved editor without creating a draft
+ok 417 - revision restoration refreshes a temporary saved editor without creating a draft
+  ---
+  duration_ms: 1.249761
+  ...
+# Subtest: merging an empty workspace restores saved selection with remapped IDs
+ok 418 - merging an empty workspace restores saved selection with remapped IDs
+  ---
+  duration_ms: 0.61697
+  ...
+# Subtest: selective saved sync preserves equivalent request/settings objects and editor closures
+ok 419 - selective saved sync preserves equivalent request/settings objects and editor closures
+  ---
+  duration_ms: 0.298841
+  ...
+# Subtest: selective saved sync reports only changed owners and replaces only changed fields
+ok 420 - selective saved sync reports only changed owners and replaces only changed fields
+  ---
+  duration_ms: 0.479739
+  ...
+# Subtest: saved sync default still replaces normalized objects and reports deleted owner transitions
+ok 421 - saved sync default still replaces normalized objects and reports deleted owner transitions
+  ---
+  duration_ms: 0.410164
+  ...
+# Subtest: opening and repeated persistence without edits never creates revisions
+ok 422 - opening and repeated persistence without edits never creates revisions
+  ---
+  duration_ms: 5.46291
+  ...
+# Subtest: environment changes have a baseline and remain separate from other settings
+ok 423 - environment changes have a baseline and remain separate from other settings
+  ---
+  duration_ms: 1.152235
+  ...
+# Subtest: restore appends a revision without changing identity, deleting history or sending
+ok 424 - restore appends a revision without changing identity, deleting history or sending
+  ---
+  duration_ms: 1.853065
+  ...
+# Subtest: legacy request drafts are indexed independently and normalized on selection
+ok 425 - legacy request drafts are indexed independently and normalized on selection
+  ---
+  duration_ms: 1.34878
+  ...
+# Subtest: saved request and live draft share one history identity
+ok 426 - saved request and live draft share one history identity
+  ---
+  duration_ms: 3.471821
+  ...
+# Subtest: draft history follows first collection save
+ok 427 - draft history follows first collection save
+  ---
+  duration_ms: 0.615288
+  ...
+# Subtest: all scope kinds have separate history without copying child snapshots
+ok 428 - all scope kinds have separate history without copying child snapshots
+  ---
+  duration_ms: 0.615307
+  ...
+# Subtest: new record and later mutation do not share snapshot references
+ok 429 - new record and later mutation do not share snapshot references
+  ---
+  duration_ms: 0.422067
+  ...
+# Subtest: request settings drop old routing options while preserving timeout and TLS
+ok 430 - request settings drop old routing options while preserving timeout and TLS
+  ---
+  duration_ms: 0.591812
+  ...
+# Subtest: reload keeps revisions, unchanged state does not append them
+ok 431 - reload keeps revisions, unchanged state does not append them
+  ---
+  duration_ms: 0.854584
+  ...
+# Subtest: restoring a saved revision updates collection export and every matching open draft
+ok 432 - restoring a saved revision updates collection export and every matching open draft
+  ---
+  duration_ms: 1.980449
+  ...
+# Subtest: ribbon methods and literal references come from the current catalog through aliases
+ok 433 - ribbon methods and literal references come from the current catalog through aliases
+  ---
+  duration_ms: 1192.583109
+  ...
+# Subtest: ribbon values expose typed member and method chains, including normalized set results
+ok 434 - ribbon values expose typed member and method chains, including normalized set results
+  ---
+  duration_ms: 348.007519
+  ...
+# Subtest: active-ribbon bare-key resolution and removed controls update the live type project
+ok 435 - active-ribbon bare-key resolution and removed controls update the live type project
+  ---
+  duration_ms: 331.859387
+  ...
+# Subtest: imported script ribbon bindings override original aliases and deleted bindings never fall back
+ok 436 - imported script ribbon bindings override original aliases and deleted bindings never fall back
+  ---
+  duration_ms: 319.442095
+  ...
+# Subtest: editor snapshots retain ribbon data shapes and fresh keys without copying private field values
+ok 437 - editor snapshots retain ribbon data shapes and fresh keys without copying private field values
+  ---
+  duration_ms: 82.094764
+  ...
+# Subtest: ribbon declarations share per-binding dictionaries across many saved scripts
+ok 438 - ribbon declarations share per-binding dictionaries across many saved scripts
+  ---
+  duration_ms: 3.733965
+  ...
+# Subtest: completion and saved-script result types follow the selected request even with identical IDs and keys
+ok 439 - completion and saved-script result types follow the selected request even with identical IDs and keys
+  ---
+  duration_ms: 241.21605
+  ...
+# Subtest: an absent request owner and raw unscoped catalogs cannot suggest archived global ribbon references
+ok 440 - an absent request owner and raw unscoped catalogs cannot suggest archived global ribbon references
+  ---
+  duration_ms: 132.968548
+  ...
+# Subtest: saved request completion resolves canonical ribbons instead of a stale open-editor copy
+ok 441 - saved request completion resolves canonical ribbons instead of a stale open-editor copy
+  ---
+  duration_ms: 41.269232
+  ...
+# Subtest: workspace snapshot completion describes saved and draft request ribbon states
+ok 442 - workspace snapshot completion describes saved and draft request ribbon states
+  ---
+  duration_ms: 98.530154
+  ...
+# Subtest: standalone ribbon APIs retain the selected owner without providing an HTTP request context
+ok 443 - standalone ribbon APIs retain the selected owner without providing an HTTP request context
+  ---
+  duration_ms: 39.475896
+  ...
+# Subtest: nested scripts see and update one ribbon transaction with their own literal bindings
+ok 444 - nested scripts see and update one ribbon transaction with their own literal bindings
+  ---
+  duration_ms: 14.71304
+  ...
+# Subtest: ribbon controls and JSON values are copies and cannot mutate staged state without set
+ok 445 - ribbon controls and JSON values are copies and cannot mutate staged state without set
+  ---
+  duration_ms: 6.002761
+  ...
+# Subtest: no active ribbon is distinct from the first ribbon and ambiguous bare references error
+ok 446 - no active ribbon is distinct from the first ribbon and ambiguous bare references error
+  ---
+  duration_ms: 8.526968
+  ...
+# Subtest: qualified references and stable IDs survive label changes, and duplicate names require a key or ID
+ok 447 - qualified references and stable IDs survive label changes, and duplicate names require a key or ID
+  ---
+  duration_ms: 13.097439
+  ...
+# Subtest: a deleted imported binding never silently resolves to an unrelated control or ribbon
+ok 448 - a deleted imported binding never silently resolves to an unrelated control or ribbon
+  ---
+  duration_ms: 3.951215
+  ...
+# Subtest: normalization and rejection agree between the script runtime and host domain
+ok 449 - normalization and rejection agree between the script runtime and host domain
+  ---
+  duration_ms: 59.643553
+  ...
+# Subtest: multiple activations retain the original selection for conflict checking
+ok 450 - multiple activations retain the original selection for conflict checking
+  ---
+  duration_ms: 3.151291
+  ...
+# Subtest: ribbon writes preserve unrelated manual changes and the objects held by editors
+ok 451 - ribbon writes preserve unrelated manual changes and the objects held by editors
+  ---
+  duration_ms: 4.573577
+  ...
+# Subtest: a same-control edit rejects the entire commit including variable and shared data writes
+ok 452 - a same-control edit rejects the entire commit including variable and shared data writes
+  ---
+  duration_ms: 4.684059
+  ...
+# Subtest: definition changes and deleted controls prevent stale script output from changing other scopes
+ok 453 - definition changes and deleted controls prevent stale script output from changing other scopes
+  ---
+  duration_ms: 12.219053
+  ...
+# Subtest: script errors and cancellation never expose a partial ribbon transaction
+ok 454 - script errors and cancellation never expose a partial ribbon transaction
+  ---
+  duration_ms: 5.475506
+  ...
+# Subtest: invalid later variable or data writes do not commit otherwise valid ribbon writes
+ok 455 - invalid later variable or data writes do not commit otherwise valid ribbon writes
+  ---
+  duration_ms: 2.783165
+  ...
+# Subtest: before and after request hooks receive and commit the ribbon API
+ok 456 - before and after request hooks receive and commit the ribbon API
+  ---
+  duration_ms: 13.539555
+  ...
+# Subtest: invalid request mutation cannot leak staged ribbon writes through compile validation
+ok 457 - invalid request mutation cannot leak staged ribbon writes through compile validation
+  ---
+  duration_ms: 4.67901
+  ...
+# Subtest: serialized isolated worker retains the complete ribbon API without module dependencies
+ok 458 - serialized isolated worker retains the complete ribbon API without module dependencies
+  ---
+  duration_ms: 16.680756
+  ...
+# Subtest: identical ribbon IDs and keys in two requests stay isolated after the selected request changes
+ok 459 - identical ribbon IDs and keys in two requests stay isolated after the selected request changes
+  ---
+  duration_ms: 10.966462
+  ...
+# Subtest: nested saved scripts retain their caller request scope across an asynchronous selection change
+ok 460 - nested saved scripts retain their caller request scope across an asynchronous selection change
+  ---
+  duration_ms: 6.837126
+  ...
+# Subtest: sending a different request from a script never retargets the caller ribbon transaction
+ok 461 - sending a different request from a script never retargets the caller ribbon transaction
+  ---
+  duration_ms: 7.334451
+  ...
+# Subtest: saved request editors use the canonical item ribbon state instead of a cached editor copy
+ok 462 - saved request editors use the canonical item ribbon state instead of a cached editor copy
+  ---
+  duration_ms: 16.879067
+  ...
+# Subtest: before and after hooks keep their original scope while a different request is selected during send
+ok 463 - before and after hooks keep their original scope while a different request is selected during send
+  ---
+  duration_ms: 10.241163
+  ...
+# Subtest: deleting or replacing the owning request rejects all pending script writes atomically
+ok 464 - deleting or replacing the owning request rejects all pending script writes atomically
+  ---
+  duration_ms: 21.002171
+  ...
+# Subtest: an owner removed during HTTP send cannot redirect an after hook into the selected request
+ok 465 - an owner removed during HTTP send cannot redirect an after hook into the selected request
+  ---
+  duration_ms: 2.175231
+  ...
+# Subtest: no selected owner exposes no ribbons and never falls back to archived workspace ribbons
+ok 466 - no selected owner exposes no ribbons and never falls back to archived workspace ribbons
+  ---
+  duration_ms: 6.030571
+  ...
+# Subtest: a run without a ribbon scope stays empty if a ribbon is added while it is pending
+ok 467 - a run without a ribbon scope stays empty if a ribbon is added while it is pending
+  ---
+  duration_ms: 2.012959
+  ...
+# Subtest: ribbon initialization retains old workspaces and creates no examples or active selection
+ok 468 - ribbon initialization retains old workspaces and creates no examples or active selection
+  ---
+  duration_ms: 7.02188
+  ...
+# Subtest: full backup keeps typed values, options, conditions, actions and an inactive ribbon
+ok 469 - full backup keeps typed values, options, conditions, actions and an inactive ribbon
+  ---
+  duration_ms: 1.883841
+  ...
+# Subtest: invalid nested definitions and duplicate references reject imports without changing either workspace
+ok 470 - invalid nested definitions and duplicate references reject imports without changing either workspace
+  ---
+  duration_ms: 6.945373
+  ...
+# Subtest: controls resolve stable IDs, qualified keys, active-local keys and unique inactive keys
+ok 471 - controls resolve stable IDs, qualified keys, active-local keys and unique inactive keys
+  ---
+  duration_ms: 1.395524
+  ...
+# Subtest: ribbon name collisions are explicit and caller bindings never fall back to an unrelated target
+ok 472 - ribbon name collisions are explicit and caller bindings never fall back to an unrelated target
+  ---
+  duration_ms: 0.806565
+  ...
+# Subtest: typed normalization rejects ambiguous booleans, nonfinite numbers, invalid options and non-JSON displays
+ok 473 - typed normalization rejects ambiguous booleans, nonfinite numbers, invalid options and non-JSON displays
+  ---
+  duration_ms: 0.795073
+  ...
+# Subtest: conditions use typed equality, numeric comparisons, all/any and live value scopes
+ok 474 - conditions use typed equality, numeric comparisons, all/any and live value scopes
+  ---
+  duration_ms: 2.003881
+  ...
+# Subtest: conditional visibility and enabled state update without mutating definitions
+ok 475 - conditional visibility and enabled state update without mutating definitions
+  ---
+  duration_ms: 0.411749
+  ...
+# Subtest: all script ribbon writes validate before commit and retain live object identities
+ok 476 - all script ribbon writes validate before commit and retain live object identities
+  ---
+  duration_ms: 0.767371
+  ...
+# Subtest: a late invalid write or concurrent same-target edit leaves every ribbon property untouched
+ok 477 - a late invalid write or concurrent same-target edit leaves every ribbon property untouched
+  ---
+  duration_ms: 0.937968
+  ...
+# Subtest: multiple writes from one action chain accept original or staged expected values
+ok 478 - multiple writes from one action chain accept original or staged expected values
+  ---
+  duration_ms: 0.263356
+  ...
+# Subtest: staged writes resolve IDs only, so deleted identities cannot hit a matching live key or name
+ok 479 - staged writes resolve IDs only, so deleted identities cannot hit a matching live key or name
+  ---
+  duration_ms: 0.426057
+  ...
+# Subtest: appending remaps ribbon and script references, preserves existing values and keeps source immutable
+ok 480 - appending remaps ribbon and script references, preserves existing values and keeps source immutable
+  ---
+  duration_ms: 4.969527
+  ...
+# Subtest: repeated imports bind literal ribbon keys and IDs to the matching script group through another backup
+ok 481 - repeated imports bind literal ribbon keys and IDs to the matching script group through another backup
+  ---
+  duration_ms: 6.485441
+  ...
+# Subtest: imported missing structured targets never bind to existing local controls or scripts
+ok 482 - imported missing structured targets never bind to existing local controls or scripts
+  ---
+  duration_ms: 1.859335
+  ...
+# Subtest: ambiguous bare control keys stay dynamic when a script changes active ribbon after import
+ok 483 - ambiguous bare control keys stay dynamic when a script changes active ribbon after import
+  ---
+  duration_ms: 0.898593
+  ...
+# Subtest: editable entities complete symmetric get/set, references and typed paths
+ok 484 - editable entities complete symmetric get/set, references and typed paths
+  ---
+  duration_ms: 2067.789035
+  ...
+# Subtest: current aliases and saved editors expose usable URL, pair and parsed JSON types
+ok 485 - current aliases and saved editors expose usable URL, pair and parsed JSON types
+  ---
+  duration_ms: 1565.639761
+  ...
+# Subtest: ribbon fields complete and preserve normalized or newly written value types
+ok 486 - ribbon fields complete and preserve normalized or newly written value types
+  ---
+  duration_ms: 171.953408
+  ...
+# Subtest: typical snapshots and live/saved request edits typecheck without freezing previous shapes
+ok 487 - typical snapshots and live/saved request edits typecheck without freezing previous shapes
+  ---
+  duration_ms: 2875.115066
+  ...
+# Subtest: request setter return types reflect normalized URL snapshots and entity path readback
+ok 488 - request setter return types reflect normalized URL snapshots and entity path readback
+  ---
+  duration_ms: 1710.220504
+  ...
+# Subtest: request JSON snapshots stay sanitized, bounded and refresh for current and saved edits
+ok 489 - request JSON snapshots stay sanitized, bounded and refresh for current and saved edits
+  ---
+  duration_ms: 192.106295
+  ...
+# Subtest: reference search leads to matching get/set and practical saved request editing
+ok 490 - reference search leads to matching get/set and practical saved request editing
+  ---
+  duration_ms: 2.886013
+  ...
+# Subtest: editor context carries dynamic names and shapes without request or variable secrets
+ok 491 - editor context carries dynamic names and shapes without request or variable secrets
+  ---
+  duration_ms: 6.503695
+  ...
+# Subtest: standalone snapshots retain raw input for worker parsing and refresh changed catalog data
+ok 492 - standalone snapshots retain raw input for worker parsing and refresh changed catalog data
+  ---
+  duration_ms: 1.083585
+  ...
+# Subtest: drafts override saved request shapes while keeping catalog identity
+ok 493 - drafts override saved request shapes while keeping catalog identity
+  ---
+  duration_ms: 0.752829
+  ...
+# Subtest: response JSON parsing is deferred to the worker and binary payloads are omitted
+ok 494 - response JSON parsing is deferred to the worker and binary payloads are omitted
+  ---
+  duration_ms: 1.266527
+  ...
+# Subtest: before-script completion does not reuse an earlier received response
+ok 495 - before-script completion does not reuse an earlier received response
+  ---
+  duration_ms: 0.502076
+  ...
+# Subtest: relation request context retains its type and catalog aliases while sanitizing the inline definition
+ok 496 - relation request context retains its type and catalog aliases while sanitizing the inline definition
+  ---
+  duration_ms: 0.938445
+  ...
+# Subtest: root and partial member completion
+ok 497 - root and partial member completion
+  ---
+  duration_ms: 1201.237158
+  ...
+# Subtest: nested and optional-chain API completion
+ok 498 - nested and optional-chain API completion
+  ---
+  duration_ms: 103.827378
+  ...
+# Subtest: unknown chains do not borrow known suffixes
+ok 499 - unknown chains do not borrow known suffixes
+  ---
+  duration_ms: 17.165264
+  ...
+# Subtest: whitespace around member dots
+ok 500 - whitespace around member dots
+  ---
+  duration_ms: 21.451076
+  ...
+# Subtest: no suggestion inside literal or comment // pm.
+ok 501 - no suggestion inside literal or comment // pm.
+  ---
+  duration_ms: 5.298893
+  ...
+# Subtest: no suggestion inside literal or comment /* pm.
+ok 502 - no suggestion inside literal or comment /* pm.
+  ---
+  duration_ms: 4.953067
+  ...
+# Subtest: no suggestion inside literal or comment "pm.
+ok 503 - no suggestion inside literal or comment "pm.
+  ---
+  duration_ms: 6.698619
+  ...
+# Subtest: no suggestion inside literal or comment 'pm.
+ok 504 - no suggestion inside literal or comment 'pm.
+  ---
+  duration_ms: 9.866539
+  ...
+# Subtest: no suggestion inside literal or comment `pm.
+ok 505 - no suggestion inside literal or comment `pm.
+  ---
+  duration_ms: 9.257135
+  ...
+# Subtest: no suggestion inside literal or comment const expression = /pm.
+ok 506 - no suggestion inside literal or comment const expression = /pm.
+  ---
+  duration_ms: 6.041134
+  ...
+# Subtest: closed comments and strings do not leak identifiers
+ok 507 - closed comments and strings do not leak identifiers
+  ---
+  duration_ms: 54.660354
+  ...
+# Subtest: local const let var function and parameter names
+ok 508 - local const let var function and parameter names
+  ---
+  duration_ms: 175.090512
+  ...
+# Subtest: unicode identifiers
+ok 509 - unicode identifiers
+  ---
+  duration_ms: 35.281257
+  ...
+# Subtest: replacement range includes right-hand identifier suffix
+ok 510 - replacement range includes right-hand identifier suffix
+  ---
+  duration_ms: 30.205674
+  ...
+# Subtest: explicit Ctrl-space at an empty position
+ok 511 - explicit Ctrl-space at an empty position
+  ---
+  duration_ms: 60.945316
+  ...
+# Subtest: signatures count only commas in the current call
+ok 512 - signatures count only commas in the current call
+  ---
+  duration_ms: 52.556893
+  ...
+# Subtest: nested call signature belongs to the inner callable
+ok 513 - nested call signature belongs to the inner callable
+  ---
+  duration_ms: 30.348098
+  ...
+# Subtest: comments never produce signature UI
+ok 514 - comments never produce signature UI
+  ---
+  duration_ms: 10.368473
+  ...
+# Subtest: syntax highlighting escapes HTML and styles actual keywords
+ok 515 - syntax highlighting escapes HTML and styles actual keywords
+  ---
+  duration_ms: 2.831664
+  ...
+# Subtest: comments and preceding lines preserve source replacement offsets
+ok 516 - comments and preceding lines preserve source replacement offsets
+  ---
+  duration_ms: 17.586465
+  ...
+# Subtest: standalone context has typed input and variables without a selected request
+ok 517 - standalone context has typed input and variables without a selected request
+  ---
+  duration_ms: 5.524892
+  ...
+# Subtest: get then modify then send preserves request identity, attachments and collection variables
+ok 518 - get then modify then send preserves request identity, attachments and collection variables
+  ---
+  duration_ms: 3.812734
+  ...
+# Subtest: a script send preserves canonical target ribbons through recorded history and reopening for editing
+ok 519 - a script send preserves canonical target ribbons through recorded history and reopening for editing
+  ---
+  duration_ms: 6.486334
+  ...
+# Subtest: catalog and workspace reads are isolated and ambiguous names are rejected
+ok 520 - catalog and workspace reads are isolated and ambiguous names are rejected
+  ---
+  duration_ms: 1.829273
+  ...
+# Subtest: cancellation is carried through to a script send and does not record its response
+ok 521 - cancellation is carried through to a script send and does not record its response
+  ---
+  duration_ms: 1.231583
+  ...
+# Subtest: result rendering preserves repeated references and represents real cycles without throwing
+ok 522 - result rendering preserves repeated references and represents real cycles without throwing
+  ---
+  duration_ms: 0.902809
+  ...
+# Subtest: language Worker transport coalesces edits, isolates editor cancellation and recovers after load errors
+ok 523 - language Worker transport coalesces edits, isolates editor cancellation and recovers after load errors
+  ---
+  duration_ms: 14.273465
+  ...
+# Subtest: analysis is backed by the bundled TypeScript parser and language service
+ok 524 - analysis is backed by the bundled TypeScript parser and language service
+  ---
+  duration_ms: 972.198911
+  ...
+# Subtest: object literals, aliases, nested values and destructuring preserve member types
+ok 525 - object literals, aliases, nested values and destructuring preserve member types
+  ---
+  duration_ms: 129.807767
+  ...
+# Subtest: block/function scope and local shadowing are resolved from declarations
+ok 526 - block/function scope and local shadowing are resolved from declarations
+  ---
+  duration_ms: 98.781389
+  ...
+# Subtest: inferred callback parameters and returned values support method chains
+ok 527 - inferred callback parameters and returned values support method chains
+  ---
+  duration_ms: 121.897655
+  ...
+# Subtest: classes, inheritance and this members are inferred
+ok 528 - classes, inheritance and this members are inferred
+  ---
+  duration_ms: 35.636579
+  ...
+# Subtest: standard collection, string, Promise and typed-array libraries are real types
+ok 529 - standard collection, string, Promise and typed-array libraries are real types
+  ---
+  duration_ms: 122.840834
+  ...
+# Subtest: JSDoc parameters, return types and custom signatures are understood
+ok 530 - JSDoc parameters, return types and custom signatures are understood
+  ---
+  duration_ms: 23.628403
+  ...
+# Subtest: control-flow narrowing and optional chains use the expression type
+ok 531 - control-flow narrowing and optional chains use the expression type
+  ---
+  duration_ms: 44.990367
+  ...
+# Subtest: template interpolations are parsed as JavaScript while literal text is not
+ok 532 - template interpolations are parsed as JavaScript while literal text is not
+  ---
+  duration_ms: 57.169984
+  ...
+# Subtest: computed-property string completion preserves quotes and the complete suffix
+ok 533 - computed-property string completion preserves quotes and the complete suffix
+  ---
+  duration_ms: 25.500081
+  ...
+# Subtest: escaped and Unicode-escaped literal prefixes resolve exact dictionary keys
+ok 534 - escaped and Unicode-escaped literal prefixes resolve exact dictionary keys
+  ---
+  duration_ms: 151.733062
+  ...
+# Subtest: backtick dictionary completions preserve interpolation-looking keys as literal text
+ok 535 - backtick dictionary completions preserve interpolation-looking keys as literal text
+  ---
+  duration_ms: 98.208846
+  ...
+# Subtest: incomplete syntax remains useful and replacement removes an erroneous suffix
+ok 536 - incomplete syntax remains useful and replacement removes an erroneous suffix
+  ---
+  duration_ms: 64.824197
+  ...
+# Subtest: unicode identifiers retain correct UTF-16 offsets
+ok 537 - unicode identifiers retain correct UTF-16 offsets
+  ---
+  duration_ms: 37.097464
+  ...
+# Subtest: compiler identifier spans preserve private markers and decode escaped names
+ok 538 - compiler identifier spans preserve private markers and decode escaped names
+  ---
+  duration_ms: 57.118776
+  ...
+# Subtest: unterminated literals ending in escaped delimiters retain their decoded prefix
+ok 539 - unterminated literals ending in escaped delimiters retain their decoded prefix
+  ---
+  duration_ms: 135.296793
+  ...
+# Subtest: edits invalidate old symbols and inferred members without restarting the service
+ok 540 - edits invalidate old symbols and inferred members without restarting the service
+  ---
+  duration_ms: 100.427352
+  ...
+# Subtest: internal analysis wrappers do not become suggestions while user __ names remain valid
+ok 541 - internal analysis wrappers do not become suggestions while user __ names remain valid
+  ---
+  duration_ms: 145.483203
+  ...
+# Subtest: parsing does not execute source and unknown receivers do not get fictional APIs
+ok 542 - parsing does not execute source and unknown receivers do not get fictional APIs
+  ---
+  duration_ms: 52.331529
+  ...
+# Subtest: syntax diagnostics and type information use user-source offsets
+ok 543 - syntax diagnostics and type information use user-source offsets
+  ---
+  duration_ms: 29.678864
+  ...
+# Subtest: unfinished blocks, expressions and comments report errors at the user-source boundary
+ok 544 - unfinished blocks, expressions and comments report errors at the user-source boundary
+  ---
+  duration_ms: 69.035316
+  ...
+# Subtest: details are available on demand for any returned candidate
+ok 545 - details are available on demand for any returned candidate
+  ---
+  duration_ms: 26.596631
+  ...
+# Subtest: virtual wrapper keeps user source and UTF-16 offsets intact without executing it
+ok 546 - virtual wrapper keeps user source and UTF-16 offsets intact without executing it
+  ---
+  duration_ms: 6.21344
+  ...
+# Subtest: input and store types describe nested data but do not embed values in declarations
+ok 547 - input and store types describe nested data but do not embed values in declarations
+  ---
+  duration_ms: 4.968309
+  ...
+# Subtest: raw input is parsed inside the model and invalid JSON stays unknown
+ok 548 - raw input is parsed inside the model and invalid JSON stays unknown
+  ---
+  duration_ms: 1.220092
+  ...
+# Subtest: before and after hooks derive input from request and raw response metadata in the worker model
+ok 549 - before and after hooks derive input from request and raw response metadata in the worker model
+  ---
+  duration_ms: 1.241224
+  ...
+# Subtest: live variable and data dictionaries are regenerated after add, delete or rename
+ok 550 - live variable and data dictionaries are regenerated after add, delete or rename
+  ---
+  duration_ms: 2.946431
+  ...
+# Subtest: saved script references include IDs and unique names with inferred return links
+ok 551 - saved script references include IDs and unique names with inferred return links
+  ---
+  duration_ms: 2.000777
+  ...
+# Subtest: ambiguous script names are excluded and imported callers retain their own aliases
+ok 552 - ambiguous script names are excluded and imported callers retain their own aliases
+  ---
+  duration_ms: 1.507486
+  ...
+# Subtest: inline binding is not inherited by a saved child and removed scripts leave no stale files
+ok 553 - inline binding is not inherited by a saved child and removed scripts leave no stale files
+  ---
+  duration_ms: 1.303754
+  ...
+# Subtest: request and environment dictionaries follow runtime alias ambiguity and exact IDs
+ok 554 - request and environment dictionaries follow runtime alias ambiguity and exact IDs
+  ---
+  duration_ms: 1.172389
+  ...
+# Subtest: response body and headers provide current shapes without credential values
+ok 555 - response body and headers provide current shapes without credential values
+  ---
+  duration_ms: 0.676104
+  ...
+# Subtest: cyclic data, accessors and very large inputs cannot execute code or grow declarations without bound
+ok 556 - cyclic data, accessors and very large inputs cannot execute code or grow declarations without bound
+  ---
+  duration_ms: 36.097332
+  ...
+# Subtest: unusual dictionary keys are quoted as data and cannot inject declarations
+ok 557 - unusual dictionary keys are quoted as data and cannot inject declarations
+  ---
+  duration_ms: 0.811757
+  ...
+# Subtest: script callers share catalog type dictionaries instead of multiplying the complete catalog
+ok 558 - script callers share catalog type dictionaries instead of multiplying the complete catalog
+  ---
+  duration_ms: 20.117119
+  ...
+# Subtest: language service updates nested input and store member types without stale dictionary entries
+ok 559 - language service updates nested input and store member types without stale dictionary entries
+  ---
+  duration_ms: 1209.332541
+  ...
+# Subtest: language service offers current keys through aliased and destructured variable APIs
+ok 560 - language service offers current keys through aliased and destructured variable APIs
+  ---
+  duration_ms: 209.512795
+  ...
+# Subtest: saved script return inference tracks source changes and caller-specific import bindings
+ok 561 - saved script return inference tracks source changes and caller-specific import bindings
+  ---
+  duration_ms: 351.777852
+  ...
+# Subtest: known script return types survive explicit inputs that differ from the saved input sample
+ok 562 - known script return types survive explicit inputs that differ from the saved input sample
+  ---
+  duration_ms: 527.766237
+  ...
+# Subtest: request, environment and saved-script string arguments are supplied by the live workspace
+ok 563 - request, environment and saved-script string arguments are supplied by the live workspace
+  ---
+  duration_ms: 300.743949
+  ...
+# Subtest: response parsing provides chained property and method inference in after hooks
+ok 564 - response parsing provides chained property and method inference in after hooks
+  ---
+  duration_ms: 109.585823
+  ...
+# Subtest: response editing methods, aliases and header names retain received-body inference
+ok 565 - response editing methods, aliases and header names retain received-body inference
+  ---
+  duration_ms: 317.834388
+  ...
+# Subtest: before hooks expose response methods without suggesting stale received content
+ok 566 - before hooks expose response methods without suggesting stale received content
+  ---
+  duration_ms: 127.662663
+  ...
+# Subtest: response and request replacements accept valid new shapes without freezing the sampled data type
+ok 567 - response and request replacements accept valid new shapes without freezing the sampled data type
+  ---
+  duration_ms: 1383.606909
+  ...
+# Subtest: pm.response.json only provides return members when the received body can be decoded as JSON
+ok 568 - pm.response.json only provides return members when the received body can be decoded as JSON
+  ---
+  duration_ms: 229.013302
+  ...
+# Subtest: relation request completion exposes definition fields, canonical aliases, and the correct execution result
+ok 569 - relation request completion exposes definition fields, canonical aliases, and the correct execution result
+  ---
+  duration_ms: 263.171995
+  ...
+# Subtest: saved function arguments preserve positional and named types, missing values and mutation isolation
+ok 570 - saved function arguments preserve positional and named types, missing values and mutation isolation
+  ---
+  duration_ms: 8.583107
+  ...
+# Subtest: functions expose typed arguments, async results, child calls and cloned return values
+ok 571 - functions expose typed arguments, async results, child calls and cloned return values
+  ---
+  duration_ms: 2.065028
+  ...
+# Subtest: module exports preserve closures and initialize once for concurrent and later imports
+ok 572 - module exports preserve closures and initialize once for concurrent and later imports
+  ---
+  duration_ms: 3.254445
+  ...
+# Subtest: CommonJS object replacement and a default callable work
+ok 573 - CommonJS object replacement and a default callable work
+  ---
+  duration_ms: 1.792371
+  ...
+# Subtest: module functions and saved functions use their own import binding group
+ok 574 - module functions and saved functions use their own import binding group
+  ---
+  duration_ms: 1.844132
+  ...
+# Subtest: missing references, wrong kinds, missing exports and stale bound targets fail clearly
+ok 575 - missing references, wrong kinds, missing exports and stale bound targets fail clearly
+  ---
+  duration_ms: 2.053435
+  ...
+# Subtest: direct and concurrent circular module initialization rejects instead of hanging
+ok 576 - direct and concurrent circular module initialization rejects instead of hanging
+  ---
+  duration_ms: 3.981067
+  ...
+# Subtest: acyclic nested imports and importing a loaded module from its function work
+ok 577 - acyclic nested imports and importing a loaded module from its function work
+  ---
+  duration_ms: 1.098401
+  ...
+# Subtest: failed initialization can retry and editing a loaded source invalidates its cache
+ok 578 - failed initialization can retry and editing a loaded source invalidates its cache
+  ---
+  duration_ms: 5.841972
+  ...
+# Subtest: module accessors, noncallable exports, unsafe names and uncloneable results are rejected
+ok 579 - module accessors, noncallable exports, unsafe names and uncloneable results are rejected
+  ---
+  duration_ms: 2.084576
+  ...
+# Subtest: cancellation is checked before and after every saved function and module call
+ok 580 - cancellation is checked before and after every saved function and module call
+  ---
+  duration_ms: 0.927281
+  ...
+# Subtest: the serialized factory has no ambient module dependencies
+ok 581 - the serialized factory has no ambient module dependencies
+  ---
+  duration_ms: 8.177813
+  ...
+# Subtest: module export suggestions cover JS assignments and top-level Python definitions without evaluating code
+ok 582 - module export suggestions cover JS assignments and top-level Python definitions without evaluating code
+  ---
+  duration_ms: 0.964713
+  ...
+# Subtest: workspace, saved script and revision validators agree on optional library metadata
+ok 583 - workspace, saved script and revision validators agree on optional library metadata
+  ---
+  duration_ms: 17.332854
+  ...
+# Subtest: full export and repeated merge preserve module sources, params and declarative call references
+ok 584 - full export and repeated merge preserve module sources, params and declarative call references
+  ---
+  duration_ms: 6.557624
+  ...
+# Subtest: imported missing, ambiguous and bound missing call targets stay dangling
+ok 585 - imported missing, ambiguous and bound missing call targets stay dangling
+  ---
+  duration_ms: 1.371709
+  ...
+# Subtest: language service provides function parameters, module globals and bound library names
+ok 586 - language service provides function parameters, module globals and bound library names
+  ---
+  duration_ms: 1316.089721
+  ...
+# Subtest: actual Worker executor shares cached module closures, functions and scripts.run in one committed transaction
+ok 587 - actual Worker executor shares cached module closures, functions and scripts.run in one committed transaction
+  ---
+  duration_ms: 14.32923
+  ...
+# Subtest: module initialization cycles through scripts.run fail promptly instead of waiting on their own load
+ok 588 - module initialization cycles through scripts.run fail promptly instead of waiting on their own load
+  ---
+  duration_ms: 6.323074
+  ...
+# Subtest: actual function and module failures retain checks and discard every nested write
+ok 589 - actual function and module failures retain checks and discard every nested write
+  ---
+  duration_ms: 3.476886
+  ...
+# Subtest: module calls await tests started inside exported async functions even when not explicitly awaited by user code
+ok 590 - module calls await tests started inside exported async functions even when not explicitly awaited by user code
+  ---
+  duration_ms: 28.750715
+  ...
+# Subtest: no-code function and module actions resolve typed arguments and expose outputs to later checks
+ok 591 - no-code function and module actions resolve typed arguments and expose outputs to later checks
+  ---
+  duration_ms: 8.531193
+  ...
+# Subtest: function params can shadow host names and standalone module execution reports exports or invokes its entry point
+ok 592 - function params can shadow host names and standalone module execution reports exports or invokes its entry point
+  ---
+  duration_ms: 5.478044
+  ...
+# Subtest: actual imported JS aliases and declarative calls stay within each copied library group
+ok 593 - actual imported JS aliases and declarative calls stay within each copied library group
+  ---
+  duration_ms: 7.992594
+  ...
+# Subtest: serialized Worker executor invokes saved libraries without imports or host globals
+ok 594 - serialized Worker executor invokes saved libraries without imports or host globals
+  ---
+  duration_ms: 13.743596
+  ...
+# Subtest: script-invoked relations share pending models and variables, restore loop bindings and commit once
+ok 595 - script-invoked relations share pending models and variables, restore loop bindings and commit once
+  ---
+  duration_ms: 86.654734
+  ...
+# Subtest: failed relation child prevents outer model, store and primary writes from escaping
+ok 596 - failed relation child prevents outer model, store and primary writes from escaping
+  ---
+  duration_ms: 15.622526
+  ...
+# Subtest: stopping an awaited relation stops its wait and discards all pending changes
+ok 597 - stopping an awaited relation stops its wait and discards all pending changes
+  ---
+  duration_ms: 14.936591
+  ...
+# Subtest: recursive relation invocation is rejected before a second nested relation can send
+ok 598 - recursive relation invocation is rejected before a second nested relation can send
+  ---
+  duration_ms: 4.382057
+  ...
+# Subtest: request hooks inside a script relation use isolated executor and the same pending transaction
+ok 599 - request hooks inside a script relation use isolated executor and the same pending transaction
+  ---
+  duration_ms: 69.843881
+  ...
+# Subtest: script-invoked relation clear carries disabled primary rows through child execution and final commit
+ok 600 - script-invoked relation clear carries disabled primary rows through child execution and final commit
+  ---
+  duration_ms: 27.982497
+  ...
+# Subtest: temporary loop bindings restore duplicate and disabled rows with their metadata intact
+ok 601 - temporary loop bindings restore duplicate and disabled rows with their metadata intact
+  ---
+  duration_ms: 35.426852
+  ...
+# Subtest: request fields use identical paths, return isolated snapshots, and preserve raw metadata
+ok 602 - request fields use identical paths, return isolated snapshots, and preserve raw metadata
+  ---
+  duration_ms: 10.684585
+  ...
+# Subtest: named headers handle casing, duplicates and disabled alternatives without dropping metadata
+ok 603 - named headers handle casing, duplicates and disabled alternatives without dropping metadata
+  ---
+  duration_ms: 4.308655
+  ...
+# Subtest: URL and query operations preserve templates, literal keys, escapes and disabled rows on the wire
+ok 604 - URL and query operations preserve templates, literal keys, escapes and disabled rows on the wire
+  ---
+  duration_ms: 6.206292
+  ...
+# Subtest: URL string, raw and component setters keep effective URL and compilation consistent
+ok 605 - URL string, raw and component setters keep effective URL and compilation consistent
+  ---
+  duration_ms: 5.932171
+  ...
+# Subtest: legacy raw URL edits remain effective when followed by named reads and writes
+ok 606 - legacy raw URL edits remain effective when followed by named reads and writes
+  ---
+  duration_ms: 11.986049
+  ...
+# Subtest: multiple saved handles track URL model replacements and later raw edits
+ok 607 - multiple saved handles track URL model replacements and later raw edits
+  ---
+  duration_ms: 8.338411
+  ...
+# Subtest: a rejected outer transaction does not advance the request URL baseline
+ok 608 - a rejected outer transaction does not advance the request URL baseline
+  ---
+  duration_ms: 1.643355
+  ...
+# Subtest: JSON root, dot, bracket, pointer and array paths share one parsed body and retain null
+ok 609 - JSON root, dot, bracket, pointer and array paths share one parsed body and retain null
+  ---
+  duration_ms: 1.74899
+  ...
+# Subtest: JSON writes initialize absent body, replace malformed JSON, and reject incomplete writes atomically
+ok 610 - JSON writes initialize absent body, replace malformed JSON, and reject incomplete writes atomically
+  ---
+  duration_ms: 1.467855
+  ...
+# Subtest: form writes switch JSON to urlencoded and preserve repeated literal fields in the wire payload
+ok 611 - form writes switch JSON to urlencoded and preserve repeated literal fields in the wire payload
+  ---
+  duration_ms: 1.334608
+  ...
+# Subtest: multipart text access excludes files and keeps disabled rows and body options
+ok 612 - multipart text access excludes files and keeps disabled rows and body options
+  ---
+  duration_ms: 0.856685
+  ...
+# Subtest: current request facade is non-enumerable, shared with child scripts, and respects raw collisions
+ok 613 - current request facade is non-enumerable, shared with child scripts, and respects raw collisions
+  ---
+  duration_ms: 3.01712
+  ...
+# Subtest: caught mutation errors and failed scripts do not leak partial request state
+ok 614 - caught mutation errors and failed scripts do not leak partial request state
+  ---
+  duration_ms: 3.303814
+  ...
+# Subtest: real request execution sends named hook edits and keeps identical file rows mapped to their files
+ok 615 - real request execution sends named hook edits and keeps identical file rows mapped to their files
+  ---
+  duration_ms: 17.002863
+  ...
+# Subtest: the serialized dependency bundle works in an actual Worker without imported helper modules
+ok 616 - the serialized dependency bundle works in an actual Worker without imported helper modules
+  ---
+  duration_ms: 100.0986
+  ...
+# Subtest: ribbon get/set use the same field selectors with existing value calls preserved
+ok 617 - ribbon get/set use the same field selectors with existing value calls preserved
+  ---
+  duration_ms: 4.156722
+  ...
+# Subtest: reading a response does not reserialize its original text or binary bytes
+ok 618 - reading a response does not reserialize its original text or binary bytes
+  ---
+  duration_ms: 14.266853
+  ...
+# Subtest: nested scripts share one staged response and request while pm reads current values
+ok 619 - nested scripts share one staged response and request while pm reads current values
+  ---
+  duration_ms: 3.753295
+  ...
+# Subtest: the serialized Worker executor includes mutation helpers without module closures
+ok 620 - the serialized Worker executor includes mutation helpers without module closures
+  ---
+  duration_ms: 10.500173
+  ...
+# Subtest: response conversion preserves send evidence and corrects content bytes and headers
+ok 621 - response conversion preserves send evidence and corrects content bytes and headers
+  ---
+  duration_ms: 2.639823
+  ...
+# Subtest: view-only effects do not mark original bytes as modified and restore removes the view
+ok 622 - view-only effects do not mark original bytes as modified and restore removes the view
+  ---
+  duration_ms: 1.077151
+  ...
+# Subtest: repeating an explicit view request creates a new presentation without modifying bytes
+ok 623 - repeating an explicit view request creates a new presentation without modifying bytes
+  ---
+  duration_ms: 1.990206
+  ...
+# Subtest: repeated processing retains one original and restoring recovers all original wire fields
+ok 624 - repeated processing retains one original and restoring recovers all original wire fields
+  ---
+  duration_ms: 2.800032
+  ...
+# Subtest: setBody handles text and all JSON primitive types without retaining binary encodings
+ok 625 - setBody handles text and all JSON primitive types without retaining binary encodings
+  ---
+  duration_ms: 5.381431
+  ...
+# Subtest: setBody distinguishes a replacement text string from the same parsed JSON string
+ok 626 - setBody distinguishes a replacement text string from the same parsed JSON string
+  ---
+  duration_ms: 1.420394
+  ...
+# Subtest: direct header changes synchronize Content-Type without rewriting an untouched binary body
+ok 627 - direct header changes synchronize Content-Type without rewriting an untouched binary body
+  ---
+  duration_ms: 0.271194
+  ...
+# Subtest: invalid response effects are rejected without changing the received response
+ok 628 - invalid response effects are rejected without changing the received response
+  ---
+  duration_ms: 1.975838
+  ...
+# Subtest: before scripts change the actual transmitted snapshot without rewriting saved request data
+ok 629 - before scripts change the actual transmitted snapshot without rewriting saved request data
+  ---
+  duration_ms: 15.406465
+  ...
+# Subtest: file row reorder, insertion, removal and spread edits preserve the selected bytes
+ok 630 - file row reorder, insertion, removal and spread edits preserve the selected bytes
+  ---
+  duration_ms: 4.038375
+  ...
+# Subtest: identity-only reversal of equal file rows still reverses their distinct selected files
+ok 631 - identity-only reversal of equal file rows still reverses their distinct selected files
+  ---
+  duration_ms: 3.934084
+  ...
+# Subtest: recreated ambiguous file rows fail before sending or committing script writes
+ok 632 - recreated ambiguous file rows fail before sending or committing script writes
+  ---
+  duration_ms: 2.480544
+  ...
+# Subtest: manual file row mutations preserve pending reads and retain inactive binary selections
+ok 633 - manual file row mutations preserve pending reads and retain inactive binary selections
+  ---
+  duration_ms: 2.376853
+  ...
+# Subtest: duplicating a ready file row has independent clearing while a pending duplication fails atomically
+ok 634 - duplicating a ready file row has independent clearing while a pending duplication fails atomically
+  ---
+  duration_ms: 1.256408
+  ...
+# Subtest: raw URL edits rebuild cached parts and preserve explicit query edits and path variables
+ok 635 - raw URL edits rebuild cached parts and preserve explicit query edits and path variables
+  ---
+  duration_ms: 8.576565
+  ...
+# Subtest: URL host/path/protocol/port mutations update the effective target despite cached raw fields
+ok 636 - URL host/path/protocol/port mutations update the effective target despite cached raw fields
+  ---
+  duration_ms: 10.080903
+  ...
+# Subtest: after scripts transform response before final extraction and downstream request compilation
+ok 637 - after scripts transform response before final extraction and downstream request compilation
+  ---
+  duration_ms: 5.508326
+  ...
+# Subtest: invalid after response, forbidden request edit, and extraction errors roll back all script effects
+ok 638 - invalid after response, forbidden request edit, and extraction errors roll back all script effects
+  ---
+  duration_ms: 10.719648
+  ...
+# Subtest: invalid request effects fail before sending or committing accompanying variable/store writes
+ok 639 - invalid request effects fail before sending or committing accompanying variable/store writes
+  ---
+  duration_ms: 6.854648
+  ...
+# Subtest: failed child and cancelled asynchronous script leave request/response contexts untouched
+ok 640 - failed child and cancelled asynchronous script leave request/response contexts untouched
+  ---
+  duration_ms: 3.301029
+  ...
+# Subtest: signature help works without Array.prototype.toReversed
+ok 641 - signature help works without Array.prototype.toReversed
+  ---
+  duration_ms: 878.203859
+  ...
+# Subtest: standalone scripts return typed data and keep undefined distinct from null
+ok 642 - standalone scripts return typed data and keep undefined distinct from null
+  ---
+  duration_ms: 11.750615
+  ...
+# Subtest: local request and response declarations work with awaited host API calls
+ok 643 - local request and response declarations work with awaited host API calls
+  ---
+  duration_ms: 2.409678
+  ...
+# Subtest: user lexical declarations can shadow injected names without changing sibling scripts
+ok 644 - user lexical declarations can shadow injected names without changing sibling scripts
+  ---
+  duration_ms: 4.488938
+  ...
+# Subtest: unshadowed injected APIs and return await retain their existing behavior
+ok 645 - unshadowed injected APIs and return await retain their existing behavior
+  ---
+  duration_ms: 16.449498
+  ...
+# Subtest: child scripts have isolated input and share only explicit transaction APIs
+ok 646 - child scripts have isolated input and share only explicit transaction APIs
+  ---
+  duration_ms: 1.82542
+  ...
+# Subtest: script lookup prefers an exact ID and rejects ambiguous or missing names
+ok 647 - script lookup prefers an exact ID and rejects ambiguous or missing names
+  ---
+  duration_ms: 2.94394
+  ...
+# Subtest: imported callers keep their original ID and unique-name references bound to the imported copy
+ok 648 - imported callers keep their original ID and unique-name references bound to the imported copy
+  ---
+  duration_ms: 2.948331
+  ...
+# Subtest: each nested caller uses its own binding while sharing the variable and store transaction
+ok 649 - each nested caller uses its own binding while sharing the variable and store transaction
+  ---
+  duration_ms: 1.423191
+  ...
+# Subtest: a deleted bound target cannot fall back to an existing original ID or a coincidental name
+ok 650 - a deleted bound target cannot fall back to an existing original ID or a coincidental name
+  ---
+  duration_ms: 1.172407
+  ...
+# Subtest: only an inline root inherits context.bindingId; a saved child without bindings resolves normally
+ok 651 - only an inline root inherits context.bindingId; a saved child without bindings resolves normally
+  ---
+  duration_ms: 2.362768
+  ...
+# Subtest: binding lookup only uses own keys and leaves unbound references on the normal resolution path
+ok 652 - binding lookup only uses own keys and leaves unbound references on the normal resolution path
+  ---
+  duration_ms: 1.049187
+  ...
+# Subtest: scripts can call themselves recursively with a normal terminating condition
+ok 653 - scripts can call themselves recursively with a normal terminating condition
+  ---
+  duration_ms: 0.915089
+  ...
+# Subtest: a failed parent or child returns no commit and leaves original state unchanged
+ok 654 - a failed parent or child returns no commit and leaves original state unchanged
+  ---
+  duration_ms: 1.244546
+  ...
+# Subtest: JSON store operations preserve types and prevent mutation through borrowed references
+ok 655 - JSON store operations preserve types and prevent mutation through borrowed references
+  ---
+  duration_ms: 0.90045
+  ...
+# Subtest: non-JSON shared data is rejected without silently coercing or deleting values
+ok 656 - non-JSON shared data is rejected without silently coercing or deleting values
+  ---
+  duration_ms: 4.109554
+  ...
+# Subtest: awaited asynchronous work completes and logs arrive before completion
+ok 657 - awaited asynchronous work completes and logs arrive before completion
+  ---
+  duration_ms: 12.069351
+  ...
+# Subtest: RPC receives typed arguments and the latest uncommitted variable snapshot
+ok 658 - RPC receives typed arguments and the latest uncommitted variable snapshot
+  ---
+  duration_ms: 2.572073
+  ...
+# Subtest: host operation errors are normal catchable script errors
+ok 659 - host operation errors are normal catchable script errors
+  ---
+  duration_ms: 1.312016
+  ...
+# Subtest: legacy request response and string variable APIs remain available
+ok 660 - legacy request response and string variable APIs remain available
+  ---
+  duration_ms: 1.473137
+  ...
+# Subtest: async pm.test waits for assertions, including a child script, without requiring an explicit await
+ok 661 - async pm.test waits for assertions, including a child script, without requiring an explicit await
+  ---
+  duration_ms: 9.008203
+  ...
+# Subtest: aborting pending work preserves earlier logs and prevents a successful transaction
+ok 662 - aborting pending work preserves earlier logs and prevents a successful transaction
+  ---
+  duration_ms: 1.891837
+  ...
+# Subtest: an abort inside the host callback consumes its rejected Promise without an unhandled rejection
+ok 663 - an abort inside the host callback consumes its rejected Promise without an unhandled rejection
+  ---
+  duration_ms: 0.92589
+  ...
+# Subtest: an uncloneable return value fails the transaction and preserves preceding logs
+ok 664 - an uncloneable return value fails the transaction and preserves preceding logs
+  ---
+  duration_ms: 0.902865
+  ...
+# Subtest: logs are retained beyond 200 entries and excessive output is explicitly reported
+ok 665 - logs are retained beyond 200 entries and excessive output is explicitly reported
+  ---
+  duration_ms: 28.480004
+  ...
+# Subtest: the serializable Worker executor has no hidden module dependencies
+ok 666 - the serializable Worker executor has no hidden module dependencies
+  ---
+  duration_ms: 9.681485
+  ...
+# Subtest: the actual Worker protocol continues through logs and asynchronous RPC replies
+ok 667 - the actual Worker protocol continues through logs and asynchronous RPC replies
+  ---
+  duration_ms: 32.104289
+  ...
+# Subtest: tools namespaces, aliases and construction results use semantic member types
+ok 668 - tools namespaces, aliases and construction results use semantic member types
+  ---
+  duration_ms: 1377.421775
+  ...
+# Subtest: JSON Patch operations and JWT inspection have typed argument and result completion
+ok 669 - JSON Patch operations and JWT inspection have typed argument and result completion
+  ---
+  duration_ms: 279.383398
+  ...
+# Subtest: JSON path extraction and immutable changes retain precise nested value types
+ok 670 - JSON path extraction and immutable changes retain precise nested value types
+  ---
+  duration_ms: 819.692464
+  ...
+# Subtest: CSV, encoding, crypto and validation return the documented result types
+ok 671 - CSV, encoding, crypto and validation return the documented result types
+  ---
+  duration_ms: 366.503763
+  ...
+# Subtest: generic asynchronous helpers infer callback inputs, await and settled results
+ok 672 - generic asynchronous helpers infer callback inputs, await and settled results
+  ---
+  duration_ms: 155.886208
+  ...
+# Subtest: workspace CRUD keys refresh and synchronous getters keep request shapes
+ok 673 - workspace CRUD keys refresh and synchronous getters keep request shapes
+  ---
+  duration_ms: 741.115682
+  ...
+# Subtest: workspace editor snapshots collect only structural catalog metadata
+ok 674 - workspace editor snapshots collect only structural catalog metadata
+  ---
+  duration_ms: 3.059471
+  ...
+# Subtest: ribbon definition CRUD completes scoped references without leaking to another request
+ok 675 - ribbon definition CRUD completes scoped references without leaking to another request
+  ---
+  duration_ms: 247.642348
+  ...
+# Subtest: complete helper and CRUD usage typechecks against the isolated Worker libraries
+ok 676 - complete helper and CRUD usage typechecks against the isolated Worker libraries
+  ---
+  duration_ms: 1437.133521
+  ...
+# Subtest: reference search covers helper families and CRUD with combined terms and category filtering
+ok 677 - reference search covers helper families and CRUD with combined terms and category filtering
+  ---
+  duration_ms: 7.325337
+  ...
+# Subtest: factory can be serialized with no module dependencies and every public namespace is usable
+ok 678 - factory can be serialized with no module dependencies and every public namespace is usable
+  ---
+  duration_ms: 10.250593
+  ...
+# Subtest: query helpers preserve duplicates, empty values, disabled rows and insertion order
+ok 679 - query helpers preserve duplicates, empty values, disabled rows and insertion order
+  ---
+  duration_ms: 4.028048
+  ...
+# Subtest: header parsing and edits retain duplicate Set-Cookie and match names case-insensitively
+ok 680 - header parsing and edits retain duplicate Set-Cookie and match names case-insensitively
+  ---
+  duration_ms: 1.832898
+  ...
+# Subtest: URL construction handles Unicode, duplicate query values, relative base and encoded segments
+ok 681 - URL construction handles Unicode, duplicate query values, relative base and encoded segments
+  ---
+  duration_ms: 2.02985
+  ...
+# Subtest: cookie parsing keeps equals in values and Set-Cookie date commas are never split
+ok 682 - cookie parsing keeps equals in values and Set-Cookie date commas are never split
+  ---
+  duration_ms: 1.236364
+  ...
+# Subtest: cookie parsers preserve opaque percent values and support quoted and undecoded values
+ok 683 - cookie parsers preserve opaque percent values and support quoted and undecoded values
+  ---
+  duration_ms: 0.805919
+  ...
+# Subtest: request builder produces native MiniPost JSON/form/auth shapes without mutating the input
+ok 684 - request builder produces native MiniPost JSON/form/auth shapes without mutating the input
+  ---
+  duration_ms: 3.463255
+  ...
+# Subtest: URL and request builders survive the production compiler with spaces, literal plus, escapes and template query values
+ok 685 - URL and request builders survive the production compiler with spaces, literal plus, escapes and template query values
+  ---
+  duration_ms: 5.164687
+  ...
+# Subtest: JSON Pointer and dot/bracket paths preserve escaped keys, missing values and false/null values
+ok 686 - JSON Pointer and dot/bracket paths preserve escaped keys, missing values and false/null values
+  ---
+  duration_ms: 1.179072
+  ...
+# Subtest: immutable JSON writes create containers, append/remove arrays and cannot modify prototypes
+ok 687 - immutable JSON writes create containers, append/remove arrays and cannot modify prototypes
+  ---
+  duration_ms: 1.444466
+  ...
+# Subtest: JSON select/flatten/diff preserve empty containers and emit usable JSON Patch paths
+ok 688 - JSON select/flatten/diff preserve empty containers and emit usable JSON Patch paths
+  ---
+  duration_ms: 2.104674
+  ...
+# Subtest: JSON Patch applies all six operations with array insertion, pointer escapes and isolated copies
+ok 689 - JSON Patch applies all six operations with array insertion, pointer escapes and isolated copies
+  ---
+  duration_ms: 1.421142
+  ...
+# Subtest: JSON Patch root operations and test equality handle objects, null and signed zero
+ok 690 - JSON Patch root operations and test equality handle objects, null and signed zero
+  ---
+  duration_ms: 0.91396
+  ...
+# Subtest: JSON Patch rejects missing parents, invalid indexes, failed tests and descendant moves atomically
+ok 691 - JSON Patch rejects missing parents, invalid indexes, failed tests and descendant moves atomically
+  ---
+  duration_ms: 2.650371
+  ...
+# Subtest: JSON Patch treats prototype-shaped names as own JSON keys without prototype changes
+ok 692 - JSON Patch treats prototype-shaped names as own JSON keys without prototype changes
+  ---
+  duration_ms: 0.819186
+  ...
+# Subtest: JWT inspection decodes Unicode claims and Bearer input without verification or time-based filtering
+ok 693 - JWT inspection decodes Unicode claims and Bearer input without verification or time-based filtering
+  ---
+  duration_ms: 4.044781
+  ...
+# Subtest: JWT inspection rejects malformed compact encodings, nonobject claims and invalid UTF-8
+ok 694 - JWT inspection rejects malformed compact encodings, nonobject claims and invalid UTF-8
+  ---
+  duration_ms: 1.757954
+  ...
+# Subtest: JSON Patch and JWT inspection remain available in serialized Workers
+ok 695 - JSON Patch and JWT inspection remain available in serialized Workers
+  ---
+  duration_ms: 10.734409
+  ...
+# Subtest: JSON schema inference and validation report useful paths and reject unsupported or malformed schemas
+ok 696 - JSON schema inference and validation report useful paths and reject unsupported or malformed schemas
+  ---
+  duration_ms: 3.069622
+  ...
+# Subtest: JSON helpers reject cycles, sparse arrays and non-JSON instances instead of silently dropping content
+ok 697 - JSON helpers reject cycles, sparse arrays and non-JSON instances instead of silently dropping content
+  ---
+  duration_ms: 0.498476
+  ...
+# Subtest: CSV parser roundtrips Unicode, quoted delimiters, escaped quotes and embedded CRLF
+ok 698 - CSV parser roundtrips Unicode, quoted delimiters, escaped quotes and embedded CRLF
+  ---
+  duration_ms: 1.39008
+  ...
+# Subtest: CSV malformed quoting, duplicate headers and mismatched columns fail explicitly
+ok 699 - CSV malformed quoting, duplicate headers and mismatched columns fail explicitly
+  ---
+  duration_ms: 0.485639
+  ...
+# Subtest: UTF-8/Base64/hex encoding handles supplementary Unicode and binary values with strict validation
+ok 700 - UTF-8/Base64/hex encoding handles supplementary Unicode and binary values with strict validation
+  ---
+  duration_ms: 1.215884
+  ...
+# Subtest: SHA-256 pure Worker fallback matches known vectors, byte boundaries and million-character input
+ok 701 - SHA-256 pure Worker fallback matches known vectors, byte boundaries and million-character input
+  ---
+  duration_ms: 98.73243
+  ...
+# Subtest: HMAC-SHA256 fallback and native WebCrypto match RFC vectors, long/empty keys and Unicode
+ok 702 - HMAC-SHA256 fallback and native WebCrypto match RFC vectors, long/empty keys and Unicode
+  ---
+  duration_ms: 75.208634
+  ...
+# Subtest: UUID and long random bytes use getRandomValues without requiring randomUUID or subtle
+ok 703 - UUID and long random bytes use getRandomValues without requiring randomUUID or subtle
+  ---
+  duration_ms: 10.283285
+  ...
+# Subtest: assertions distinguish equality, JSON equality, sync throws and async rejection
+ok 704 - assertions distinguish equality, JSON equality, sync throws and async rejection
+  ---
+  duration_ms: 2.075938
+  ...
+# Subtest: data utilities group arbitrary keys safely, retain stable order and do not mutate inputs
+ok 705 - data utilities group arbitrary keys safely, retain stable order and do not mutate inputs
+  ---
+  duration_ms: 1.789724
+  ...
+# Subtest: retry applies attempt numbers and predicates, poll returns the accepted value and enforces a running deadline
+ok 706 - retry applies attempt numbers and predicates, poll returns the accepted value and enforces a running deadline
+  ---
+  duration_ms: 28.034558
+  ...
+# Subtest: batch limits concurrency, preserves input order and supports settled or falsy rejected errors
+ok 707 - batch limits concurrency, preserves input order and supports settled or falsy rejected errors
+  ---
+  duration_ms: 6.781667
+  ...
+# Subtest: abort signals cancel delay, retry and pending batch callbacks without scheduling new work
+ok 708 - abort signals cancel delay, retry and pending batch callbacks without scheduling new work
+  ---
+  duration_ms: 1.872003
+  ...
+# Subtest: history retains transport values and original editable template independently
+ok 709 - history retains transport values and original editable template independently
+  ---
+  duration_ms: 4.198497
+  ...
+# Subtest: legacy history and a proven unsent request are distinguishable
+ok 710 - legacy history and a proven unsent request are distinguishable
+  ---
+  duration_ms: 1.913393
+  ...
+# Subtest: redirect evidence preserves each hop without duplicating sent_request
+ok 711 - redirect evidence preserves each hop without duplicating sent_request
+  ---
+  duration_ms: 0.279321
+  ...
+# Subtest: full export, restore and merge keep captured values exactly as sent
+ok 712 - full export, restore and merge keep captured values exactly as sent
+  ---
+  duration_ms: 9.100436
+  ...
+# Subtest: history drafts retain their source folder variable and auth context without editing the original
+ok 713 - history drafts retain their source folder variable and auth context without editing the original
+  ---
+  duration_ms: 5.287454
+  ...
+# Subtest: relation history captures the plan and run independently without an HTTP outcome or inactive URL
+ok 714 - relation history captures the plan and run independently without an HTTP outcome or inactive URL
+  ---
+  duration_ms: 1.197168
+  ...
+# Subtest: failed and cancelled relation execution history survives backup and merge
+ok 715 - failed and cancelled relation execution history survives backup and merge
+  ---
+  duration_ms: 1.891452
+  ...
+# Subtest: a relation result from an HTTP before-script displays the captured run and replays its original template
+ok 716 - a relation result from an HTTP before-script displays the captured run and replays its original template
+  ---
+  duration_ms: 2.684216
+  ...
+# Subtest: saved scripts exist without any request and retain arbitrary input/source through a full backup
+ok 717 - saved scripts exist without any request and retain arbitrary input/source through a full backup
+  ---
+  duration_ms: 12.57749
+  ...
+# Subtest: old backups stay compatible and initializing scripts does not change existing requests
+ok 718 - old backups stay compatible and initializing scripts does not change existing requests
+  ---
+  duration_ms: 1.470988
+  ...
+# Subtest: malformed script collections and data are rejected before import mutates state
+ok 719 - malformed script collections and data are rejected before import mutates state
+  ---
+  duration_ms: 3.723599
+  ...
+# Subtest: merging scripts remaps request, draft, history and revision references while preserving existing shared keys
+ok 720 - merging scripts remaps request, draft, history and revision references while preserving existing shared keys
+  ---
+  duration_ms: 4.224709
+  ...
+# Subtest: an imported dangling script reference never binds to an unrelated existing script with the same ID
+ok 721 - an imported dangling script reference never binds to an unrelated existing script with the same ID
+  ---
+  duration_ms: 0.689986
+  ...
+# Subtest: script revisions restore code, input and timeout while retaining identity and excluding shared data
+ok 722 - script revisions restore code, input and timeout while retaining identity and excluding shared data
+  ---
+  duration_ms: 4.002319
+  ...
+# Subtest: successful writes commit JSON data and variable scopes while preserving unrelated changes
+ok 723 - successful writes commit JSON data and variable scopes while preserving unrelated changes
+  ---
+  duration_ms: 1.813632
+  ...
+# Subtest: missing environment and invalid late writes leave every scope unchanged
+ok 724 - missing environment and invalid late writes leave every scope unchanged
+  ---
+  duration_ms: 2.02938
+  ...
+# Subtest: script writes retain the arrays and row objects held by open environment and Globals editors
+ok 725 - script writes retain the arrays and row objects held by open environment and Globals editors
+  ---
+  duration_ms: 0.688473
+  ...
+# Subtest: primary variable editors retain their row references after script output is applied
+ok 726 - primary variable editors retain their row references after script output is applied
+  ---
+  duration_ms: 0.504357
+  ...
+# Subtest: JSON data accepts arbitrary object keys and shared references but rejects cycles and sparse arrays
+ok 727 - JSON data accepts arbitrary object keys and shared references but rejects cycles and sparse arrays
+  ---
+  duration_ms: 0.208905
+  ...
+# Subtest: saved hooks receive generic input, snapshots, host API and logs and commit returned data
+ok 728 - saved hooks receive generic input, snapshots, host API and logs and commit returned data
+  ---
+  duration_ms: 4.455796
+  ...
+# Subtest: legacy inline hooks retain their timeout and context when no saved script is selected
+ok 729 - legacy inline hooks retain their timeout and context when no saved script is selected
+  ---
+  duration_ms: 0.900223
+  ...
+# Subtest: missing saved before hook stops HTTP and missing after hook preserves the response
+ok 730 - missing saved before hook stops HTTP and missing after hook preserves the response
+  ---
+  duration_ms: 1.311779
+  ...
+# Subtest: failed or cancelled saved hook results never partially commit script data or variables
+ok 731 - failed or cancelled saved hook results never partially commit script data or variables
+  ---
+  duration_ms: 1.257083
+  ...
+# Subtest: standalone APIs provide completions and signatures without requiring request code
+ok 732 - standalone APIs provide completions and signatures without requiring request code
+  ---
+  duration_ms: 1134.687507
+  ...
+# Subtest: adding the same backup twice preserves each original-ID and unique-name call without rewriting code
+ok 733 - adding the same backup twice preserves each original-ID and unique-name call without rewriting code
+  ---
+  duration_ms: 13.323039
+  ...
+# Subtest: exporting and re-importing several copied script groups preserves old aliases and independent children
+ok 734 - exporting and re-importing several copied script groups preserves old aliases and independent children
+  ---
+  duration_ms: 11.225887
+  ...
+# Subtest: added inline request hooks and their historical versions use the same imported binding group
+ok 735 - added inline request hooks and their historical versions use the same imported binding group
+  ---
+  duration_ms: 59.827811
+  ...
+# Subtest: existing unique-name inline hooks remain usable after same-name scripts are added
+ok 736 - existing unique-name inline hooks remain usable after same-name scripts are added
+  ---
+  duration_ms: 6.557568
+  ...
+# Subtest: binding metadata is optional for old backups and invalid binding dictionaries are rejected
+ok 737 - binding metadata is optional for old backups and invalid binding dictionaries are rejected
+  ---
+  duration_ms: 1.061786
+  ...
+# Subtest: migrates the existing workspace without removing content or history
+ok 738 - migrates the existing workspace without removing content or history
+  ---
+  duration_ms: 9.154146
+  ...
+# Subtest: workspace writes and reload work while localStorage is denied
+ok 739 - workspace writes and reload work while localStorage is denied
+  ---
+  duration_ms: 1.47689
+  ...
+# Subtest: large bodies are kept intact in IndexedDB, not duplicated in localStorage
+ok 740 - large bodies are kept intact in IndexedDB, not duplicated in localStorage
+  ---
+  duration_ms: 76.849601
+  ...
+# Subtest: large legacy data is removed only after migration commits
+ok 741 - large legacy data is removed only after migration commits
+  ---
+  duration_ms: 7.804163
+  ...
+# Subtest: atomic restore succeeds despite full localStorage and restores layout
+ok 742 - atomic restore succeeds despite full localStorage and restores layout
+  ---
+  duration_ms: 1.441581
+  ...
+# Subtest: failed transaction leaves both workspace and preferences unchanged
+ok 743 - failed transaction leaves both workspace and preferences unchanged
+  ---
+  duration_ms: 1.28618
+  ...
+# Subtest: a later save wins even when earlier saves are still in flight
+ok 744 - a later save wins even when earlier saves are still in flight
+  ---
+  duration_ms: 0.872329
+  ...
+# Subtest: corrupt data cannot be silently overwritten by an empty autosave
+ok 745 - corrupt data cannot be silently overwritten by an empty autosave
+  ---
+  duration_ms: 1.266813
+  ...
+# Subtest: a corrupt obsolete fallback does not hide a valid database workspace
+ok 746 - a corrupt obsolete fallback does not hide a valid database workspace
+  ---
+  duration_ms: 0.70214
+  ...
+# Subtest: fallback storage works without IndexedDB and later migrates
+ok 747 - fallback storage works without IndexedDB and later migrates
+  ---
+  duration_ms: 0.84669
+  ...
+# Subtest: fallback quota failure does not partially replace data or layout
+ok 748 - fallback quota failure does not partially replace data or layout
+  ---
+  duration_ms: 0.401198
+  ...
+# Subtest: presentation preferences persist independently from request revisions
+ok 749 - presentation preferences persist independently from request revisions
+  ---
+  duration_ms: 0.689836
+  ...
+# Subtest: version changes close the old connection without silently changing backend
+ok 750 - version changes close the old connection without silently changing backend
+  ---
+  duration_ms: 0.464159
+  ...
+# Subtest: preference-only changes survive before the first workspace save
+ok 751 - preference-only changes survive before the first workspace save
+  ---
+  duration_ms: 0.559685
+  ...
+# Subtest: fallback preference writes cannot overwrite a newer same-turn workspace save
+ok 752 - fallback preference writes cannot overwrite a newer same-turn workspace save
+  ---
+  duration_ms: 0.537862
+  ...
+# Subtest: same-turn preferences after fallback save cannot resurrect the previous workspace
+ok 753 - same-turn preferences after fallback save cannot resurrect the previous workspace
+  ---
+  duration_ms: 0.372582
+  ...
+# Subtest: temporary IndexedDB unavailability never replaces a previous large database with an empty workspace
+ok 754 - temporary IndexedDB unavailability never replaces a previous large database with an empty workspace
+  ---
+  duration_ms: 3.998443
+  ...
+# Subtest: explicit backup replacement still recovers when a previously used database is unavailable
+ok 755 - explicit backup replacement still recovers when a previously used database is unavailable
+  ---
+  duration_ms: 0.926635
+  ...
+# Subtest: fallback recovery stays newer when the wall clock is unchanged or moves backwards
+ok 756 - fallback recovery stays newer when the wall clock is unchanged or moves backwards
+  ---
+  duration_ms: 0.733431
+  ...
+# Subtest: a preference cache survives an interrupted IndexedDB write without altering workspace revisions
+ok 757 - a preference cache survives an interrupted IndexedDB write without altering workspace revisions
+  ---
+  duration_ms: 0.540977
+  ...
+# Subtest: a committed imported layout wins over an older synchronous preferences cache
+ok 758 - a committed imported layout wins over an older synchronous preferences cache
+  ---
+  duration_ms: 0.589411
+  ...
+# Subtest: default rule records an HTTP status, its numeric expectation and the verdict
+ok 759 - default rule records an HTTP status, its numeric expectation and the verdict
+  ---
+  duration_ms: 5.206933
+  ...
+# Subtest: typed equality does not confuse false, zero, null or their text
+ok 760 - typed equality does not confuse false, zero, null or their text
+  ---
+  duration_ms: 1.005807
+  ...
+# Subtest: JSON equality ignores object key order and preserves array order and scalar types
+ok 761 - JSON equality ignores object key order and preserves array order and scalar types
+  ---
+  duration_ms: 0.938167
+  ...
+# Subtest: JSON Pointer escapes, dot paths and numeric bracket paths read response values
+ok 762 - JSON Pointer escapes, dot paths and numeric bracket paths read response values
+  ---
+  duration_ms: 0.606163
+  ...
+# Subtest: complete variable keys win over paths; nested JSON variable reads retain stored text
+ok 763 - complete variable keys win over paths; nested JSON variable reads retain stored text
+  ---
+  duration_ms: 0.349546
+  ...
+# Subtest: paths cannot read inherited properties, invoke getters or reach prototype keys
+ok 764 - paths cannot read inherited properties, invoke getters or reach prototype keys
+  ---
+  duration_ms: 0.861026
+  ...
+# Subtest: invalid path expressions and malformed Pointer escapes fail before evaluation
+ok 765 - invalid path expressions and malformed Pointer escapes fail before evaluation
+  ---
+  duration_ms: 0.335721
+  ...
+# Subtest: literal values interpolate recursively and convert only after substitution
+ok 766 - literal values interpolate recursively and convert only after substitution
+  ---
+  duration_ms: 0.688322
+  ...
+# Subtest: literal validation checks concrete values and defers interpolated types
+ok 767 - literal validation checks concrete values and defers interpolated types
+  ---
+  duration_ms: 1.040746
+  ...
+# Subtest: undefined and cyclic placeholders fail explicitly without changing caller variables
+ok 768 - undefined and cyclic placeholders fail explicitly without changing caller variables
+  ---
+  duration_ms: 0.690427
+  ...
+# Subtest: all checks run and record unresolved expectations rather than hiding later verdicts
+ok 769 - all checks run and record unresolved expectations rather than hiding later verdicts
+  ---
+  duration_ms: 0.499386
+  ...
+# Subtest: missing is distinct from null and never passes inequality or numeric comparison
+ok 770 - missing is distinct from null and never passes inequality or numeric comparison
+  ---
+  duration_ms: 0.552719
+  ...
+# Subtest: numeric comparisons accept numeric variable text but reject booleans, blanks and objects
+ok 771 - numeric comparisons accept numeric variable text but reject booleans, blanks and objects
+  ---
+  duration_ms: 0.618256
+  ...
+# Subtest: contains handles substrings and typed array members without serial substring accidents
+ok 772 - contains handles substrings and typed array members without serial substring accidents
+  ---
+  duration_ms: 0.665409
+  ...
+# Subtest: empty and type checks distinguish arrays, objects, null and ordinary scalars
+ok 773 - empty and type checks distinguish arrays, objects, null and ordinary scalars
+  ---
+  duration_ms: 0.723711
+  ...
+# Subtest: disabled drafts are ignored; invalid enabled rules cannot silently pass
+ok 774 - disabled drafts are ignored; invalid enabled rules cannot silently pass
+  ---
+  duration_ms: 0.576307
+  ...
+# Subtest: evaluation never changes rules or nested source objects
+ok 775 - evaluation never changes rules or nested source objects
+  ---
+  duration_ms: 2.230819
+  ...
+# Subtest: factory runs from serialized source in an isolated VM without module dependencies
+ok 776 - factory runs from serialized source in an isolated VM without module dependencies
+  ---
+  duration_ms: 4.002622
+  ...
+# Subtest: CSV cases preserve Unicode, quoted newlines, quotes, empty cells and literal variable values
+ok 777 - CSV cases preserve Unicode, quoted newlines, quotes, empty cells and literal variable values
+  ---
+  duration_ms: 4.496308
+  ...
+# Subtest: CSV refuses duplicate or empty columns, invalid quotes, ragged rows and headers without cases
+ok 778 - CSV refuses duplicate or empty columns, invalid quotes, ragged rows and headers without cases
+  ---
+  duration_ms: 0.964659
+  ...
+# Subtest: single-column empty rows and trailing empty cells are real cases
+ok 779 - single-column empty rows and trailing empty cells are real cases
+  ---
+  duration_ms: 0.284652
+  ...
+# Subtest: report includes every assertion, independent transport failures, and interrupted steps
+ok 780 - report includes every assertion, independent transport failures, and interrupted steps
+  ---
+  duration_ms: 3.384255
+  ...
+# Subtest: JUnit is escaped XML and preserves aggregate failure counts and duration
+ok 781 - JUnit is escaped XML and preserves aggregate failure counts and duration
+  ---
+  duration_ms: 1.195586
+  ...
+# Subtest: nested runs are flattened without counting the wrapper twice; planning errors are represented
+ok 782 - nested runs are flattened without counting the wrapper twice; planning errors are represented
+  ---
+  duration_ms: 0.475972
+  ...
+# Subtest: zero, false, null, blank text and missing values remain distinguishable
+ok 783 - zero, false, null, blank text and missing values remain distinguishable
+  ---
+  duration_ms: 0.397771
+  ...
+# Subtest: parent assertions and control-block case failures cannot disappear behind nested or empty entries
+ok 784 - parent assertions and control-block case failures cannot disappear behind nested or empty entries
+  ---
+  duration_ms: 0.918378
+  ...
+# Subtest: editor text is never URI encoded during edit, normalization or save reload
+ok 785 - editor text is never URI encoded during edit, normalization or save reload
+  ---
+  duration_ms: 7.382449
+  ...
+# Subtest: plain params retain reserved characters, percent text, repeats, empty values and fragments
+ok 786 - plain params retain reserved characters, percent text, repeats, empty values and fragments
+  ---
+  duration_ms: 1.425932
+  ...
+# Subtest: legacy escaped URL becomes readable without treating decoded delimiters as structure
+ok 787 - legacy escaped URL becomes readable without treating decoded delimiters as structure
+  ---
+  duration_ms: 0.873873
+  ...
+# Subtest: explicit percent-encoded entry stays as typed and decodes only once into query fields
+ok 788 - explicit percent-encoded entry stays as typed and decodes only once into query fields
+  ---
+  duration_ms: 0.303407
+  ...
+# Subtest: front compiler has no automatic URL or form encoders
+ok 789 - front compiler has no automatic URL or form encoders
+  ---
+  duration_ms: 2.216933
+  ...
+# Subtest: progress polling is serial and stops without late updates
+ok 790 - progress polling is serial and stops without late updates
+  ---
+  duration_ms: 51.407512
+  ...
+# Subtest: a missing finished session stops polling and is not a transfer failure
+ok 791 - a missing finished session stops polling and is not a transfer failure
+  ---
+  duration_ms: 16.19722
+  ...
+# Subtest: poll failure becomes indeterminate and does not retry the upload or request
+ok 792 - poll failure becomes indeterminate and does not retry the upload or request
+  ---
+  duration_ms: 8.478321
+  ...
+# Subtest: abort cancels an outstanding progress fetch and removes its listener
+ok 793 - abort cancels an outstanding progress fetch and removes its listener
+  ---
+  duration_ms: 6.970019
+  ...
+# Subtest: old backend without progress support adds no requests
+ok 794 - old backend without progress support adds no requests
+  ---
+  duration_ms: 7.650497
+  ...
+# Subtest: transfer quantity and percentage have separate display fields
+ok 795 - transfer quantity and percentage have separate display fields
+  ---
+  duration_ms: 118.403223
+  ...
+# Subtest: the capacity pair retains one unit even near a unit boundary
+ok 796 - the capacity pair retains one unit even near a unit boundary
+  ---
+  duration_ms: 1.630408
+  ...
+# Subtest: waiting, scripts and cancellation never retain a percentage or byte amount
+ok 797 - waiting, scripts and cancellation never retain a percentage or byte amount
+  ---
+  duration_ms: 0.568532
+  ...
+# Subtest: target transfer direction and redirect attempt remain explicit
+ok 798 - target transfer direction and redirect attempt remain explicit
+  ---
+  duration_ms: 0.912107
+  ...
+# Subtest: invalid counters are indeterminate and overrun is clamped
+ok 799 - invalid counters are indeterminate and overrun is clamped
+  ---
+  duration_ms: 1.234492
+  ...
+# Subtest: the visual model cannot resurrect a completed attempt or a stopping count
+ok 800 - the visual model cannot resurrect a completed attempt or a stopping count
+  ---
+  duration_ms: 2.926329
+  ...
+# Subtest: short requests never reveal a progress bar and release their timer
+ok 801 - short requests never reveal a progress bar and release their timer
+  ---
+  duration_ms: 43.212053
+  ...
+# Subtest: long requests reveal live byte progress without modifying another request
+ok 802 - long requests reveal live byte progress without modifying another request
+  ---
+  duration_ms: 46.622037
+  ...
+# Subtest: callbacks from a completed attempt cannot change or finish the next send
+ok 803 - callbacks from a completed attempt cannot change or finish the next send
+  ---
+  duration_ms: 0.45411
+  ...
+# Subtest: cancel drops percentages and rejects late updates until completion
+ok 804 - cancel drops percentages and rejects late updates until completion
+  ---
+  duration_ms: 0.301885
+  ...
+# Subtest: response waiting is indeterminate, not a completed transfer
+ok 805 - response waiting is indeterminate, not a completed transfer
+  ---
+  duration_ms: 0.358675
+  ...
+# Subtest: empty files, unknown totals and invalid counters do not make NaN progress
+ok 806 - empty files, unknown totals and invalid counters do not make NaN progress
+  ---
+  duration_ms: 0.820199
+  ...
+# (node:3842) ExperimentalWarning: buffer.File is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: selection probes at most 64 KiB, keeps the Blob, and never creates Base64
+ok 807 - selection probes at most 64 KiB, keeps the Blob, and never creates Base64
+  ---
+  duration_ms: 12.180605
+  ...
+# Subtest: attachment copy preserves Blob identity but snapshots descriptor mutations
+ok 808 - attachment copy preserves Blob identity but snapshots descriptor mutations
+  ---
+  duration_ms: 1.767994
+  ...
+# Subtest: raw and multipart metadata never serialize file bytes
+ok 809 - raw and multipart metadata never serialize file bytes
+  ---
+  duration_ms: 1.970227
+  ...
+# Subtest: chunks stay bounded; acknowledgement and metadata refer to exact slices
+ok 810 - chunks stay bounded; acknowledgement and metadata refer to exact slices
+  ---
+  duration_ms: 4.513353
+  ...
+# Subtest: failed upload releases staging and never retries a chunk
+ok 811 - failed upload releases staging and never retries a chunk
+  ---
+  duration_ms: 1.474396
+  ...
+# Subtest: zero-byte files need no data chunk, and partial acknowledgement fails closed
+ok 812 - zero-byte files need no data chunk, and partial acknowledgement fails closed
+  ---
+  duration_ms: 0.929501
+  ...
+# Subtest: abort before upload does not create a server transfer
+ok 813 - abort before upload does not create a server transfer
+  ---
+  duration_ms: 0.807443
+  ...
+# Subtest: asynchronous scripts preserve the selected File in execution, not an empty JSON object
+ok 814 - asynchronous scripts preserve the selected File in execution, not an empty JSON object
+  ---
+  duration_ms: 7.493664
+  ...
+# Subtest: placement prefers above and keeps its near edge outside the field
+ok 815 - placement prefers above and keeps its near edge outside the field
+  ---
+  duration_ms: 3.644959
+  ...
+# Subtest: placement falls below when above cannot fit the value preview
+ok 816 - placement falls below when above cannot fit the value preview
+  ---
+  duration_ms: 0.183396
+  ...
+# Subtest: oversized previews scroll within the larger side instead of crossing the field
+ok 817 - oversized previews scroll within the larger side instead of crossing the field
+  ---
+  duration_ms: 0.33551
+  ...
+# Subtest: placement honors visual viewport offsets and the maximum readable popup height
+ok 818 - placement honors visual viewport offsets and the maximum readable popup height
+  ---
+  duration_ms: 0.235226
+  ...
+# Subtest: token offsets identify each occurrence including whitespace and unicode
+ok 819 - token offsets identify each occurrence including whitespace and unicode
+  ---
+  duration_ms: 0.665829
+  ...
+# Subtest: preview follows effective precedence including disabled duplicate fallbacks
+ok 820 - preview follows effective precedence including disabled duplicate fallbacks
+  ---
+  duration_ms: 3.940183
+  ...
+# Subtest: nested templates use exactly the compiler resolver and refresh with state
+ok 821 - nested templates use exactly the compiler resolver and refresh with state
+  ---
+  duration_ms: 1.026908
+  ...
+# Subtest: empty values differ from missing or disabled-only variables
+ok 822 - empty values differ from missing or disabled-only variables
+  ---
+  duration_ms: 0.776263
+  ...
+# Subtest: cycles and missing nested variables display compiler errors without throwing
+ok 823 - cycles and missing nested variables display compiler errors without throwing
+  ---
+  duration_ms: 1.743247
+  ...
+# Subtest: dynamic previews are marked even through nesting, but explicit overrides are fixed
+ok 824 - dynamic previews are marked even through nesting, but explicit overrides are fixed
+  ---
+  duration_ms: 1.108457
+  ...
+# Subtest: secret and HTML-like values remain exact strings
+ok 825 - secret and HTML-like values remain exact strings
+  ---
+  duration_ms: 0.424953
+  ...
+# Subtest: long multiline values remain complete for inspection and copying
+ok 826 - long multiline values remain complete for inspection and copying
+  ---
+  duration_ms: 0.474209
+  ...
+# Subtest: prototype-like names use only actual configured values
+ok 827 - prototype-like names use only actual configured values
+  ---
+  duration_ms: 0.404423
+  ...
+# Subtest: horizontal tab navigation excludes hidden and disabled controls and keeps click-owned selection
+ok 828 - horizontal tab navigation excludes hidden and disabled controls and keeps click-owned selection
+  ---
+  duration_ms: 5.028051
+  ...
+# Subtest: vertical navigation uses the currently enabled visible tabs after their state changes
+ok 829 - vertical navigation uses the currently enabled visible tabs after their state changes
+  ---
+  duration_ms: 0.822453
+  ...
+# Subtest: keyboard events from unavailable tabs and strips without a navigable tab are ignored
+ok 830 - keyboard events from unavailable tabs and strips without a navigable tab are ignored
+  ---
+  duration_ms: 0.675148
+  ...
+# Subtest: pooling retains complete JSON data, Unicode, object order and metadata
+ok 831 - pooling retains complete JSON data, Unicode, object order and metadata
+  ---
+  duration_ms: 22.136386
+  ...
+# Subtest: ordinary JSON omissions, sparse arrays, non-finite values and toJSON survive
+ok 832 - ordinary JSON omissions, sparse arrays, non-finite values and toJSON survive
+  ---
+  duration_ms: 5.310798
+  ...
+# Subtest: prototype names and packed-looking user data have no marker collisions
+ok 833 - prototype names and packed-looking user data have no marker collisions
+  ---
+  duration_ms: 2.158732
+  ...
+# Subtest: large distant bodies and identical subtrees are stored once
+ok 834 - large distant bodies and identical subtrees are stored once
+  ---
+  duration_ms: 13.190654
+  ...
+# Subtest: a history larger than the old 10 MiB limit round trips without pruning
+ok 835 - a history larger than the old 10 MiB limit round trips without pruning
+  ---
+  duration_ms: 168.099703
+  ...
+# Subtest: legacy canonical archives pass through unchanged and small archives stay plain
+ok 836 - legacy canonical archives pass through unchanged and small archives stay plain
+  ---
+  duration_ms: 0.652835
+  ...
+# Subtest: corrupt nodes, versions, keys and non-backward references are rejected
+ok 837 - corrupt nodes, versions, keys and non-backward references are rejected
+  ---
+  duration_ms: 1.66196
+  ...
+# Subtest: UTF-8 expanded size checks are exact and reject exponential DAGs before expansion
+ok 838 - UTF-8 expanded size checks are exact and reject exponential DAGs before expansion
+  ---
+  duration_ms: 1.230114
+  ...
+# Subtest: nesting is bounded at 256 containers for packing and unpacking
+ok 839 - nesting is bounded at 256 containers for packing and unpacking
+  ---
+  duration_ms: 4.954509
+  ...
+# Subtest: pooled snapshots expand into independent mutable arrays and objects
+ok 840 - pooled snapshots expand into independent mutable arrays and objects
+  ---
+  duration_ms: 1.54871
+  ...
+# Subtest: full archive retains environments, globals, history, drafts, layout and revisions
+ok 841 - full archive retains environments, globals, history, drafts, layout and revisions
+  ---
+  duration_ms: 8.963825
+  ...
+# Subtest: reject malformed bundles without mutating local state
+ok 842 - reject malformed bundles without mutating local state
+  ---
+  duration_ms: 0.711418
+  ...
+# Subtest: merging a full archive preserves existing items and remaps every foreign ID and revision key
+ok 843 - merging a full archive preserves existing items and remaps every foreign ID and revision key
+  ---
+  duration_ms: 5.516787
+  ...
+# Subtest: local request keys keep stable identity for stored entries
+ok 844 - local request keys keep stable identity for stored entries
+  ---
+  duration_ms: 0.338535
+  ...
+# Subtest: a broken nested full backup is rejected before current data can be replaced
+ok 845 - a broken nested full backup is rejected before current data can be replaced
+  ---
+  duration_ms: 3.3916
+  ...
+# Subtest: older before/after change histories remain importable
+ok 846 - older before/after change histories remain importable
+  ---
+  duration_ms: 0.628157
+  ...
+# Subtest: nested relation blocks survive backup and remap request, script, branch and revision references together
+ok 847 - nested relation blocks survive backup and remap request, script, branch and revision references together
+  ---
+  duration_ms: 7.481444
+  ...
+# Subtest: incomplete relation blocks remain editable after reload but malformed nested structure is rejected
+ok 848 - incomplete relation blocks remain editable after reload but malformed nested structure is rejected
+  ---
+  duration_ms: 3.918281
+  ...
+# Subtest: malformed relation blocks in revision archives cannot become restorable data
+ok 849 - malformed relation blocks in revision archives cannot become restorable data
+  ---
+  duration_ms: 0.403211
+  ...
+# Subtest: model CRUD builds collections, folders, requests and scripts with shared pending child changes
+ok 850 - model CRUD builds collections, folders, requests and scripts with shared pending child changes
+  ---
+  duration_ms: 31.911854
+  ...
+# Subtest: request, draft, environment and relation edits are typed and keep IDs stable
+ok 851 - request, draft, environment and relation edits are typed and keep IDs stable
+  ---
+  duration_ms: 9.800497
+  ...
+# Subtest: all editable entity APIs round-trip snapshots, replace deleted fields and return detached normalized values
+ok 852 - all editable entity APIs round-trip snapshots, replace deleted fields and return detached normalized values
+  ---
+  duration_ms: 71.823074
+  ...
+# Subtest: entity get and set share dot, bracket, pointer and array paths without exposing inherited properties
+ok 853 - entity get and set share dot, bracket, pointer and array paths without exposing inherited properties
+  ---
+  duration_ms: 16.494249
+  ...
+# Subtest: collection snapshot aliases support either name field and reject contradictory renames atomically
+ok 854 - collection snapshot aliases support either name field and reject contradictory renames atomically
+  ---
+  duration_ms: 6.33751
+  ...
+# Subtest: snapshot setters protect ownership, tree children and request ribbon scope while preserving omitted identities
+ok 855 - snapshot setters protect ownership, tree children and request ribbon scope while preserving omitted identities
+  ---
+  duration_ms: 9.113709
+  ...
+# Subtest: settings use the same nested path and whole snapshot contract without reaching other workspace roots
+ok 856 - settings use the same nested path and whole snapshot contract without reaching other workspace roots
+  ---
+  duration_ms: 4.27328
+  ...
+# Subtest: ribbon snapshot and path setters stay in their request owner and return coerced child values
+ok 857 - ribbon snapshot and path setters stay in their request owner and return coerced child values
+  ---
+  duration_ms: 10.452363
+  ...
+# Subtest: ambiguous names fail while full IDs and unique paths resolve
+ok 858 - ambiguous names fail while full IDs and unique paths resolve
+  ---
+  duration_ms: 2.381064
+  ...
+# Subtest: ribbon definition CRUD and the existing value API see the same pending state
+ok 859 - ribbon definition CRUD and the existing value API see the same pending state
+  ---
+  duration_ms: 6.126541
+  ...
+# Subtest: model mutations and legacy variables/store share pending values across children
+ok 860 - model mutations and legacy variables/store share pending values across children
+  ---
+  duration_ms: 5.946321
+  ...
+# Subtest: fine-grained commits preserve unrelated concurrent edits and captured object identities
+ok 861 - fine-grained commits preserve unrelated concurrent edits and captured object identities
+  ---
+  duration_ms: 3.115346
+  ...
+# Subtest: one conflicting field rolls back model, primary, environment, data and settings together
+ok 862 - one conflicting field rolls back model, primary, environment, data and settings together
+  ---
+  duration_ms: 4.770944
+  ...
+# Subtest: primary compare-and-swap rejects an edit made during the run without losing unrelated primary values
+ok 863 - primary compare-and-swap rejects an edit made during the run without losing unrelated primary values
+  ---
+  duration_ms: 1.906685
+  ...
+# Subtest: errors and aborts expose no persistent model writes
+ok 864 - errors and aborts expose no persistent model writes
+  ---
+  duration_ms: 4.716209
+  ...
+# Subtest: ordered script and direct ribbon stages commit atomically and retain their own earlier writes
+ok 865 - ordered script and direct ribbon stages commit atomically and retain their own earlier writes
+  ---
+  duration_ms: 13.723391
+  ...
+# Subtest: isolated source includes model and tools factories and reads pending model edits
+ok 866 - isolated source includes model and tools factories and reads pending model edits
+  ---
+  duration_ms: 14.887696
+  ...
+# Subtest: serialized execution shares snapshot setters and saved request handles with child scripts
+ok 867 - serialized execution shares snapshot setters and saved request handles with child scripts
+  ---
+  duration_ms: 28.698205
+  ...
+# Subtest: saved and draft request handles resolve current model objects after replacement and rollback
+ok 868 - saved and draft request handles resolve current model objects after replacement and rollback
+  ---
+  duration_ms: 6.208949
+  ...
+# Subtest: symmetric request writes compile pending named headers, query, JSON and form values on the same saved request
+ok 869 - symmetric request writes compile pending named headers, query, JSON and form values on the same saved request
+  ---
+  duration_ms: 20.772429
+  ...
+# Subtest: raw request path and snapshot setters reconcile cached URL text, components and query before sending
+ok 870 - raw request path and snapshot setters reconcile cached URL text, components and query before sending
+  ---
+  duration_ms: 26.549452
+  ...
+# Subtest: whole snapshot setters keep field-level commits and reject concurrent conflicts atomically
+ok 871 - whole snapshot setters keep field-level commits and reject concurrent conflicts atomically
+  ---
+  duration_ms: 5.983144
+  ...
+# Subtest: host sends pending request and environment edits without committing to the live workspace
+ok 872 - host sends pending request and environment edits without committing to the live workspace
+  ---
+  duration_ms: 2.502679
+  ...
+# Subtest: attachment metadata and bounded reads expose selected files without persisting binary data
+ok 873 - attachment metadata and bounded reads expose selected files without persisting binary data
+  ---
+  duration_ms: 3.203206
+  ...
+# Subtest: pending changes to file row order cannot send an old selected file under another row
+ok 874 - pending changes to file row order cannot send an old selected file under another row
+  ---
+  duration_ms: 2.446159
+  ...
+# Subtest: session response snapshots are copies and missing current responses return null
+ok 875 - session response snapshots are copies and missing current responses return null
+  ---
+  duration_ms: 1.686998
+  ...
+# Subtest: relation host callback reads pending edits and merges its workspace and primary changes back into the parent
+ok 876 - relation host callback reads pending edits and merges its workspace and primary changes back into the parent
+  ---
+  duration_ms: 4.890176
+  ...
+# Subtest: a failed relation cannot leak model changes even when the parent catches its error
+ok 877 - a failed relation cannot leak model changes even when the parent catches its error
+  ---
+  duration_ms: 2.917232
+  ...
+# Subtest: diff order and ID selectors preserve concurrently inserted members without whole-array replacement
+ok 878 - diff order and ID selectors preserve concurrently inserted members without whole-array replacement
+  ---
+  duration_ms: 0.624149
+  ...
+# Subtest: moving a folder repairs nested relation targets, saved editors, history and revision keys while preserving objects
+ok 879 - moving a folder repairs nested relation targets, saved editors, history and revision keys while preserving objects
+  ---
+  duration_ms: 5.230114
+  ...
+# Subtest: plain JSON keys never modify prototypes and invalid mutations leave prior pending edits intact
+ok 880 - plain JSON keys never modify prototypes and invalid mutations leave prior pending edits intact
+  ---
+  duration_ms: 1.557458
+  ...
+# Subtest: a temporary unsaved request has no model owner but retains collection, folder, URL and pending environment variables
+ok 881 - a temporary unsaved request has no model owner but retains collection, folder, URL and pending environment variables
+  ---
+  duration_ms: 4.965241
+  ...
+# Subtest: a concurrent parent primary edit rejects the entire relation merge before its model changes leak
+ok 882 - a concurrent parent primary edit rejects the entire relation merge before its model changes leak
+  ---
+  duration_ms: 4.37662
+  ...
+# Subtest: model metadata and ribbon values remain acceptable to the existing persistence validators
+ok 883 - model metadata and ribbon values remain acceptable to the existing persistence validators
+  ---
+  duration_ms: 5.414712
+  ...
+# Subtest: a JSON ribbon value keeps its whole-value conflict boundary when only one nested field changes
+ok 884 - a JSON ribbon value keeps its whole-value conflict boundary when only one nested field changes
+  ---
+  duration_ms: 9.48103
+  ...
+# Subtest: scope-only ribbon actions resolve their owner, share child writes and commit ordered stages to that request
+ok 885 - scope-only ribbon actions resolve their owner, share child writes and commit ordered stages to that request
+  ---
+  duration_ms: 17.639378
+  ...
+# Subtest: a saved request scope resolves without an editor tab and explicit null owner stays disabled
+ok 886 - a saved request scope resolves without an editor tab and explicit null owner stays disabled
+  ---
+  duration_ms: 5.565834
+  ...
+# Subtest: an initially empty request scope can create a ribbon from a request hook context
+ok 887 - an initially empty request scope can create a ribbon from a request hook context
+  ---
+  duration_ms: 3.579535
+  ...
+# Subtest: scoped variable setters update the effective duplicate and reactivate imported disabled rows
+ok 888 - scoped variable setters update the effective duplicate and reactivate imported disabled rows
+  ---
+  duration_ms: 13.940981
+  ...
+# Subtest: legacy environment and globals clear remove disabled and blank rows in their pending scope
+ok 889 - legacy environment and globals clear remove disabled and blank rows in their pending scope
+  ---
+  duration_ms: 4.909322
+  ...
+# Subtest: primary clear includes disabled and blank rows and still reads inherited variables
+ok 890 - primary clear includes disabled and blank rows and still reads inherited variables
+  ---
+  duration_ms: 9.442807
+  ...
+# Subtest: primary row clears preserve unrelated concurrent additions but reject edits to a deleted disabled row atomically
+ok 891 - primary row clears preserve unrelated concurrent additions but reject edits to a deleted disabled row atomically
+  ---
+  duration_ms: 4.631383
+  ...
+# Subtest: response extraction uses its original row baseline and explicit primary clear wins over extraction
+ok 892 - response extraction uses its original row baseline and explicit primary clear wins over extraction
+  ---
+  duration_ms: 12.701321
+  ...
+# Subtest: removed response fields never commit their read-only extraction preview
+ok 893 - removed response fields never commit their read-only extraction preview
+  ---
+  duration_ms: 6.690082
+  ...
+# Subtest: nested relation row changes reject a parent edit to a disabled primary row without leaking model writes
+ok 894 - nested relation row changes reject a parent edit to a disabled primary row without leaking model writes
+  ---
+  duration_ms: 4.322044
+  ...
+# Subtest: large workspace uploads pool repeated content before gzip without losing snapshots
+ok 895 - large workspace uploads pool repeated content before gzip without losing snapshots
+  ---
+  duration_ms: 507.168496
+  ...
+# Subtest: saving snapshots content before asynchronous compression and preserves newer edits
+ok 896 - saving snapshots content before asynchronous compression and preserves newer edits
+  ---
+  duration_ms: 16.48669
+  ...
+# Subtest: pooling works without CompressionStream and failed compression falls back intact
+ok 897 - pooling works without CompressionStream and failed compression falls back intact
+  ---
+  duration_ms: 3.744196
+  ...
+# Subtest: ordinary exports remain independent canonical JSON and small uploads stay uncompressed
+ok 898 - ordinary exports remain independent canonical JSON and small uploads stay uncompressed
+  ---
+  duration_ms: 0.400346
+  ...
+1..898
+# tests 898
+# suites 0
+# pass 898
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55216.614124

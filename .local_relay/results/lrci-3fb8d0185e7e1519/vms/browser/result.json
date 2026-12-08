@@ -1,0 +1,23 @@
+{
+  "branch": "main",
+  "cleanup_verified": true,
+  "ended_at": "0001-01-01T00:00:00Z",
+  "environment": {
+    "expires_at": "2026-12-08T09:59:59.497834Z",
+    "id": "lrce-a7e744c6f684f2a73c7fd1f5",
+    "release_verified": true,
+    "retained": true,
+    "reused": false,
+    "revision": "7f5df51e088605abcd0504842fc8c121e4aa62396f715785a8b44f4b41580af1",
+    "sandbox_id": "sb-0eeb986d86aa",
+    "source_generation": 1
+  },
+  "reason": "",
+  "repository": "youkan-man/app-like-postman",
+  "request_issue": 0,
+  "run_id": "lrci-3fb8d0185e7e1519-browser",
+  "source_sha": "c041631173abf3786d34c338895f355dfe83392c",
+  "started_at": "2026-12-08T06:59:17.787093275Z",
+  "status": "failed",
+  "version": 1
+}
