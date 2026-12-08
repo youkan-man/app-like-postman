@@ -1,0 +1,62 @@
+{
+  "ok": true,
+  "mode": "native Chromium HTTP",
+  "page_errors": [],
+  "native_dialogs": [],
+  "checks": [
+    "the GUI creates a saved JavaScript function and maps both positional and named JSON arguments",
+    "module imports reuse their instance and closures while saved functions preserve typed return values",
+    "a GUI-created Python function executes CPython standard-library code with typed arguments and return values",
+    "JavaScript calls a Python module and Python calls the saved JavaScript function within the same transaction",
+    "a Python module sends the actual saved HTTP request, checks its status and commits its parsed JSON result",
+    "Python source downloads as .py and imports through the native file picker with its module kind and entry point preserved",
+    "form-built no-code calls compose JavaScript and Python with typed arguments, result variables and an assertion",
+    "desktop, 390px and 320px layouts retain visible execution controls without document overflow",
+    "the same no-code library calls run as an embedded relation step and propagate their assertion result",
+    "a failed Python test shows expected and actual values and rolls back pending variable/shared-data writes",
+    "the Stop button terminates a CPU-bound Python loop while leaving the page responsive and discarding its writes",
+    "reload and full backup retain function parameters, both module languages, no-code calls and relation reuse"
+  ],
+  "screenshots": [
+    "javascript-function-desktop.png",
+    "module-caller-desktop.png",
+    "python-function-desktop.png",
+    "cross-language-result-desktop.png",
+    "python-http-desktop.png",
+    "no-code-libraries-1440.png",
+    "no-code-libraries-390.png",
+    "no-code-libraries-320.png",
+    "relation-library-result-desktop.png",
+    "python-failure-desktop.png",
+    "python-function-390.png",
+    "python-function-320.png"
+  ],
+  "errors": [],
+  "dialogs": [],
+  "crashes": [],
+  "metrics": [
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "editorWidth": 1151
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "editorWidth": 374
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "editorWidth": 304
+    }
+  ],
+  "received": [
+    {
+      "method": "POST",
+      "path": "/echo",
+      "body": "{\"count\":0,\"enabled\":false,\"label\":\"library\"}",
+      "header": "python-module"
+    }
+  ]
+}
