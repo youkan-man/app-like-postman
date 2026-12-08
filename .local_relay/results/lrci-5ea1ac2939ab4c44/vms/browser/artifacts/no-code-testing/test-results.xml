@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="16" failures="1" errors="0" skipped="0" time="0.721">
+  <testsuite name="Account acceptance" tests="16" failures="1" errors="0" skipped="0" time="0.721" timestamp="2026-12-08T06:58:29.065Z">
+    <testcase name="Successful login / 1 / Login / HTTPステータス" classname="Account acceptance" time="0.003"/>
+    <testcase name="Successful login / 2 / 値を抽出" classname="Account acceptance" time="0.001"/>
+    <testcase name="Successful login / 3 / Account / HTTPステータス" classname="Account acceptance" time="0.003"/>
+    <testcase name="Successful login / 4 / 検証 / Account name" classname="Account acceptance" time="0"/>
+    <testcase name="Successful login / 4 / 検証 / Zero preserved" classname="Account acceptance" time="0"/>
+    <testcase name="Successful login / 4 / 検証 / Nullable exists" classname="Account acceptance" time="0"/>
+    <testcase name="Successful login / 5 / Typed setup / Typed zero" classname="Account acceptance" time="0.132"/>
+    <testcase name="Successful login / 5 / Typed setup / Typed false" classname="Account acceptance" time="0"/>
+    <testcase name="Expired token / 1 / Login / HTTPステータス" classname="Account acceptance" time="0.002"/>
+    <testcase name="Expired token / 2 / 値を抽出" classname="Account acceptance" time="0"/>
+    <testcase name="Expired token / 3 / Account / HTTPステータス" classname="Account acceptance" time="0.002"/>
+    <testcase name="Expired token / 4 / 検証 / Account name" classname="Account acceptance" time="0.001"><failure message="/body/name eq">/body/name eq
+期待値: Unexpected name
+実測値: Denied</failure></testcase>
+    <testcase name="Expired token / 4 / 検証 / Zero preserved" classname="Account acceptance" time="0"/>
+    <testcase name="Expired token / 4 / 検証 / Nullable exists" classname="Account acceptance" time="0"/>
+    <testcase name="Expired token / 5 / Typed setup / Typed zero" classname="Account acceptance" time="0.135"/>
+    <testcase name="Expired token / 5 / Typed setup / Typed false" classname="Account acceptance" time="0"/>
+  </testsuite>
+</testsuites>

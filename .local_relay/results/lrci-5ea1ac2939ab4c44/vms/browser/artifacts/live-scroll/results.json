@@ -1,0 +1,192 @@
+{
+  "ok": true,
+  "mode": "native Chromium HTTP wheel",
+  "checks": [
+    "1100px: horizontal wheel moves visible assertion values and retains their scroller across incoming results",
+    "1100px: precise upward wheel leaves live-log tail following and preserves the reading position",
+    "1100px: streaming logs preserve native text selection and the visible reading position",
+    "1100px: wheel reaches the live-log bottom, resumes following, and the script remains stoppable",
+    "390px: horizontal wheel moves visible assertion values and retains their scroller across incoming results",
+    "390px: precise upward wheel leaves live-log tail following and preserves the reading position",
+    "390px: streaming logs preserve native text selection and the visible reading position",
+    "390px: wheel reaches the live-log bottom, resumes following, and the script remains stoppable"
+  ],
+  "screenshots": [
+    "assertions-wheel-1100.png",
+    "log-wheel-selection-1100.png",
+    "assertions-wheel-390.png",
+    "log-wheel-selection-390.png"
+  ],
+  "page_errors": [],
+  "native_dialogs": [],
+  "measurements": [
+    {
+      "width": 1100,
+      "table_before": {
+        "left": 0,
+        "width": 320,
+        "total": 440,
+        "rows": 41,
+        "glyphX": 937.984375,
+        "glyphY": 189.34375,
+        "sameNode": true,
+        "sameRow": true
+      },
+      "table_after": {
+        "left": 60,
+        "width": 320,
+        "total": 440,
+        "rows": 44,
+        "glyphX": 877.984375,
+        "glyphY": 189.34375,
+        "sameNode": true,
+        "sameRow": true
+      },
+      "tail": {
+        "top": 17264,
+        "left": 0,
+        "height": 274,
+        "total": 17538,
+        "lines": 210,
+        "gap": 0,
+        "sameText": false,
+        "selection": ""
+      },
+      "wheel_start": {
+        "top": 17259,
+        "left": 0,
+        "height": 274,
+        "total": 17538,
+        "lines": 210,
+        "gap": 5,
+        "deltaX": 0,
+        "deltaY": -6,
+        "trusted": true
+      },
+      "reading": {
+        "top": 17259,
+        "left": 0,
+        "height": 274,
+        "total": 17780,
+        "lines": 214,
+        "gap": 247,
+        "sameText": false,
+        "selection": ""
+      },
+      "reading_after_more_lines": {
+        "top": 17259,
+        "left": 0,
+        "height": 274,
+        "total": 17901,
+        "lines": 216,
+        "gap": 368,
+        "sameText": false,
+        "selection": ""
+      },
+      "selected": {
+        "top": 17019,
+        "left": 0,
+        "height": 274,
+        "total": 18143,
+        "lines": 220,
+        "gap": 850,
+        "sameText": true,
+        "selection": "abcdefghijklmnopqrstuvwxyz"
+      },
+      "updated": {
+        "top": 17019,
+        "left": 0,
+        "height": 274,
+        "total": 18384,
+        "lines": 224,
+        "gap": 1091,
+        "sameText": true,
+        "selection": "abcdefghijklmnopqrstuvwxyz"
+      }
+    },
+    {
+      "width": 390,
+      "table_before": {
+        "left": 0,
+        "width": 374,
+        "total": 440,
+        "rows": 40,
+        "glyphX": 178.390625,
+        "glyphY": 116.140625,
+        "sameNode": true,
+        "sameRow": true
+      },
+      "table_after": {
+        "left": 60,
+        "width": 374,
+        "total": 440,
+        "rows": 43,
+        "glyphX": 118.390625,
+        "glyphY": 116.140625,
+        "sameNode": true,
+        "sameRow": true
+      },
+      "tail": {
+        "top": 10560,
+        "left": 0,
+        "height": 251,
+        "total": 10811,
+        "lines": 208,
+        "gap": 0,
+        "sameText": false,
+        "selection": ""
+      },
+      "wheel_start": {
+        "top": 10555,
+        "left": 0,
+        "height": 251,
+        "total": 10811,
+        "lines": 208,
+        "gap": 5,
+        "deltaX": 0,
+        "deltaY": -6,
+        "trusted": true
+      },
+      "reading": {
+        "top": 10555,
+        "left": 0,
+        "height": 251,
+        "total": 10973,
+        "lines": 212,
+        "gap": 167,
+        "sameText": false,
+        "selection": ""
+      },
+      "reading_after_more_lines": {
+        "top": 10555,
+        "left": 0,
+        "height": 251,
+        "total": 11053,
+        "lines": 214,
+        "gap": 247,
+        "sameText": false,
+        "selection": ""
+      },
+      "selected": {
+        "top": 10315,
+        "left": 0,
+        "height": 251,
+        "total": 11214,
+        "lines": 218,
+        "gap": 648,
+        "sameText": true,
+        "selection": "abcdefghijklmnopqrstuvwxyz"
+      },
+      "updated": {
+        "top": 10315,
+        "left": 0,
+        "height": 251,
+        "total": 11375,
+        "lines": 222,
+        "gap": 809,
+        "sameText": true,
+        "selection": "abcdefghijklmnopqrstuvwxyz"
+      }
+    }
+  ]
+}
