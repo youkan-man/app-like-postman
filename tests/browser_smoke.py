@@ -140,8 +140,9 @@ def main():
 
             open_request('HTML preview'); send(); page.locator('#response-tab-preview').click()
             expect(page.locator('iframe.preview-frame')).to_be_visible(); assert not page.evaluate('Boolean(window.__PWNED)')
-            assert page.locator('iframe.preview-frame').get_attribute('sandbox') == ''
+            assert page.locator('iframe.preview-frame').get_attribute('sandbox') == 'allow-scripts'
             assert 'default-src' in page.locator('iframe.preview-frame').get_attribute('srcdoc')
+            assert "script-src 'nonce-" in page.locator('iframe.preview-frame').get_attribute('srcdoc')
             passed('HTML preview sandbox and network-restricting CSP')
 
             preview = page.locator('iframe.preview-frame')
@@ -204,7 +205,7 @@ def main():
                 expect(page.locator('#saveState')).to_have_text('ローカルに保存済み')
                 assert preview.evaluate('node=>node===window.__previewScrollFrame')
                 assert settled_frame_scroll() == scrolled
-                assert preview.get_attribute('sandbox') == '' and 'default-src' in preview.get_attribute('srcdoc')
+                assert preview.get_attribute('sandbox') == 'allow-scripts' and "script-src 'nonce-" in preview.get_attribute('srcdoc')
                 assert not page.evaluate('Boolean(window.__PWNED)')
 
                 preview.hover();page.mouse.wheel(0, -100000)

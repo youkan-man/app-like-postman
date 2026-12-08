@@ -78,7 +78,7 @@ export function scriptEditorContext(workspace,primary,{script,tab,ribbonOwner=ta
   });
   const context={
     scriptId:script?.id,
-    scripts:(workspace.scripts||[]).map(item=>({id:item.id,name:item.name,source:item.id===script?.id?'':item.source,input:item.input,inputFormat:item.inputFormat,bindingId:item.bindingId})),
+    scripts:(workspace.scripts||[]).map(item=>({id:item.id,name:item.name,source:item.id===script?.id?'':item.source,input:item.input,inputFormat:item.inputFormat,bindingId:item.bindingId,kind:item.kind,mode:item.mode,params:item.params,entryPoint:item.entryPoint})),
     bindings:workspace.scriptBindings||{},bindingId:tab?.request?._minipost?.scriptBindingId,
     data:workspace.scriptData||{},
     ribbonScopeId:ribbonState?.id||null,activeRibbonId:ribbonState?.activeRibbonId||'',ribbonBindings:ribbonState?.ribbonBindings||{},

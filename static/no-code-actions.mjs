@@ -2,7 +2,7 @@
 import {createAssertionEngine} from './test-assertions.mjs';
 
 export function createNoCodeActions({assertionEngine,checkActive=()=>{}}={}) {
-  const types=['assert','set','extract','requestEdit','responseEdit','wait','request'];
+  const types=['assert','set','extract','requestEdit','responseEdit','wait','request','call'];
   const sources=['literal','response','primary','variables','input','result','data','environment','globals'];
   const valueTypes=['text','number','boolean','null','json'];
   const targets=['primary','environment','globals','data'];
@@ -45,6 +45,11 @@ export function createNoCodeActions({assertionEngine,checkActive=()=>{}}={}) {
         }
       }else if(action.type==='wait'){
         if(!Number.isFinite(action.delayMs)||action.delayMs<0||action.delayMs>2147483647)throw new TypeError('待機時間は0～2147483647 msで指定してください。');
+      }else if(action.type==='call'){
+        if(typeof action.moduleRef!=='string'||typeof action.functionName!=='string'||!Array.isArray(action.arguments)||action.resultVariable!==undefined&&typeof action.resultVariable!=='string')throw new TypeError('呼び出す関数の指定が不正です。');
+        for(const argument of action.arguments){spec(argument);if(complete&&action.enabled!==false)assertionEngine?.validateValue({...argument,source:argument.source??'literal'});}
+        if(complete&&action.enabled!==false&&!action.moduleRef.trim())throw new Error('呼び出す関数・モジュールを選択してください。');
+        if(action.resultVariable&&/[{}\r\n]/.test(action.resultVariable))throw new Error('結果の変数名に波括弧・改行は使用できません。');
       }else if(action.type==='request'){
         if(typeof action.requestRef!=='string'||action.resultVariable!==undefined&&typeof action.resultVariable!=='string')throw new TypeError('送信するリクエストの指定が不正です。');
         if(complete&&action.enabled!==false&&!action.requestRef.trim())throw new Error('送信するリクエストを選択してください。');
@@ -121,6 +126,12 @@ export function createNoCodeActions({assertionEngine,checkActive=()=>{}}={}) {
           checks.push(...rows);for(const row of rows)capabilities.onAssertion?.(copy(row));
         }else if(action.type==='wait'){
           await capabilities.tools.flow.delay(action.delayMs);
+        }else if(action.type==='call'){
+          const args=action.arguments.map(argument=>resolve(argument).value);
+          const call=action.functionName?capabilities.modules?.call:capabilities.functions?.call;
+          if(typeof call!=='function')throw new Error('関数・モジュールの呼び出しを利用できません。');
+          result=copy(await (action.functionName?call(action.moduleRef,action.functionName,...args):call(action.moduleRef,...args)));checkActive();
+          if(action.resultVariable){if(result===undefined)capabilities.primary.unset(action.resultVariable);else capabilities.primary.set(action.resultVariable,result);}
         }else if(action.type==='request'){
           currentResponse=await capabilities.requests.send(action.requestRef);checkActive();
           if(!record(currentResponse)||currentResponse.error)throw new Error(currentResponse?.error||'レスポンスを取得できませんでした。');

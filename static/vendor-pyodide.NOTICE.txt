@@ -1,0 +1,17 @@
+MiniPost bundles Pyodide 314.0.8 / CPython 3.14.2 for offline Python execution.
+
+Unmodified runtime assets are in vendor-pyodide/. They come from the pinned npm
+package https://registry.npmjs.org/pyodide/-/pyodide-314.0.8.tgz. The source archive
+SHA-512 and individual file SHA-256 hashes are recorded in
+vendor-pyodide-manifest.json and verified by ci/vendor_pyodide.py --check.
+
+Pyodide source: https://github.com/pyodide/pyodide/tree/314.0.8
+Pyodide is distributed under the Mozilla Public License 2.0.
+The full license is reproduced in vendor-pyodide.LICENSE.txt.
+
+CPython source: https://github.com/python/cpython/tree/v3.14.2
+CPython and its standard library have their own license and historical notices,
+reproduced in vendor-python.LICENSE.txt.
+
+The application adapter is separate from these upstream assets. Runtime loading
+uses only the verified bundled files; no package or runtime CDN is contacted.

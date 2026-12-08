@@ -1,6 +1,7 @@
 /** Standalone script editing, input and results. No selected request is required. */
 import {clone} from './core.mjs';
-import {newScript,ensureScripts,parseScriptInput,applyScriptWrites,validScriptData} from './scripts.mjs';
+import {newScript,ensureScripts,parseScriptInput,applyScriptWrites,validScriptData,SCRIPT_MODES,SCRIPT_KINDS} from './scripts.mjs';
+import {validateScriptLibraryFields,moduleExportNames} from './script-libraries.mjs';
 import {createCodeEditor} from './code-editor.mjs';
 import {runScript} from './script-runner.mjs';
 import {makeScriptContext,createScriptHost,formatScriptValue,scriptRequestCatalog} from './script-host.mjs';
@@ -18,11 +19,16 @@ export function initScriptWorkspace(api) {
   function selected(){ensureScripts(w());if(!current())selectedId=w().scripts[0]?.id||'';return current();}
   function open(id){selectedId=id;paintedId='';api.openScripts();}
   function create(afterId=null,source='',suggestedName='新しいスクリプト',onCreate=null){
-    let name=suggestedName,mode=source?'javascript':'actions';
-    const box=el('div');box.append(field('スクリプト名',input(name,'スクリプト名',value=>name=value)),field('編集形式',select([['actions','操作を組み立てる'],['javascript','JavaScript']],mode,value=>mode=value)));
+    let name=suggestedName,mode=source?'javascript':'actions',kind='script';
+    const box=el('div'),modeSelect=select(SCRIPT_MODES,mode,value=>mode=value);
+    const kindSelect=select(SCRIPT_KINDS,kind,value=>{kind=value;const actionOption=modeSelect.querySelector('option[value="actions"]');actionOption.disabled=kind!=='script';if(kind!=='script'&&mode==='actions'){mode='javascript';modeSelect.value=mode;}});
+    kindSelect.setAttribute('aria-label','作成する種類');modeSelect.setAttribute('aria-label','編集形式');
+    box.append(field('スクリプト名',input(name,'スクリプト名',value=>name=value)),field('種類',kindSelect),field('編集形式',modeSelect));
     showModal('スクリプトを作成',box,()=>{
       if(!name.trim())throw new Error('スクリプト名を入力してください。');
-      const script=newScript(name.trim(),{mode});script.source=source;
+      const script=newScript(name.trim(),{mode,kind});script.source=source;
+      if(kind==='function'){script.params=['value'];script.input='[null]';if(!source)script.source=mode==='python'?'return value':'return value;';}
+      if(kind==='module'){script.entryPoint='identity';script.input='[null]';if(!source)script.source=mode==='python'?'def identity(value):\n    return value\n':'exports.identity = value => value;';}
       const at=w().scripts.findIndex(item=>item.id===afterId);
       w().scripts.splice(at>=0?at+1:w().scripts.length,0,script);
       changed();closeModal();onCreate?.(script);open(script.id);
@@ -46,13 +52,26 @@ export function initScriptWorkspace(api) {
   function downloadText(name,text,type='text/plain;charset=utf-8'){
     const url=URL.createObjectURL(new Blob([text],{type})),link=el('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
+  function importSource(script){
+    const file=el('input');file.type='file';file.accept='.js,.py,.txt,text/javascript,text/x-python,text/plain';
+    const workspace=w(),source=script.source;
+    file.onchange=async()=>{
+      const selectedFile=file.files?.[0];if(!selectedFile)return;
+      try{
+        const value=await selectedFile.text(),target=w().scripts.find(item=>item.id===script.id);
+        if(w()!==workspace||!target||target.source!==source)throw new Error('コードが変更されたため読み込めませんでした。もう一度ファイルを選択してください。');
+        target.source=value;target.mode=/\.py$/i.test(selectedFile.name)?'python':/\.m?js$/i.test(selectedFile.name)?'javascript':target.mode==='python'?'python':'javascript';changed();open(target.id);
+      }catch(error){toast(error.message);}
+    };file.click();
+  }
   function menu(script){return [
     {label:'実行',disabled:controllers.has(script.id),run:()=>{open(script.id);run(script);}},
     ...(controllers.has(script.id)?[{label:'停止',run:()=>controllers.get(script.id)?.abort()}]:[]),
     {label:'実行設定',run:()=>settings(script)},
     {label:'変更履歴',run:()=>api.showRevisions(`script:${script.id}`)},
     {label:'IDをコピー',run:()=>api.copyText(script.id)},
-    script.mode==='actions'?{label:'操作を書き出す',run:()=>downloadText(`${script.name}.json`,JSON.stringify({kind:'minipost.actions',version:1,actions:script.actions||[]},null,2),'application/json;charset=utf-8')}:{label:'コードを書き出す',run:()=>downloadText(`${script.name}.js`,script.source,'text/javascript;charset=utf-8')},
+    {label:'コードを読み込む',run:()=>importSource(script)},
+    script.mode==='actions'?{label:'操作を書き出す',run:()=>downloadText(`${script.name}.json`,JSON.stringify({kind:'minipost.actions',version:1,actions:script.actions||[]},null,2),'application/json;charset=utf-8')}:{label:'コードを書き出す',run:()=>downloadText(`${script.name}.${script.mode==='python'?'py':'js'}`,script.source,script.mode==='python'?'text/x-python;charset=utf-8':'text/javascript;charset=utf-8')},
     {label:'複製',run:()=>duplicate(script)},
     {label:'スクリプトを追加',run:()=>create(script.id)},
     {label:'削除',danger:true,run:()=>remove(script)}
@@ -63,7 +82,8 @@ export function initScriptWorkspace(api) {
     for(const script of w().scripts.filter(item=>item.name.toLowerCase().includes(query))){
       const row=el('div',`tree-row${script.id===selectedId?' selected':''}`);row.dataset.scriptId=script.id;
       const name=btn(script.name,()=>open(script.id),'tree-open'),more=btn('⋯',()=>{},'icon-button');name.title=script.name;more.setAttribute('aria-label',`${script.name}の操作`);
-      row.append(name,more);bindContext(row,more,(anchor,event)=>openItemMenu(anchor,menu(script),event));root.append(row);
+      const type=el('span','script-definition-badge',script.kind==='function'?'ƒ':script.kind==='module'?'M':script.mode==='python'?'Py':'');type.title=`${SCRIPT_KINDS.find(([id])=>id===(script.kind||'script'))?.[1]||'スクリプト'} · ${script.mode==='python'?'Python':script.mode==='actions'?'操作':'JavaScript'}`;type.hidden=!type.textContent;
+      row.append(type,name,more);bindContext(row,more,(anchor,event)=>openItemMenu(anchor,menu(script),event));root.append(row);
     }
     if(!root.children.length)root.append(el('p','sidebar-empty',query?'一致する項目なし':'スクリプトはありません'));
   }
@@ -104,18 +124,35 @@ export function initScriptWorkspace(api) {
     if(!script){const empty=el('div','workspace-empty');empty.append(el('h1','','スクリプト'),btn('スクリプトを作成',()=>create(),'button primary'));body.append(empty);return;}
     const heading=el('div','standalone-script-heading');
     const name=input(script.name,'スクリプト名',value=>{script.name=value;changed();api.renderSidebar();});name.className='standalone-script-name';
-    const mode=select([['actions','操作を組み立てる'],['javascript','JavaScript']],script.mode||'javascript',value=>{script.mode=value;script.actions||=[];changed();render(true);});mode.className='script-mode-selector';mode.setAttribute('aria-label','スクリプトの編集形式');
+    const mode=select(SCRIPT_MODES.filter(([id])=>id!=='actions'||!script.kind||script.kind==='script'),script.mode||'javascript',value=>{script.mode=value;script.actions||=[];changed();render(true);});mode.className='script-mode-selector';mode.setAttribute('aria-label','スクリプトの編集形式');
     const runButton=btn('実行',()=>run(script),'button primary');runButton.id='runStandaloneScript';runButton.title='実行（Ctrl / ⌘ + Enter）';
     const stop=btn('停止',()=>controllers.get(script.id)?.abort(),'button');stop.id='stopStandaloneScript';
     const state=el('span','standalone-script-status');state.id='standaloneScriptStatus';state.setAttribute('role','status');
     const actions=btn('⋯',event=>openItemMenu(event.currentTarget,[...menu(script),null,{label:'共有データ',run:sharedData},{label:'APIリファレンス',run:reference}]),'icon-button');actions.setAttribute('aria-label','スクリプトの操作');
     heading.append(name,mode,state,runButton,stop,actions);body.append(heading);
+    const definition=el('div','script-definition-settings'),kind=select(SCRIPT_KINDS,script.kind||'script',value=>{
+      script.kind=value;if(value!=='script'&&script.mode==='actions')script.mode='javascript';if(value==='function')script.params||=[];if(value==='module')script.entryPoint||='';changed();render(true);api.renderSidebar();
+    });kind.setAttribute('aria-label','スクリプトの種類');definition.append(field('種類',kind));
+    if(script.kind==='function'){
+      const params=input((script.params||[]).join(', '),'関数の引数名',value=>{
+        const next=value.split(',').map(name=>name.trim()).filter(Boolean);
+        try{validateScriptLibraryFields({...script,params:next});params.setCustomValidity('');params.removeAttribute('aria-invalid');script.params=next;changed();}
+        catch(error){params.setCustomValidity(error.message);params.setAttribute('aria-invalid','true');}
+      });params.placeholder='value, options';definition.append(field('引数名（カンマ区切り）',params));
+    }else if(script.kind==='module'){
+      const entry=input(script.entryPoint||'','モジュールを試す関数名',value=>{
+        try{validateScriptLibraryFields({...script,entryPoint:value});entry.setCustomValidity('');entry.removeAttribute('aria-invalid');script.entryPoint=value;changed();}
+        catch(error){entry.setCustomValidity(error.message);entry.setAttribute('aria-invalid','true');}
+      });entry.placeholder='空欄で公開一覧';const names=el('datalist');names.id=`script-exports-${script.id}`;entry.setAttribute('list',names.id);for(const name of moduleExportNames(script)){const option=el('option');option.value=name;names.append(option);}definition.append(field('試す関数',entry),names);
+    }
+    if(script.kind==='function'||script.kind==='module')definition.append(el('span','script-call-hint',script.kind==='function'?`await functions.call(${JSON.stringify(script.name)}, …)`:`await modules.call(${JSON.stringify(script.name)}, "関数名", …)`));
+    body.append(definition);
     const grid=el('div','standalone-script-grid'),code=el('section','standalone-script-code');
     grid.dataset.mode=script.mode||'javascript';
     if(script.mode==='actions')code.append(createActionEditor({actions:script.actions||=[],onChange:changed,
       context:()=>{let payload;try{payload=parseScriptInput(script);}catch{}return makeScriptContext(w(),primary,{input:payload,scriptId:script.id,ribbonOwner:api.active?.()});},
-      api:{requests:()=>scriptRequestCatalog(w())}}));
-    else code.append(createCodeEditor({value:script.source,language:'javascript',intellisense:true,intelligenceContext:()=>scriptEditorContext(w(),primary,{script,ribbonOwner:api.active?.()}),label:'スクリプトのコード',onChange:value=>{script.source=value;changed();}}).element);
+      api:{requests:()=>scriptRequestCatalog(w()),scripts:()=>w().scripts}}));
+    else code.append(createCodeEditor({value:script.source,language:script.mode==='python'?'python':'javascript',intellisense:true,intelligenceContext:()=>scriptEditorContext(w(),primary,{script,ribbonOwner:api.active?.()}),label:'スクリプトのコード',onChange:value=>{script.source=value;changed();}}).element);
     const io=el('div','standalone-script-io'),inputSection=el('section','script-input-section'),inputHeading=el('div','script-section-heading');
     let editor;
     const fitInput=()=>editor?.element.style.setProperty('--script-input-lines',String(Math.max(3,String(script.input).split('\n').length)));
@@ -124,7 +161,7 @@ export function initScriptWorkspace(api) {
     const file=el('input');file.type='file';file.hidden=true;file.setAttribute('aria-label','入力ファイル');
     file.onchange=async()=>{const selectedFile=file.files?.[0];if(!selectedFile)return;try{const text=await selectedFile.text();script.input=text;editor.setValue(text);fitInput();changed();}catch(error){toast(error.message);}finally{file.value='';}};
     const inputMore=btn('⋯',event=>openItemMenu(event.currentTarget,[{label:'ファイルから入力',run:()=>file.click()},{label:'入力をコピー',run:()=>api.copyText(script.input)}]),'icon-button');inputMore.setAttribute('aria-label','入力の操作');
-    inputHeading.append(el('h2','','入力'),format,inputMore);inputSection.append(inputHeading,editor.element,file);
+    inputHeading.append(el('h2','',script.kind==='function'||script.kind==='module'?'引数（JSON配列）':'入力'),format,inputMore);inputSection.append(inputHeading,editor.element,file);
     const output=el('section','script-output'),outputHeading=el('div','script-section-heading');
     const outputMore=btn('⋯',event=>openItemMenu(event.currentTarget,[
       {label:'結果をコピー',disabled:!results.has(script.id),run:()=>api.copyText($('standaloneScriptResult').textContent)},
@@ -144,12 +181,24 @@ export function initScriptWorkspace(api) {
     const entry=results.get(script.id)||{state:'idle',logs:[]};
     status.dataset.state=entry.state;status.textContent={idle:'未実行',running:'実行中',success:'完了',error:'エラー',stopped:'停止'}[entry.state];
     $('runStandaloneScript').hidden=entry.state==='running';$('stopStandaloneScript').hidden=entry.state!=='running';
-    const result=$('standaloneScriptResult');result.textContent=entry.error|| (entry.state==='success'?formatScriptValue(entry.result):'');
+    const updateText=(node,value,followTail=false)=>{
+      const previous=node.textContent;if(previous===value)return;
+      const top=node.scrollTop,left=node.scrollLeft,atBottom=node.scrollHeight-node.clientHeight-top<=1;
+      // Append to the same text node while a script streams output. Replacing
+      // that node discards the reader's selection even when its offsets match.
+      if(previous&&value.startsWith(previous)&&node.childNodes.length===1&&node.firstChild.nodeType===3)node.firstChild.appendData(value.slice(previous.length));
+      else node.textContent=value;
+      node.scrollTop=followTail&&atBottom?node.scrollHeight:top;node.scrollLeft=left;
+    };
+    const result=$('standaloneScriptResult');updateText(result,entry.error|| (entry.state==='success'?formatScriptValue(entry.result):''));
     result.closest('.script-output').hidden=entry.state!=='success'&&!entry.error;
-    const log=$('standaloneScriptLog'),atBottom=log.scrollTop+log.clientHeight>=log.scrollHeight-12;
+    const log=$('standaloneScriptLog');
     log.closest('.script-log-section').hidden=!entry.logs.length;
-    log.textContent=entry.logs.map(line=>`${line.level==='warn'?'WARN ':line.level==='error'?'ERROR ':''}${line.message}`).join('\n');if(atBottom)log.scrollTop=log.scrollHeight;
-    const checks=$('standaloneScriptChecks');checks.hidden=!entry.assertions?.length;checks.replaceChildren(createAssertionResults(entry.assertions||[]));
+    updateText(log,entry.logs.map(line=>`${line.level==='warn'?'WARN ':line.level==='error'?'ERROR ':''}${line.message}`).join('\n'),true);
+    const checks=$('standaloneScriptChecks');checks.hidden=!entry.assertions?.length;
+    const view=checks.firstElementChild;
+    if(view?.updateAssertions)view.updateAssertions(entry.assertions||[]);
+    else checks.replaceChildren(createAssertionResults(entry.assertions||[]));
   }
   function scheduleLog(){if(logFrame)return;logFrame=requestAnimationFrame(()=>{logFrame=0;paintResult();});}
   async function run(script=current()){

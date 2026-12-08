@@ -41,6 +41,7 @@ jobs:
         run: |
           mkdir -p artifacts
           python ci/vendor_typescript.py --check
+          python ci/vendor_pyodide.py --check
           node --test tests/*.test.mjs 2>&1 | tee artifacts/node-tests.log
       - name: Python proxy and import-to-HTTP regression
         if: ${{ !cancelled() }}
@@ -58,7 +59,7 @@ jobs:
   browser:
     name: Chromium live HTTP E2E
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       ARTIFACT_DIR: artifacts/browser
     steps:
@@ -72,7 +73,7 @@ jobs:
         run: |
           mkdir -p artifacts/browser
           git rev-parse HEAD > artifacts/browser/tested-commit.txt
-          git archive --format=zip --output=artifacts/browser/tested-source.zip HEAD app.py network.py url_codec.py upload_stream.py workspace_codec.py static tests desktop package.json package-lock.json electron-builder.yml ci/build_desktop.py docs/DESKTOP.md requirements-test.txt Dockerfile docker-compose.yml README.md TESTING.md NETWORKING.md .github/workflows/verify.yml .github/workflows/desktop-release.yml
+          git archive --format=zip --output=artifacts/browser/tested-source.zip HEAD app.py network.py url_codec.py upload_stream.py workspace_codec.py static tests desktop package.json package-lock.json electron-builder.yml ci docs/DESKTOP.md requirements-test.txt Dockerfile docker-compose.yml README.md TESTING.md NETWORKING.md .github/workflows/verify.yml .github/workflows/desktop-release.yml
           sha256sum artifacts/browser/tested-source.zip > artifacts/browser/tested-source.sha256
       - name: Install Playwright and Chromium
         run: |
@@ -81,6 +82,23 @@ jobs:
           python -c "from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print('CHROMIUM=' + p.chromium.executable_path); p.stop()" >> "$GITHUB_ENV"
       - name: Run real browser and loopback HTTP scenarios
         run: python tests/browser_smoke.py 2>&1 | tee artifacts/browser/e2e.log
+      - name: Offline CPython runtime, isolation and cancellation
+        if: ${{ !cancelled() }}
+        run: python tests/ui_python_runtime.py 2>&1 | tee artifacts/browser/ui-python-runtime.log
+      - name: Saved functions, modules and JavaScript Python API tests
+        if: ${{ !cancelled() }}
+        run: python tests/ui_script_libraries.py 2>&1 | tee artifacts/browser/ui-script-libraries.log
+      - name: Upload function and Python evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: script-libraries-${{ github.run_attempt }}
+          path: |
+            artifacts/browser/script-libraries/
+            artifacts/browser/python-runtime/
+            artifacts/browser/ui-script-libraries.log
+            artifacts/browser/ui-python-runtime.log
+          retention-days: 14
       - name: No-code API assertions, case data and reusable actions
         if: ${{ !cancelled() }}
         run: python tests/ui_no_code_testing.py 2>&1 | tee artifacts/browser/ui-no-code-testing.log
@@ -105,6 +123,12 @@ jobs:
       - name: Visible source text follows horizontal and vertical scrolling
         if: ${{ !cancelled() }}
         run: python tests/ui_scroll_sync.py 2>&1 | tee artifacts/browser/ui-scroll-sync.log
+      - name: Native wheel and selection during streaming script results
+        if: ${{ !cancelled() }}
+        run: python tests/ui_live_scroll.py 2>&1 | tee artifacts/browser/ui-live-scroll.log
+      - name: Opaque HTML preview toolbar wheel and hostile-content isolation
+        if: ${{ !cancelled() }}
+        run: python tests/ui_preview_scroll.py 2>&1 | tee artifacts/browser/ui-preview-scroll.log
       - name: Upgrade with cached modules and bulk deletion
         if: ${{ !cancelled() }}
         run: python tests/ui_asset_update.py 2>&1 | tee artifacts/browser/ui-asset-update.log

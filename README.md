@@ -36,7 +36,9 @@ docker compose up -d --build
 
 本文は大きなネイティブテキストエリアで編集し、JSON・JavaScript・XML・HTML・GraphQLに応じたハイライトを表示します。選択・コピー・IME・Undoはテキストエリアの標準操作を使用します。狭い画面でも本文領域を確保し、長いコードや設定はそれぞれの領域内でスクロールします。コードをスクロールして読んでいる間は、画面サイズや分割位置を変えても古いカーソル位置へ戻しません。保存済みリクエストの保存でも編集欄を維持します。
 
-HTMLプレビューは表示枠の高さに合わせて内部をスクロールします。同じプレビューの再選択・検索欄の更新・リクエストの保存ではフレームを作り直さず、閲覧位置を維持します。
+HTMLプレビューは表示枠の高さに合わせて内部をスクロールします。レスポンスの見出しやツールバー上でホイールを動かした場合も、プレビュー本文の縦・横スクロールに渡します。HTML内に独立したスクロール領域がある場合は、その領域を優先します。同じプレビューの再選択・検索欄の更新・リクエストの保存ではフレームを作り直さず、閲覧位置を維持します。プレビューは別オリジンのサンドボックス内で描画し、レスポンスのスクリプト・イベント処理・外部リソース取得・ページ移動を許可しません。
+
+スクリプトの実行中に検証結果やログが追加されても、閲覧中の表とスクロール領域を維持します。ログの文字を選択したまま後続出力を受け取れます。末尾から上へホイールを動かすと閲覧位置を保ち、末尾へ戻ると新しいログへの追従を再開します。
 
 - コレクション・フォルダー・リクエストの作成、名前変更、複製、削除、検索、日時付き送信履歴からの再編集。
 - ParamsとURLの双方向編集、Headersの有効／無効、Authorization、Body、URL変数、送信前／受信後スクリプト、Settings。
@@ -144,7 +146,7 @@ return result;
 
 ## スクリプト
 
-左の **スクリプト** から、**操作を組み立てる** 方式または **JavaScript** で処理を作成・編集・実行できます。新規作成では画面操作の方式を選択しています。既存のJavaScriptはそのまま動作し、編集形式を切り替えてもコードと操作定義をそれぞれ保持します。リクエストやレスポンスがなくても使用でき、名前・操作・コード・入力・実行設定はワークスペースに自動保存されます。全体エクスポート／インポートと明示的なサーバー保存にも含まれます。
+左の **スクリプト** から、**操作を組み立てる**・**JavaScript**・**Python** で処理を作成・編集・実行できます。新規作成では **スクリプト・関数・モジュール** の種類を選択します。既存のJavaScriptはそのまま動作し、編集形式を切り替えてもコードと操作定義をそれぞれ保持します。言語選択はコードの自動翻訳ではありません。リクエストやレスポンスがなくても使用でき、名前・種類・操作・コード・引数・入力・実行設定はワークスペースに自動保存されます。全体エクスポート／インポートと明示的なサーバー保存にも含まれます。
 
 送信前・受信後、リレーションのステップ、リボンの処理で選択した保存スクリプトは、その場で常に編集できます。編集モードへの切替は不要です。変更は選択した保存スクリプトに自動保存され、同じスクリプトを参照する処理にも反映されます。
 
@@ -159,6 +161,7 @@ return result;
 | リクエストの編集 | URL・メソッド・ヘッダー・クエリ・JSON本文の項目・本文全体を変更 |
 | レスポンスの編集 | HTTPステータス・ヘッダー・JSON本文の項目・本文全体を変更して画面へ反映 |
 | リクエストの送信 | 保存リクエストを選んで送信。取得したレスポンスを後続の抽出・検証へ渡す |
+| 関数を呼び出す | 保存したJavaScript／Pythonの関数・モジュール、引数の値と型、結果を保存する一次変数を指定 |
 | 待機 | 指定した時間だけ待機。停止操作に対応 |
 
 固定値はテキスト・数値・真偽値・null・JSONを選べます。`{{変数名}}` を期待値や設定値に使い、実行時の値を参照できます。項目は入力候補から選べるほか、受信済みレスポンスでは要素選択画面を利用できます。JSON Pointerの `/body/items/0/id`、ドット形式の `body.items[0].id` にも対応します。
@@ -180,6 +183,76 @@ return {
 ```
 
 `await` を使う処理にも対応します。`console.log()`／`warn()`／`error()` は実行中からログ欄に表示され、**停止** で処理を中断できます。独立スクリプトの制限時間は初期値0（無制限）です。戻り値のない実行と `return null` は区別して表示します。
+
+### 関数・モジュールを作成して呼び出す
+
+**スクリプトを作成 → 種類: 関数** で独立した関数を追加できます。引数名を `amount, rate` のようにカンマで区切り、コード欄には関数の本文を記述します。例えば、名前を `税込金額`、言語をJavaScriptにして `return Math.round(amount * (1 + rate));` を保存すると、次のように呼び出せます。
+
+```javascript
+const total = await functions.call('税込金額', 1200, 0.1);
+return total;
+```
+
+関数の画面で直接試す場合、入力に `[1200, 0.1]` または `{"amount":1200,"rate":0.1}` を指定します。関数・モジュールのIDまたは一意の名前を使えます。同名が複数ある場合はIDで指定します。
+
+関連する複数の関数は **種類: モジュール** にまとめます。JavaScriptは `exports.名前` または `module.exports` へ公開する関数を登録します。例えば、名前を `金額計算` として以下を保存します。
+
+```javascript
+exports.total = async (amount, rate) => {
+  return await functions.call('税込金額', amount, rate);
+};
+exports.difference = (actual, expected) => actual - expected;
+```
+
+```javascript
+const pricing = await modules.import('金額計算');
+const total = await pricing.total(1200, 0.1);
+// 関数名を直接指定する場合
+return await modules.call('金額計算', 'difference', total, 1320);
+```
+
+モジュール画面の **試す関数** に `total`、入力に `[1200, 0.1]` を指定して直接試せます。関数名を空欄にすると公開一覧を表示します。同じ実行の中ではモジュールの初期化結果と内部変数を共有し、別の実行では初期化し直します。循環したモジュール読み込みや存在しない関数はエラーになります。
+
+コードを書かずに呼ぶ場合は **操作を組み立てる → 関数を呼び出す** を使います。呼び出し先、モジュール内の関数名、引数ごとの参照元・型、結果を保存する一次変数を設定します。直前の呼び出し結果を次の引数へ渡せるため、JavaScriptとPythonの関数を同じ操作列で組み合わせられます。この操作スクリプトは送信前・受信後、リレーションのスクリプトステップ、リボンでも再利用できます。
+
+**⋯ → コードを読み込む** から `.js`／`.py`／`.txt` のファイルを取り込めます。JavaScriptモジュールはMiniPostの `exports` 形式で記述します。`.txt` は選択中のコード言語を維持します。**コードを書き出す** は言語に応じて `.js`／`.py` を保存します。引数名や種類、呼び出し参照も含めて移す場合は全体バックアップを使います。追加インポートでは関数・モジュールのIDと一意の名前の参照も取り込んだコピーへ結び付けます。
+
+### Pythonの実行
+
+編集形式を **Python** にすると、同梱したCPython WebAssemblyで実行します。Pythonのインストールや実行時のCDN接続は不要です。`import json`、`import math`、`import re` などの同梱標準ライブラリ、`await`、`return`、例外、通常のループを利用できます。コード欄はPythonの色分け、4文字のインデント、`#` コメント切り替えに対応します。JavaScript用の型解析はPythonコードへ適用しません。
+
+以下は入力を `{"values":[3,5,8]}` にしたPythonスクリプトです。
+
+```python
+import statistics
+
+values = input["values"]
+total = sum(values)
+pm.test("合計", lambda: pm.expect(total).to.equal(16))
+vars.set("total", total)
+store.set("summary", {"count": len(values), "mean": statistics.mean(values)})
+print("合計:", total)
+return {"total": total, "count": len(values)}
+```
+
+`vars`、`store`、`pm`、`request`、`response`、`scripts`、`minipost`、`tools`、`functions`、`modules` を同じ実行データに接続しています。オブジェクトの通常の値は辞書・リストとして扱い、APIオブジェクトは `vars.get("token")`、`request.headers.set("Authorization", value)` のように操作します。Pythonの予約語を含む検証ヘルパーは `tools.assert_.equal(actual, expected)` のように呼び出せます。送信は `await minipost.requests.send("リクエスト名")`、リレーションは `await minipost.relations.run("リレーション名")` を使います。
+
+Pythonの **関数** には引数名と本文を保存します。**モジュール** には通常の `def`／`async def` を記述し、そのモジュール自身で定義した、名前が `_` で始まらない関数を公開します。
+
+```python
+import re
+
+def normalize_email(value):
+    return value.strip().lower()
+
+async def validate(value):
+    normalized = normalize_email(value)
+    return {"value": normalized, "valid": bool(re.fullmatch(r"[^@]+@[^@]+", normalized))}
+```
+
+JavaScriptからもPythonからも `await modules.call("Pythonモジュール名", "validate", value)` で呼べます。Pythonで名前空間を取得する場合は `module = await modules.import_module("Pythonモジュール名")` を使い、`await module.validate(value)` で呼び出します。`modules.load`／`modules.import_` も同じ操作です。言語間の入出力はJSONで表せる値が対象で、`0`・`False`・`None`・日本語・配列・辞書を保持します。
+
+Pythonも分離Workerで動き、ホストOSのファイルやブラウザーの画面へアクセスしません。停止と制限時間は無限ループ中でもWorkerを終了し、完了していない変数・共有データ・定義編集を反映しません。Pythonの `print` と `pm.test` は実行ログ・検証結果へ表示します。標準ライブラリと保存した自作モジュールを対象とし、`pip install` による外部パッケージ追加は提供していません。
 
 ### 補完と型推論
 

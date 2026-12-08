@@ -30,7 +30,7 @@ mkdir -p .local_relay/output
 # Invalidate any prior success and Node output before starting on a reused VM.
 printf 'running\n' >"$node_status_file"
 printf 'Skipped: vendor verification has not passed.\n' >.local_relay/output/node-regression.log
-if python3 ci/vendor_typescript.py --check >.local_relay/output/vendor-verification.log 2>&1; then
+if { python3 ci/vendor_typescript.py --check && python3 ci/vendor_pyodide.py --check; } >.local_relay/output/vendor-verification.log 2>&1; then
   if node --test tests/*.test.mjs >.local_relay/output/node-regression.log 2>&1; then
     node_exit_code=0
   else

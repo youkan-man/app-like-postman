@@ -1,3 +1,4 @@
+import {loadPythonRuntime,createPythonExecutor} from '../static/python-runtime.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -324,7 +325,7 @@ test('the serializable Worker executor has no hidden module dependencies', async
 
 test('the actual Worker protocol continues through logs and asynchronous RPC replies', async () => {
   const source = await readFile(new URL('../static/script-runner.mjs', import.meta.url), 'utf8');
-  const module = new Function('scriptExecutorSource', source.replace(/^import .*;$/gm, '').replace('export function runScript', 'function runScript') + '\nreturn {workerSource};')(scriptExecutorSource);
+  const module = new Function('scriptExecutorSource','loadPythonRuntime','createPythonExecutor', source.replace(/^import .*;$/gm, '').replace('export function runScript', 'function runScript') + '\nreturn {workerSource};')(scriptExecutorSource,loadPythonRuntime,createPythonExecutor);
   const messages = []; let self;
   self = {postMessage:message => {
     messages.push(structuredClone(message));

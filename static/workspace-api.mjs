@@ -304,7 +304,7 @@ export function createWorkspaceModel(initial, {checkActive=()=>{},requestRef=nul
     if(!Array.isArray(actions))throw new TypeError('操作は配列で指定してください。');
     const ids=new Set();
     for(const action of actions){
-      if(!record(action)||!['assert','set','extract','requestEdit','responseEdit','wait','request'].includes(action.type)||action.id!==undefined&&(typeof action.id!=='string'||!action.id||ids.has(action.id))||action.name!==undefined&&typeof action.name!=='string'||action.enabled!==undefined&&typeof action.enabled!=='boolean'||action.remove!==undefined&&typeof action.remove!=='boolean')throw new TypeError('操作の形式が不正です。');
+      if(!record(action)||!['assert','set','extract','requestEdit','responseEdit','wait','request','call'].includes(action.type)||action.id!==undefined&&(typeof action.id!=='string'||!action.id||ids.has(action.id))||action.name!==undefined&&typeof action.name!=='string'||action.enabled!==undefined&&typeof action.enabled!=='boolean'||action.remove!==undefined&&typeof action.remove!=='boolean')throw new TypeError('操作の形式が不正です。');
       if(action.id)ids.add(action.id);
       if(action.type==='assert')validateTestRules(action.assertions);
       else if(['set','extract','requestEdit','responseEdit'].includes(action.type)){
@@ -316,11 +316,21 @@ export function createWorkspaceModel(initial, {checkActive=()=>{},requestRef=nul
         if(action.type==='requestEdit'&&!['url','method','header','query','json','body'].includes(action.part)||action.type==='responseEdit'&&!['status','header','json','body'].includes(action.part))throw new TypeError('編集する項目が不正です。');
       }else if(action.type==='wait'){
         if(!Number.isFinite(action.delayMs)||action.delayMs<0||action.delayMs>2147483647)throw new TypeError('待機時間が不正です。');
+      }else if(action.type==='call'){
+        if(typeof action.moduleRef!=='string'||typeof action.functionName!=='string'||!Array.isArray(action.arguments)||action.resultVariable!==undefined&&typeof action.resultVariable!=='string')throw new TypeError('呼び出す関数の指定が不正です。');
+        for(const argument of action.arguments)validateTestValue(argument);
+        if(action.resultVariable&&/[{}\r\n]/.test(action.resultVariable))throw new TypeError('結果の変数名に波括弧・改行は使用できません。');
       }else if(typeof action.requestRef!=='string'||action.resultVariable!==undefined&&typeof action.resultVariable!=='string')throw new TypeError('送信するリクエストの指定が不正です。');
     }
   }
   function validateScript(script){
-    if(!isId(script.id)||typeof script.name!=='string'||typeof script.source!=='string'||script.input!==undefined&&typeof script.input!=='string'||script.inputFormat!==undefined&&!['json','text'].includes(script.inputFormat)||script.timeoutMs!==undefined&&(!Number.isFinite(script.timeoutMs)||script.timeoutMs<0)||script.bindingId!==undefined&&script.bindingId!==''&&!isId(script.bindingId)||script.mode!==undefined&&!['actions','javascript'].includes(script.mode))throw new TypeError('スクリプトの形式が不正です。');
+    if(!isId(script.id)||typeof script.name!=='string'||typeof script.source!=='string'||script.input!==undefined&&typeof script.input!=='string'||script.inputFormat!==undefined&&!['json','text'].includes(script.inputFormat)||script.timeoutMs!==undefined&&(!Number.isFinite(script.timeoutMs)||script.timeoutMs<0)||script.bindingId!==undefined&&script.bindingId!==''&&!isId(script.bindingId)||script.mode!==undefined&&!['actions','javascript','python'].includes(script.mode))throw new TypeError('スクリプトの形式が不正です。');
+    // This model is serialized independently into the Worker. Keep these optional
+    // fields compatible with validateScriptLibraryFields in script-libraries.mjs.
+    if(script.kind!==undefined&&!['script','function','module'].includes(script.kind)||script.kind==='module'&&script.mode==='actions')throw new TypeError('スクリプトの種類が不正です。');
+    const reserved=new Set(('await break case catch class const continue debugger default def del do elif else enum except export extends False false finally for from function global if implements import in instanceof interface lambda let match new None nonlocal not null or package pass private protected public raise return static super switch this throw True true try typeof var void while with yield async as assert and arguments eval').split(' '));
+    if(script.params!==undefined&&(!Array.isArray(script.params)||script.params.some(name=>typeof name!=='string'||!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)||reserved.has(name))||new Set(script.params).size!==script.params.length))throw new TypeError('関数の引数名が不正です。');
+    if(script.entryPoint!==undefined&&(typeof script.entryPoint!=='string'||script.entryPoint!==''&&(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(script.entryPoint)||['__proto__','prototype','constructor','then'].includes(script.entryPoint))))throw new TypeError('呼び出す関数名が不正です。');
     if(script.mode==='actions'||script.actions!==undefined)validateScriptActions(script.actions);
   }
   function validateRelationShape(relation){

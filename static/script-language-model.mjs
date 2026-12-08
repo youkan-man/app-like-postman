@@ -2,6 +2,7 @@
  * Edited code is only copied into virtual files; it is never evaluated here.
  */
 import {responseMetadata} from './runtime.mjs';
+import {moduleExportNames} from './script-libraries.mjs';
 const own = (value, key) => value != null && Object.hasOwn(value, key);
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const quote = value => JSON.stringify(String(value)).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
@@ -361,6 +362,23 @@ export interface ScriptLibrary<R extends object, I extends { [P in keyof R]: unk
   run<K extends keyof R & string>(idOrName: K, input: unknown): Promise<R[K]>;
   run(idOrName: string, input?: unknown): Promise<unknown>;
 }
+export interface CallableDefinition { id: string; name: string; kind: 'function' | 'module'; mode: 'javascript' | 'python' | 'actions'; params: string[]; }
+export interface FunctionLibrary<R extends object, P extends { [K in keyof R]: unknown[] }> {
+  /** 保存した関数の一覧です。 */
+  list(): CallableDefinition[];
+  /** 名前付き引数へ順番に値を渡し、戻り値を受け取ります。 */
+  call<K extends keyof R & string>(reference: K, ...args: P[K]): Promise<R[K]>;
+  call(reference: string, ...args: unknown[]): Promise<unknown>;
+}
+export interface ModuleLibrary<N extends Record<string, string>> {
+  list(): CallableDefinition[];
+  /** 公開関数を呼び出します。モジュールは同じ実行中に一度だけ読み込まれます。 */
+  call<K extends keyof N & string>(reference: K, name: KnownString<N[K]>, ...args: unknown[]): Promise<unknown>;
+  call(reference: string, name: string, ...args: unknown[]): Promise<unknown>;
+  /** 公開関数を含む名前空間を読み込みます。 */
+  import<K extends keyof N & string>(reference: K): Promise<{ [F in N[K]]: (...args: unknown[]) => Promise<unknown> }>;
+  import(reference: string): Promise<Record<string, (...args: unknown[]) => Promise<unknown>>>;
+}
 export interface ScriptConsole {
   log(...values: unknown[]): void;
   info(...values: unknown[]): void;
@@ -493,6 +511,8 @@ export interface PostmanAPI {
   variables: PrimaryVariables; environment: EnvironmentVariables; globals: GlobalVariables;
   request: CurrentRequest | null; response: CurrentPostmanResponse | null;
   requests: RequestsAPI; relations: RelationsAPI;
+  functions: FunctionLibrary<Record<string, unknown>, Record<string, unknown[]>>;
+  modules: ModuleLibrary<Record<string, string>>;
   /** 名前付きの検証を実行します。非同期関数にも対応します。 */
   test(name: string, fn: () => unknown): void | Promise<void>;
   expect(actual: unknown): Expectation;
@@ -527,8 +547,8 @@ export interface TestValue { source?: 'literal' | 'response' | 'primary' | 'vari
 export interface TestAssertion extends TestValue { id?: string; name?: string; enabled?: boolean; operator: 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte' | 'contains' | 'notContains' | 'exists' | 'missing' | 'empty' | 'notEmpty' | 'type'; }
 export interface AssertionResult { id: string; name: string; source: string; path: string; operator: string; expected?: JsonValue; actual?: JsonValue; actualPresent: boolean; passed: boolean; error?: string; phase?: 'before' | 'after'; actionId?: string; scriptId?: string; }
 export interface TestAssignment extends TestValue { id?: string; key: string; missing?: 'error' | 'keep' | 'empty'; remove?: boolean; }
-export interface ScriptAction extends TestValue { id?: string; name?: string; enabled?: boolean; type: 'assert' | 'set' | 'extract' | 'requestEdit' | 'responseEdit' | 'wait' | 'request'; assertions?: TestAssertion[]; target?: 'primary' | 'environment' | 'globals' | 'data'; key?: string; part?: 'url' | 'method' | 'header' | 'query' | 'json' | 'body' | 'status'; missing?: 'error' | 'keep' | 'empty'; remove?: boolean; delayMs?: number; requestRef?: RequestRef; resultVariable?: string; }
-export interface SavedScript { id: string; name: string; source: string; input: string; inputFormat: 'json' | 'text'; timeoutMs: number; bindingId?: string; mode?: 'javascript' | 'actions'; actions?: ScriptAction[]; }
+export interface ScriptAction extends TestValue { id?: string; name?: string; enabled?: boolean; type: 'assert' | 'set' | 'extract' | 'requestEdit' | 'responseEdit' | 'wait' | 'request' | 'call'; assertions?: TestAssertion[]; target?: 'primary' | 'environment' | 'globals' | 'data'; key?: string; part?: 'url' | 'method' | 'header' | 'query' | 'json' | 'body' | 'status'; missing?: 'error' | 'keep' | 'empty'; remove?: boolean; delayMs?: number; requestRef?: RequestRef; resultVariable?: string; moduleRef?: string; functionName?: string; arguments?: TestValue[]; }
+export interface SavedScript { id: string; name: string; source: string; input: string; inputFormat: 'json' | 'text'; timeoutMs: number; bindingId?: string; mode?: 'javascript' | 'python' | 'actions'; kind?: 'script' | 'function' | 'module'; params?: string[]; entryPoint?: string; actions?: ScriptAction[]; }
 export interface CollectionItem {
   _mpId: string; name: string; request?: Request; settings?: RequestSettings;
   item?: CollectionItem[]; variable?: VariableRow[]; ribbonState?: RequestRibbonState;
@@ -637,7 +657,7 @@ export interface Workspace {
   history: HistoryEntry[]; relations: Relation[]; relationRuns?: RelationRun[]; revisions?: Record<string, unknown[]>;
   theme?: WorkspaceSettings['theme']; settings?: RequestSettings; editorSettings?: WorkspaceSettings['editorSettings'];
 }
-export interface MiniPostAPI<R extends object, I extends { [P in keyof R]: unknown }, B> {
+export interface MiniPostAPI<R extends object, I extends { [P in keyof R]: unknown }, B, L extends { functions: unknown; modules: unknown }> {
   /** 現在の実行が扱うリクエストです。request、pm.requestと同じ変更対象です。 */
   request: CurrentRequest | null;
   /** 現在の実行が扱うレスポンスです。responseと同じ変更対象です。送信前や独立実行ではnullです。 */
@@ -650,22 +670,28 @@ export interface MiniPostAPI<R extends object, I extends { [P in keyof R]: unkno
   responses: { list(): Promise<StoredResponse[]>; get(reference?: RequestRef): Promise<StoredResponse | null> };
   attachments: AttachmentsAPI;
   variables: PrimaryVariables; environment: EnvironmentVariables; globals: GlobalVariables;
-  scripts: ScriptLibrary<R, I>; store: SharedData<StoreData>; ribbon: B; tools: ScriptTools;
+  scripts: ScriptLibrary<R, I>; functions: L['functions']; modules: L['modules']; store: SharedData<StoreData>; ribbon: B; tools: ScriptTools;
 }
 `;
 
-function wrapper(source, suffix, declarationPath) {
+function wrapper(source, suffix, declarationPath, script = null, libraryGroup = 0) {
   const imported = name => `import(${quote(declarationPath)}).${name}`;
   const types = {
     pm:'PostmanAPI', vars:'PrimaryVariables', response:'CurrentResponse | null', request:'CurrentRequest | null',
-    console:'ScriptConsole', input:`Input_${suffix}`, scripts:`Scripts_${suffix}`, store:'SharedData<StoreData>', minipost:`MiniPost_${suffix}`, ribbon:`Ribbon_${suffix}`, tools:'ScriptTools'
+    console:'ScriptConsole', input:`Input_${suffix}`, scripts:`Scripts_${suffix}`, store:'SharedData<StoreData>', minipost:`MiniPost_${suffix}`, ribbon:`Ribbon_${suffix}`, tools:'ScriptTools', functions:`FunctionsGroup_${libraryGroup}`, modules:`ModulesGroup_${libraryGroup}`
   };
+  if(script?.kind==='module'){types.exports='Record<string, any>';types.module='{ exports: Record<string, any> }';}
   const annotations = Object.entries(types).map(([name,type]) => {
-    const expanded = type === 'SharedData<StoreData>' ? `${imported('SharedData')}<${imported('StoreData')}>` : imported(type);
+    const expanded = type === 'SharedData<StoreData>' ? `${imported('SharedData')}<${imported('StoreData')}>` : ['exports','module'].includes(name) ? type : imported(type);
     return ` * @param {${expanded}} ${name}`;
   }).join('\n');
-  const prefix = `/**\n${annotations}\n */\nexport async function __run(pm, vars, response, request, console, input, scripts, store, minipost, ribbon, tools) {\n{\n`;
-  return {text:prefix + source + '\n}\n}\n', offset:prefix.length};
+  let prefix = `/**\n${annotations}\n */\nexport async function __run(${Object.keys(types).join(', ')}) {\n{\n`, ending='\n}\n}\n';
+  if(script?.kind==='function'){
+    const params=(script.params||[]).filter(name=>typeof name==='string'&&/^[A-Za-z_][A-Za-z0-9_]*$/.test(name));
+    prefix+=`/**\n${params.map((name,index)=>` * @param {${imported('FunctionArgs_'+suffix)}[${index}]} ${name}`).join('\n')}\n */\nasync function __call(${params.join(', ')}) {\n{\n`;
+    ending='\n}\n}\nreturn __call(...(/** @type {any} */ (input)));\n}\n}\n';
+  }
+  return {text:prefix + source + ending, offset:prefix.length};
 }
 
 /** A fresh dictionary is derived from current workspace state on every update.
@@ -788,6 +814,9 @@ export function buildLanguageProject(source, context = {}) {
   const groups = new Map(), ribbonGroups = new Map();
   const createCaller = (caller, suffix) => {
     declarations.push(`export type Input_${suffix} = ${inputTypes.get(caller)};`);
+    const parsed=caller===active&&input.known?input:inputValue(caller), params=caller?.params||[];
+    const argumentTypes=params.map((name,index)=>parsed.known?reader.shape(Array.isArray(parsed.value)?parsed.value[index]:object(parsed.value)&&own(parsed.value,name)?parsed.value[name]:undefined):'unknown');
+    if(caller?.kind==='function')declarations.push(`export type FunctionArgs_${suffix} = [${argumentTypes.join(', ')}];`);
     const binding = callerBinding(context,caller);
     if (!groups.has(binding)) {
       const group = groups.size; groups.set(binding,group);
@@ -796,6 +825,13 @@ export function buildLanguageProject(source, context = {}) {
       const inputEntries = references.map(([reference,target]) => [reference,`Input_${suffixes.get(target)}`]);
       declarations.push(`export type ResultsGroup_${group} = ${mapType(returnEntries)};`);
       declarations.push(`export type InputsGroup_${group} = ${mapType(inputEntries)};`);
+      const functionRefs=references.filter(([,target])=>target.kind==='function'), moduleRefs=references.filter(([,target])=>target.kind==='module');
+      declarations.push(`export type FunctionResultsGroup_${group} = ${mapType(functionRefs.map(([reference,target])=>[reference,`Awaited<ReturnType<typeof import(${quote('./scripts/'+suffixes.get(target)+'.js')}).__run>>`]))};`);
+      declarations.push(`export type FunctionArgsGroup_${group} = ${mapType(functionRefs.map(([reference,target])=>[reference,`FunctionArgs_${suffixes.get(target)}`]))};`);
+      declarations.push(`export type ModuleNamesGroup_${group} = ${mapType(moduleRefs.map(([reference,target])=>[reference,literalUnion(moduleExportNames(target))]))};`);
+      declarations.push(`export type FunctionsGroup_${group} = FunctionLibrary<FunctionResultsGroup_${group}, FunctionArgsGroup_${group}>;`);
+      declarations.push(`export type ModulesGroup_${group} = ModuleLibrary<ModuleNamesGroup_${group}>;`);
+      declarations.push(`export type Lib_${group} = { functions: FunctionsGroup_${group}; modules: ModulesGroup_${group} };`);
     }
     declarations.push(`export type Results_${suffix} = ResultsGroup_${groups.get(binding)};`);
     declarations.push(`export type Inputs_${suffix} = InputsGroup_${groups.get(binding)};`);
@@ -811,19 +847,20 @@ export function buildLanguageProject(source, context = {}) {
     }
     const ribbonGroup = ribbonGroups.get(ribbonBinding);
     declarations.push(`export type Ribbon_${suffix} = RibbonGroup_${ribbonGroup};`);
-    declarations.push(`export type MiniPost_${suffix} = MiniPostAPI<Results_${suffix}, Inputs_${suffix}, Ribbon_${suffix}>;`);
+    declarations.push(`export type MiniPost_${suffix} = MiniPostAPI<Results_${suffix}, Inputs_${suffix}, Ribbon_${suffix}, Lib_${groups.get(binding)}>;`);
+    return groups.get(binding);
   };
   let fileName = '/minipost/active.js', offset = 0;
   for (const script of scripts) {
     const current = script === active, suffix = suffixes.get(script);
-    createCaller(script,suffix);
-    const built = wrapper(current ? source : script.source,suffix,'../model');
+    const libraryGroup=createCaller(script,suffix);
+    const built = wrapper(script.mode==='python'?'return /** @type {unknown} */ (undefined);':current?source:script.source,suffix,'../model',script.mode==='python'?{...script,kind:'script'}:script,libraryGroup);
     files[paths.get(script)] = built.text;
     if (current) { fileName = paths.get(script); offset = built.offset; }
   }
   if (!active) {
-    createCaller(null,'active');
-    const built = wrapper(source,'active','./model');
+    const libraryGroup=createCaller(null,'active');
+    const built = wrapper(source,'active','./model',null,libraryGroup);
     files[fileName] = built.text; offset = built.offset;
   }
   files['/minipost/model.d.ts'] = declarations.join('\n\n') + '\n';

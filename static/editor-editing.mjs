@@ -104,7 +104,7 @@ export function indentEdit(source, start, end, {direction='forward', indent='  '
 
 /** Only classify enough lexical context to indent an opening delimiter safely. */
 function contextAt(source, position, language) {
-  const javascript = language === 'javascript', graphql = language === 'graphql';
+  const javascript = language === 'javascript', graphql = language === 'graphql', python = language === 'python';
   const frames = [{kind:'code', interpolation:false, braces:0}], parentheses = [];
   let last = null, lastAt = -1, expression = true, control = false;
   const expressionWords = new Set(['return','throw','case','delete','void','typeof','instanceof','in','of','yield','await','new','else','do']);
@@ -121,7 +121,7 @@ function contextAt(source, position, language) {
     }
     if (frame.kind === 'string' || frame.kind === 'block-string') {
       if (character === '\\') {i += 2; continue;}
-      const delimiter = frame.kind === 'block-string' ? '"""' : frame.quote;
+      const delimiter = frame.kind === 'block-string' ? frame.quote.repeat(3) : frame.quote;
       if (i + delimiter.length <= position && source.startsWith(delimiter, i)) {frames.pop(); i += delimiter.length; last = 'literal'; expression = false;}
       else i++;
       continue;
@@ -146,12 +146,12 @@ function contextAt(source, position, language) {
       i++; continue;
     }
     if (/\s/.test(character)) {i++; continue;}
-    if ((javascript && character === '/' && next === '/') || (graphql && character === '#')) {
+    if ((javascript && character === '/' && next === '/') || ((graphql||python) && character === '#')) {
       frames.push({kind:'line-comment'}); i += character === '#' ? 1 : 2; continue;
     }
     if (javascript && character === '/' && next === '*') {frames.push({kind:'block-comment'}); i += 2; continue;}
     if (character === '"' || character === "'") {
-      const block = graphql && i + 3 <= position && source.startsWith('"""', i);
+      const block = (graphql||python) && i + 3 <= position && source.startsWith(character.repeat(3), i);
       frames.push({kind:block ? 'block-string' : 'string', quote:character}); last = 'literal'; i += block ? 3 : 1; continue;
     }
     if (javascript && character === '`') {frames.push({kind:'template'}); last = 'literal'; i++; continue;}
@@ -180,10 +180,11 @@ export function newlineEdit(source, start, end, {indent='  ', language='text'}={
   const beginning = lineStart(source, start), finish = lineEnd(source, start);
   const before = source.slice(beginning, start), base = before.match(horizontal)[0];
   const eol = source[finish] === '\r' ? (source[finish + 1] === '\n' ? '\r\n' : '\r') : source[finish] === '\n' ? '\n' : (source.match(/\r\n|\r|\n/)?.[0] || '\n');
-  const structured = ['javascript','json','graphql'].includes(language);
+  const structured = ['javascript','json','graphql','python'].includes(language);
   const context = structured ? contextAt(source, start, language) : null;
   const opens = context && ['code','line-comment'].includes(context.kind) && context.lastAt >= beginning && closing[context.last];
-  const inner = base + (opens ? indent : '');
+  const suite=language==='python'&&context&&['code','line-comment'].includes(context.kind)&&context.last===':'&&context.lastAt>=beginning;
+  const inner = base + (opens||suite ? (language==='python'?'    ':indent) : '');
   let text = eol + inner, to = end;
   if (opens && context.kind === 'code') {
     const following = source.slice(end).match(/^[\t ]*/)[0];
@@ -255,7 +256,7 @@ function indentColumns(prefix, tabSize, minimum, maximum) {
 
 /** Toggle line comments without introducing invalid comments into JSON/text. */
 export function toggleLineCommentEdit(source, start, end, {language='text', tabSize=2}={}) {
-  const marker = language === 'javascript' ? '//' : language === 'graphql' ? '#' : null;
+  const marker = language === 'javascript' ? '//' : language === 'graphql'||language==='python' ? '#' : null;
   if (!marker) return null;
   ({source, start, end} = range(source, start, end));
   tabSize = validTabSize(tabSize);

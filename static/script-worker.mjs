@@ -4,10 +4,11 @@ import {createScriptTools} from './script-tools.mjs';
 import {createRequestEditor} from './script-request.mjs';
 import {createAssertionEngine} from './test-assertions.mjs';
 import {createNoCodeActions} from './no-code-actions.mjs';
+import {createScriptLibraries,functionArguments,validateScriptLibraryFields} from './script-libraries.mjs';
 
 /** The exact dependency bundle used by the opaque-origin browser Worker. */
 export function scriptExecutorSource() {
-  return `const createRequestEditor = ${createRequestEditor.toString()};\nconst applyWorkspaceChanges = ${applyWorkspaceChanges.toString()};\nconst workspaceChanges = ${workspaceChanges.toString()};\nconst createWorkspaceModel = ${createWorkspaceModel.toString()};\nconst createScriptTools = ${createScriptTools.toString()};\nconst createAssertionEngine = ${createAssertionEngine.toString()};\nconst createNoCodeActions = ${createNoCodeActions.toString()};\nconst executeScript = ${executeScript.toString()};`;
+  return `const createRequestEditor = ${createRequestEditor.toString()};\nconst applyWorkspaceChanges = ${applyWorkspaceChanges.toString()};\nconst workspaceChanges = ${workspaceChanges.toString()};\nconst createWorkspaceModel = ${createWorkspaceModel.toString()};\nconst createScriptTools = ${createScriptTools.toString()};\nconst createAssertionEngine = ${createAssertionEngine.toString()};\nconst createNoCodeActions = ${createNoCodeActions.toString()};\nconst validateScriptLibraryFields = ${validateScriptLibraryFields.toString()};\nconst functionArguments = ${functionArguments.toString()};\nconst createScriptLibraries = ${createScriptLibraries.toString()};\nconst executeScript = ${executeScript.toString()};`;
 }
 export async function executeScript(source, context = {}, options = {}) {
   const logs = [], assertions = [], writes = {primary:[], environment:[], globals:[]}, dataWrites = [], ribbonWrites = [];
@@ -413,23 +414,37 @@ export async function executeScript(source, context = {}, options = {}) {
     applicationAPI.tools=tools;
     const scriptConsole = Object.fromEntries(['log', 'info', 'debug', 'warn', 'error'].map(level => [level, (...values) => log(level, ...values)]));
     const AsyncFunction = Object.getPrototypeOf(async function() {}).constructor;
-    async function invoke(code, value, id) {
+    const libraries=createScriptLibraries({getScripts:catalog,getBindings:bindingId=>{
+      const bindings=model?model.state.scriptBindings:ctx.bindings;return bindingId&&bindings&&Object.hasOwn(bindings,bindingId)?bindings[bindingId]:null;
+    },checkActive,
+    invokeFunction:(script,args,scope)=>invoke(script.source,args,script.id,{args,scope}),
+    evaluateModule:(script,scope)=>invoke(script.source,undefined,script.id,{asModule:true,scope})});
+    async function invoke(code, value, id, invocation={}) {
       checkActive();
-      const input = copy(value), pendingTests = [];
       const caller = catalog().find(script => script.id === id);
+      if(caller)validateScriptLibraryFields(caller);
+      const args=caller?.kind==='function'?(invocation.args??functionArguments(caller,value)):undefined;
+      const input = copy(args??value), pendingTests = [];
       const bindingId = caller ? caller.bindingId : id == null || id === '' ? ctx.bindingId : undefined;
-      const bindings=model?model.state.scriptBindings:ctx.bindings;
-      const binding = bindingId && bindings && Object.hasOwn(bindings, bindingId) ? bindings[bindingId] : null;
+      const scope=invocation.scope||libraries.forBinding(bindingId),{functions,modules}=scope;
+      if(caller?.kind==='module'&&!invocation.asModule){
+        const module=await libraries.forBinding(undefined,{stack:scope.stack}).modules.import(caller.id);
+        if(!caller.entryPoint)return {exports:Object.keys(module)};
+        if(!Object.hasOwn(module,caller.entryPoint)||typeof module[caller.entryPoint]!=='function')throw new Error(`モジュールに公開関数がありません: ${caller.entryPoint}`);
+        return copy(await module[caller.entryPoint](...functionArguments(caller,value)));
+      }
+      const bindingMap=model?model.state.scriptBindings:ctx.bindings;
+      const binding = bindingId && bindingMap && Object.hasOwn(bindingMap, bindingId) ? bindingMap[bindingId] : null;
       const scripts = {
         ...(model?model.api.scripts:{}),
         list() { checkActive(); return catalog().map(({id, name}) => ({id, name})); },
-        async run(reference, input) { checkActive(); const script = findScript(reference, binding); return copy(await invoke(script.source, input, script.id)); }
+        async run(reference, input) { checkActive(); const script = findScript(reference, binding); return copy(await invoke(script.source, input, script.id,{scope:libraries.forBinding(script.bindingId,{stack:scope.stack})})); }
       };
       const ribbon = ribbonAPI(bindingId);
-      const minipost = {...applicationAPI, scripts, ribbon};
+      const minipost = {...applicationAPI, scripts, ribbon,functions,modules};
       if(caller?.mode==='actions'){
         const output=await noCode.run(caller.actions,{
-          input,request,response,primary:vars,environment,globals,store,tools,requests:minipost.requests,
+          input,request,response,primary:vars,environment,globals,store,tools,requests:minipost.requests,functions,modules,
           context:()=>({response,primary:copy(Object.fromEntries(maps.primary)),variables:vars.toObject(),input,
             data:copy(currentData()),environment:environment.toObject(),globals:globals.toObject()}),
           onAssertion:entry=>{recordAssertion(entry,id);log('test',`${entry.passed?'PASS':'FAIL'} ${entry.name}${entry.error?': '+entry.error:''}`);}
@@ -452,7 +467,7 @@ export async function executeScript(source, context = {}, options = {}) {
       const expectationError=(message,actual,expected,operator)=>Object.assign(new Error(message),{assertion:{actual:copy(actual),expected:copy(expected),actualPresent:actual!==undefined,operator}});
       const pm = {
         variables:vars, environment, globals, request,
-        requests:minipost.requests,relations:minipost.relations,
+        requests:minipost.requests,relations:minipost.relations,functions,modules,
         response:response?.type==='relation'?response:response ? {
           get code() { return response.status; }, get status() { return response.statusText; },
           get responseTime() { return response.elapsed_ms; }, get responseSize() { return responseSize(); },
@@ -468,10 +483,37 @@ export async function executeScript(source, context = {}, options = {}) {
       };
       // Keep host bindings outside the user's lexical scope so ordinary local
       // declarations such as `const request` can shadow them without collisions.
-      const fn = new AsyncFunction('pm', 'vars', 'response', 'request', 'console', 'input', 'scripts', 'store', 'minipost', 'ribbon', 'tools', '"use strict";\n{\n' + String(code || '') + '\n}\n//# sourceURL=minipost-script-' + encodeURIComponent(id || 'manual') + '.js');
-      const result = await fn(pm, vars, response, request, scriptConsole, input, scripts, store, minipost, ribbon, tools);
-      for (let at = 0; at < pendingTests.length;) {
-        const batch = pendingTests.slice(at); at = pendingTests.length; await Promise.all(batch);
+      const bindings={pm,vars,response,request,console:scriptConsole,input,scripts,store,minipost,ribbon,tools,functions,modules};
+      let result;
+      if(caller?.mode==='python'){
+        if(typeof options.getPythonExecutor!=='function')throw new Error('Pythonの実行環境を利用できません。');
+        const python=await options.getPythonExecutor();checkActive();
+        result=invocation.asModule?await python.evaluateModule(String(code||''),bindings,{id}):await python.execute(String(code||''),bindings,{kind:caller.kind||'script',params:caller.params||[],args:args||[],id});
+      }else{
+        const suffix='\n//# sourceURL=minipost-script-'+encodeURIComponent(id||'manual')+'.js';
+        if(invocation.asModule){
+          const module={exports:{}};
+          const fn=new AsyncFunction(...Object.keys(bindings),'exports','module','"use strict";\n{\n'+String(code||'')+'\n}\nreturn {exports:module.exports};'+suffix);
+          result=(await fn(...Object.values(bindings),module.exports,module))?.exports;
+        }else{
+          const body=caller?.kind==='function'?'return await (async function('+ (caller.params||[]).join(',') +'){\n'+String(code||'')+'\n}).apply(undefined,input);':'{\n'+String(code||'')+'\n}';
+          const fn=new AsyncFunction(...Object.keys(bindings),'"use strict";\n'+body+suffix);
+          result=await fn(...Object.values(bindings));
+        }
+      }
+      const settleTests=async()=>{for(let at=0;at<pendingTests.length;){const batch=pendingTests.slice(at);at=pendingTests.length;await Promise.all(batch);}checkActive();};
+      await settleTests();
+      if(invocation.asModule){
+        const exported=typeof result==='function'?{default:result}:result;
+        if(!exported||typeof exported!=='object'||Array.isArray(exported))throw new TypeError('モジュールは関数をexportsへ登録してください。');
+        const namespace=Object.create(null);
+        for(const [name,descriptor]of Object.entries(Object.getOwnPropertyDescriptors(exported))){
+          if(!descriptor.enumerable)continue;
+          if(['then','__proto__','prototype','constructor'].includes(name))throw new TypeError(`モジュールの公開名には使用できません: ${name}`);
+          if(!Object.hasOwn(descriptor,'value'))throw new TypeError(`モジュールの公開値にgetterは使用できません: ${name}`);
+          const member=descriptor.value;Object.defineProperty(namespace,name,{enumerable:true,value:typeof member==='function'?async(...values)=>{checkActive();const output=await Reflect.apply(member,undefined,values);await settleTests();return output;}:member});
+        }
+        return namespace;
       }
       checkActive(); return copy(result);
     }
