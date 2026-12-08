@@ -1,0 +1,450 @@
+{
+  "format": "minipost-test-report",
+  "version": 1,
+  "run": {
+    "id": "mp-1796715682246-9kdss71jtt",
+    "relationId": "mp-1796715674885-w0f2ns3nvws",
+    "name": "Account acceptance",
+    "environmentId": "",
+    "environmentName": "",
+    "startedAt": "2026-12-08T07:41:22.246Z",
+    "status": "completed_with_errors",
+    "entries": [
+      {
+        "stepId": "mp-1796715675389-asg3gknefjt",
+        "index": 0,
+        "stepPath": "1",
+        "type": "request",
+        "round": 1,
+        "loops": [],
+        "caseId": "mp-1796715677778-8iyarukylgn:1",
+        "caseName": "Successful login",
+        "caseIndex": 1,
+        "requestName": "Login",
+        "iteration": 1,
+        "startedAt": "2026-12-08T07:41:22.253Z",
+        "status": "succeeded",
+        "elapsed_ms": 2,
+        "assertions": [
+          {
+            "id": "mp-1796715675389-asg3gknefjt:http-status",
+            "name": "HTTPステータス",
+            "source": "response",
+            "path": "/status",
+            "operator": "status",
+            "expected": "200",
+            "actual": 200,
+            "actualPresent": true,
+            "passed": true
+          }
+        ],
+        "httpStatus": 200,
+        "finishedAt": "2026-12-08T07:41:22.279Z",
+        "branch": null
+      },
+      {
+        "stepId": "mp-1796715675571-5l2i5h1ovjt",
+        "index": 1,
+        "stepPath": "2",
+        "type": "extract",
+        "round": 1,
+        "loops": [],
+        "caseId": "mp-1796715677778-8iyarukylgn:1",
+        "caseName": "Successful login",
+        "caseIndex": 1,
+        "requestName": "値を抽出",
+        "iteration": 1,
+        "startedAt": "2026-12-08T07:41:22.301Z",
+        "status": "succeeded",
+        "assignments": [
+          {
+            "key": "token",
+            "value": "valid-token"
+          }
+        ],
+        "finishedAt": "2026-12-08T07:41:22.304Z",
+        "elapsed_ms": 0
+      },
+      {
+        "stepId": "mp-1796715676287-ts9ayt31gll",
+        "index": 2,
+        "stepPath": "3",
+        "type": "request",
+        "round": 1,
+        "loops": [],
+        "caseId": "mp-1796715677778-8iyarukylgn:1",
+        "caseName": "Successful login",
+        "caseIndex": 1,
+        "requestName": "Account",
+        "iteration": 1,
+        "startedAt": "2026-12-08T07:41:22.329Z",
+        "status": "succeeded",
+        "elapsed_ms": 4,
+        "assertions": [
+          {
+            "id": "mp-1796715676287-ts9ayt31gll:http-status",
+            "name": "HTTPステータス",
+            "source": "response",
+            "path": "/status",
+            "operator": "status",
+            "expected": "200",
+            "actual": 200,
+            "actualPresent": true,
+            "passed": true
+          }
+        ],
+        "httpStatus": 200,
+        "finishedAt": "2026-12-08T07:41:22.370Z",
+        "branch": null
+      },
+      {
+        "stepId": "mp-1796715676451-pvnuhfx71y",
+        "index": 3,
+        "stepPath": "4",
+        "type": "assert",
+        "round": 1,
+        "loops": [],
+        "caseId": "mp-1796715677778-8iyarukylgn:1",
+        "caseName": "Successful login",
+        "caseIndex": 1,
+        "requestName": "検証",
+        "iteration": 1,
+        "startedAt": "2026-12-08T07:41:22.389Z",
+        "status": "succeeded",
+        "assertions": [
+          {
+            "id": "mp-1796715676451-wgs0s2ankgj",
+            "name": "Account name",
+            "source": "response",
+            "path": "/body/name",
+            "operator": "eq",
+            "expected": "Alice",
+            "actual": "Alice",
+            "actualPresent": true,
+            "passed": true
+          },
+          {
+            "id": "action-1796715676686-2bz267w2b9t",
+            "name": "Zero preserved",
+            "source": "response",
+            "path": "/body/zero",
+            "operator": "eq",
+            "expected": 0,
+            "actual": 0,
+            "actualPresent": true,
+            "passed": true
+          },
+          {
+            "id": "action-1796715676956-8bnxglx16rx",
+            "name": "Nullable exists",
+            "source": "response",
+            "path": "/body/nullable",
+            "operator": "exists",
+            "expected": "存在する",
+            "actual": null,
+            "actualPresent": true,
+            "passed": true
+          }
+        ],
+        "finishedAt": "2026-12-08T07:41:22.395Z",
+        "elapsed_ms": 1
+      },
+      {
+        "stepId": "mp-1796715677208-c9ln4hohrxc",
+        "index": 4,
+        "stepPath": "5",
+        "type": "script",
+        "round": 1,
+        "loops": [],
+        "caseId": "mp-1796715677778-8iyarukylgn:1",
+        "caseName": "Successful login",
+        "caseIndex": 1,
+        "requestName": "Typed setup",
+        "iteration": 1,
+        "startedAt": "2026-12-08T07:41:22.420Z",
+        "status": "succeeded",
+        "logs": [
+          {
+            "level": "test",
+            "message": "PASS Typed zero"
+          },
+          {
+            "level": "test",
+            "message": "PASS Typed false"
+          }
+        ],
+        "assertions": [
+          {
+            "id": "action-1796715671754-x81ywn9psn",
+            "name": "Typed zero",
+            "source": "data",
+            "path": "preparedValue.count",
+            "operator": "eq",
+            "expected": 0,
+            "actual": 0,
+            "actualPresent": true,
+            "passed": true,
+            "actionId": "action-1796715671754-4ntyzwf049o",
+            "actionName": "",
+            "scriptId": "mp-1796715671137-truimjunibd"
+          },
+          {
+            "id": "action-1796715671972-yrhsvzx5xic",
+            "name": "Typed false",
+            "source": "data",
+            "path": "preparedValue.enabled",
+            "operator": "eq",
+            "expected": false,
+            "actual": false,
+            "actualPresent": true,
+            "passed": true,
+            "actionId": "action-1796715671754-4ntyzwf049o",
+            "actionName": "",
+            "scriptId": "mp-1796715671137-truimjunibd"
+          }
+        ],
+        "finishedAt": "2026-12-08T07:41:22.581Z",
+        "elapsed_ms": 154
+      },
+      {
+        "stepId": "mp-1796715675389-asg3gknefjt",
+        "index": 0,
+        "stepPath": "1",
+        "type": "request",
+        "round": 1,
+        "loops": [],
+        "caseId": "mp-1796715677778-3wn2vpurwgs:1",
+        "caseName": "Expired token",
+        "caseIndex": 2,
+        "requestName": "Login",
+        "iteration": 1,
+        "startedAt": "2026-12-08T07:41:22.627Z",
+        "status": "succeeded",
+        "elapsed_ms": 3,
+        "assertions": [
+          {
+            "id": "mp-1796715675389-asg3gknefjt:http-status",
+            "name": "HTTPステータス",
+            "source": "response",
+            "path": "/status",
+            "operator": "status",
+            "expected": "200",
+            "actual": 200,
+            "actualPresent": true,
+            "passed": true
+          }
+        ],
+        "httpStatus": 200,
+        "finishedAt": "2026-12-08T07:41:22.686Z",
+        "branch": null
+      },
+      {
+        "stepId": "mp-1796715675571-5l2i5h1ovjt",
+        "index": 1,
+        "stepPath": "2",
+        "type": "extract",
+        "round": 1,
+        "loops": [],
+        "caseId": "mp-1796715677778-3wn2vpurwgs:1",
+        "caseName": "Expired token",
+        "caseIndex": 2,
+        "requestName": "値を抽出",
+        "iteration": 1,
+        "startedAt": "2026-12-08T07:41:22.720Z",
+        "status": "succeeded",
+        "assignments": [
+          {
+            "key": "token",
+            "value": "expired-token"
+          }
+        ],
+        "finishedAt": "2026-12-08T07:41:22.728Z",
+        "elapsed_ms": 1
+      },
+      {
+        "stepId": "mp-1796715676287-ts9ayt31gll",
+        "index": 2,
+        "stepPath": "3",
+        "type": "request",
+        "round": 1,
+        "loops": [],
+        "caseId": "mp-1796715677778-3wn2vpurwgs:1",
+        "caseName": "Expired token",
+        "caseIndex": 2,
+        "requestName": "Account",
+        "iteration": 1,
+        "startedAt": "2026-12-08T07:41:22.750Z",
+        "status": "succeeded",
+        "elapsed_ms": 2,
+        "assertions": [
+          {
+            "id": "mp-1796715676287-ts9ayt31gll:http-status",
+            "name": "HTTPステータス",
+            "source": "response",
+            "path": "/status",
+            "operator": "status",
+            "expected": "401",
+            "actual": 401,
+            "actualPresent": true,
+            "passed": true
+          }
+        ],
+        "httpStatus": 401,
+        "finishedAt": "2026-12-08T07:41:22.785Z",
+        "branch": null
+      },
+      {
+        "stepId": "mp-1796715676451-pvnuhfx71y",
+        "index": 3,
+        "stepPath": "4",
+        "type": "assert",
+        "round": 1,
+        "loops": [],
+        "caseId": "mp-1796715677778-3wn2vpurwgs:1",
+        "caseName": "Expired token",
+        "caseIndex": 2,
+        "requestName": "検証",
+        "iteration": 1,
+        "startedAt": "2026-12-08T07:41:22.816Z",
+        "status": "failed",
+        "assertions": [
+          {
+            "id": "mp-1796715676451-wgs0s2ankgj",
+            "name": "Account name",
+            "source": "response",
+            "path": "/body/name",
+            "operator": "eq",
+            "expected": "Unexpected name",
+            "actual": "Denied",
+            "actualPresent": true,
+            "passed": false
+          },
+          {
+            "id": "action-1796715676686-2bz267w2b9t",
+            "name": "Zero preserved",
+            "source": "response",
+            "path": "/body/zero",
+            "operator": "eq",
+            "expected": 0,
+            "actual": 0,
+            "actualPresent": true,
+            "passed": true
+          },
+          {
+            "id": "action-1796715676956-8bnxglx16rx",
+            "name": "Nullable exists",
+            "source": "response",
+            "path": "/body/nullable",
+            "operator": "exists",
+            "expected": "存在する",
+            "actual": null,
+            "actualPresent": true,
+            "passed": true
+          }
+        ],
+        "error": "検証に失敗しました: Account name",
+        "finishedAt": "2026-12-08T07:41:22.822Z",
+        "elapsed_ms": 0
+      },
+      {
+        "stepId": "mp-1796715677208-c9ln4hohrxc",
+        "index": 4,
+        "stepPath": "5",
+        "type": "script",
+        "round": 1,
+        "loops": [],
+        "caseId": "mp-1796715677778-3wn2vpurwgs:1",
+        "caseName": "Expired token",
+        "caseIndex": 2,
+        "requestName": "Typed setup",
+        "iteration": 1,
+        "startedAt": "2026-12-08T07:41:22.844Z",
+        "status": "succeeded",
+        "logs": [
+          {
+            "level": "test",
+            "message": "PASS Typed zero"
+          },
+          {
+            "level": "test",
+            "message": "PASS Typed false"
+          }
+        ],
+        "assertions": [
+          {
+            "id": "action-1796715671754-x81ywn9psn",
+            "name": "Typed zero",
+            "source": "data",
+            "path": "preparedValue.count",
+            "operator": "eq",
+            "expected": 0,
+            "actual": 0,
+            "actualPresent": true,
+            "passed": true,
+            "actionId": "action-1796715671754-4ntyzwf049o",
+            "actionName": "",
+            "scriptId": "mp-1796715671137-truimjunibd"
+          },
+          {
+            "id": "action-1796715671972-yrhsvzx5xic",
+            "name": "Typed false",
+            "source": "data",
+            "path": "preparedValue.enabled",
+            "operator": "eq",
+            "expected": false,
+            "actual": false,
+            "actualPresent": true,
+            "passed": true,
+            "actionId": "action-1796715671754-4ntyzwf049o",
+            "actionName": "",
+            "scriptId": "mp-1796715671137-truimjunibd"
+          }
+        ],
+        "finishedAt": "2026-12-08T07:41:22.999Z",
+        "elapsed_ms": 148
+      }
+    ],
+    "cases": [
+      {
+        "id": "mp-1796715677778-8iyarukylgn:1",
+        "rowId": "mp-1796715677778-8iyarukylgn",
+        "name": "Successful login",
+        "index": 1,
+        "round": 1,
+        "status": "succeeded",
+        "startedAt": "2026-12-08T07:41:22.248Z",
+        "finishedAt": "2026-12-08T07:41:22.591Z",
+        "elapsed_ms": 343
+      },
+      {
+        "id": "mp-1796715677778-3wn2vpurwgs:1",
+        "rowId": "mp-1796715677778-3wn2vpurwgs",
+        "name": "Expired token",
+        "index": 2,
+        "round": 1,
+        "status": "failed",
+        "startedAt": "2026-12-08T07:41:22.614Z",
+        "finishedAt": "2026-12-08T07:41:23.014Z",
+        "elapsed_ms": 400
+      }
+    ],
+    "summary": {
+      "passed": 9,
+      "failed": 1,
+      "cancelled": 0,
+      "total": 10,
+      "assertions": {
+        "passed": 13,
+        "failed": 1,
+        "total": 14
+      },
+      "cases": {
+        "passed": 1,
+        "failed": 1,
+        "cancelled": 0,
+        "total": 2
+      }
+    },
+    "finishedAt": "2026-12-08T07:41:23.025Z"
+  }
+}
