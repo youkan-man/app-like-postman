@@ -26,6 +26,10 @@ python tests/docker_network.py
 
 `tests/ui_scroll_sync.py` はコード欄の入力側とハイライト表示側の文字位置を測定し、縦・横のホイール操作で見えている文字が追従することを確認します。リクエスト・リボン・リレーション内の保存スクリプトと画面幅の変更を対象にし、スクロール量に加えて文字の実座標と末尾の表示を `scroll-sync/results.json` と画像に記録します。
 
+`tests/ui_live_scroll.py` は実行中のスクリプトから検証結果とログを連続追加し、ネイティブのホイール入力と文字選択を1100/390px幅で確認します。表のスクロール領域と既存行の保持、見えている文字の横移動、6pxの上向き操作後の閲覧位置、選択したログの維持、末尾への追従再開を `live-scroll/results.json` と画面に記録します。スクロール量をテストから代入しません。
+
+`tests/ui_preview_scroll.py` は実HTTPで取得したHTMLに対し、フレーム外のレスポンス見出し上のホイール操作が、文書全体とHTML内のスクロール領域の実際の文字位置に反映されることを1440/390px幅で確認します。通常のフレーム内ホイール・同じプレビューの保持に加え、別オリジンの隔離、不正な送信元や識別子の拒否、レスポンスのスクリプト・イベント・外部リソース・メタリフレッシュ・リンク・フォームの無効化を確認し、`preview-scroll/results.json` と画面に保存します。
+
 `python tests/ui_relation_requests.py` はリレーションを通常のリクエストとして扱う受け入れ試験です。旧形式の自動移行、共通の形式切替・編集・実行・停止、入れ子のリクエスト呼び出し、環境の引き継ぎ、履歴、複製、再読込を実HTTP上で確認します。1440/390/320pxの画面と結果を `relation-requests/` に保存します。移行後の保存データはコレクションと下書きから検査し、旧 `workspace.relations` を参照するフォールバックは使いません。
 
 `tests/ui_sent_values.py` は変数ホバーの優先順位・文字位置・スクロールと、実HTTPで受信したURL・ヘッダー・本文が送信履歴に一致することを確認します。送信前後のスクリプト、環境切替、再読込、旧履歴、320/390px幅を含み、`sent-values/` に結果と画面を保存します。`tests/test_sent_request.py` はリダイレクト・送信失敗・本文の全文保持・ファイルのメタ情報を検証します。
@@ -49,6 +53,12 @@ python tests/docker_network.py
 Docker試験は同梱Composeを使い、試験用のコンテナ名・公開ポートだけを分離します。host／subnetオーバーライドや接続先書換えは使いません。結果と画面は `ARTIFACT_DIR` へ保存します。GitHub Actionsも同じ試験を実行します。物理COM／USBや本番APIを操作する試験は含みません。
 
 ## ワークスペース拡張
+
+`tests/script-libraries.test.mjs` は保存関数の名前付き・位置引数、モジュールの初期化共有、循環読み込み、同名・欠損参照、操作からの型付き呼び出し、言語サービス、追加インポートと履歴の参照変換を検証します。実際の `executeScript` とシリアライズしたWorkerの両方で、ネストした検証と変更の一括反映・失敗時取り消しを確認します。
+
+`tests/python-runtime.test.mjs` は同梱CPythonでPythonを実行します。JavaScriptへの置換や実行のモックは使いません。標準ライブラリ、JavaScriptとの相互呼び出し、引数・戻り値、非同期処理、検証の期待値・実測値、ロールバックを対象にします。`tests/python-editor.test.mjs` はPythonの文字保持・色分け・コメントとインデントを確認します。`python ci/vendor_pyodide.py --check` は同梱ランタイムのバイト数とSHA-256をネット接続なしで検証します。
+
+`python tests/ui_python_runtime.py` は通常HTTPオリジンから実際の本番サンドボックスを起動し、無限ループ中の停止・タイムアウト、次の実行への回復、フレームの後始末、ホストファイル・画面への分離、実行時の外部ダウンロードがないことを確認します。`python tests/ui_script_libraries.py` は関数・JavaScript／Pythonモジュール・呼び出し操作を画面から作成し、実HTTP、リレーションでの再利用、失敗・停止、再読込・書き出しを検証します。1440／390／320pxの実画面を `script-libraries/` に保存します。
 
 ノーコードAPI試験は `tests/test-assertions.test.mjs`、`tests/no-code-scripts.test.mjs`、`tests/no-code-relations.test.mjs` で型付き比較・全条件の記録・加工後レスポンス・失敗時ロールバック・期待4xx・複数ケース・停止時の変数復元を確認します。`tests/no-code-persistence.test.mjs` と `tests/no-code-references.test.mjs` は全体保存・インポート・復元可能な履歴・移動・下書き登録時の参照追従、`tests/test-dataset.test.mjs` と `tests/test-report.test.mjs` はCSVとJSON／JUnitの内容を検証します。
 

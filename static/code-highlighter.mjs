@@ -7,6 +7,7 @@ const expressionKeywords = new Set(('await case delete do else extends in instan
 const controlKeywords = new Set(['if', 'while', 'for', 'with', 'switch', 'catch']);
 const blockKeywords = new Set(['do', 'else', 'try', 'finally']);
 const graphqlKeywords = new Set(('query mutation subscription fragment on schema scalar type interface implements union enum input directive extend repeatable true false null').split(' '));
+const pythonKeywords = new Set(('False None True and as assert async await break case class continue def del elif else except finally for from global if import in is lambda match nonlocal not or pass raise return try type while with yield').split(' '));
 const identifier = /[$_\p{ID_Start}][$\u200c\u200d\p{ID_Continue}]*/uy;
 const jsNumber = /(?:0[xX][\dA-Fa-f](?:_?[\dA-Fa-f])*n?|0[bB][01](?:_?[01])*n?|0[oO][0-7](?:_?[0-7])*n?|\d(?:_?\d)*n|(?:\d(?:_?\d)*(?:\.(?:\d(?:_?\d)*)?)?|\.\d(?:_?\d)*)(?:[eE][+-]?\d(?:_?\d)*)?)/y;
 const dataNumber = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
@@ -233,6 +234,25 @@ function javascript(source, out) {
   }
 }
 
+function python(source,out) {
+  let position=0;
+  while(position<source.length&&!out.done){
+    const start=position,character=source[position];
+    if(character==='#'){position=lineEnd(source,position);out.add('comment',start,position);continue;}
+    const prefix=/^(?:[rRuUbBfF]|[bBfF][rR]|[rR][bBfF])(?=["'])/.exec(source.slice(position))?.[0]||'';
+    const quoteAt=position+prefix.length,quote=source[quoteAt];
+    if(quote==='"'||quote==="'"){
+      const delimiter=source.startsWith(quote.repeat(3),quoteAt)?quote.repeat(3):quote;
+      position=quotedEnd(source,quoteAt,delimiter,delimiter.length===3);out.add('string',start,position);continue;
+    }
+    const word=matchAt(identifier,source,position);
+    if(word){position+=word.length;out.add(pythonKeywords.has(word)?'keyword':null,start,position);continue;}
+    const number=matchAt(jsNumber,source,position);
+    if(number){position+=number.length;if(/[jJ]/.test(source[position]||''))position++;out.add('number',start,position);continue;}
+    position++;out.add('{}[]():,.;@=+-*/%<>!&|^~'.includes(character)?'punctuation':null,start,position);
+  }
+}
+
 function dataLanguage(source, out, graphql) {
   let position = 0;
   while (position < source.length && !out.done) {
@@ -309,6 +329,7 @@ export function highlight(source, language = 'text') {
   source = String(source);
   const out = renderer(source);
   if (language === 'javascript') javascript(source, out);
+  else if (language === 'python') python(source,out);
   else if (language === 'json' || language === 'graphql') dataLanguage(source, out, language === 'graphql');
   else if (language === 'xml' || language === 'html') markup(source, out);
   else addWithVariables(out, source, 0, source.length, null);

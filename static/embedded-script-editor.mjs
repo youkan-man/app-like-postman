@@ -5,6 +5,7 @@ import {createActionEditor} from './no-code-editor.mjs';
 import {validateActions} from './no-code-actions.mjs';
 import {responseMetadata} from './runtime.mjs';
 import {scriptRequestCatalog} from './script-host.mjs';
+import {SCRIPT_MODES} from './scripts.mjs';
 
 const editors=new Set();
 let observer=null;
@@ -59,13 +60,13 @@ export function createEmbeddedScriptEditor({workspace,primary,scriptId,persist=(
   const modeBar=document.createElement('div'),mode=document.createElement('select'),actionHost=document.createElement('div');
   actionHost.className='embedded-script-actions';
   modeBar.className='embedded-script-mode';mode.className='script-mode-selector';mode.setAttribute('aria-label',`${label}の編集形式`);
-  for(const [value,text]of [['actions','操作を組み立てる'],['javascript','JavaScript']]){const option=document.createElement('option');option.value=value;option.textContent=text;mode.append(option);}
+  for(const [value,text]of SCRIPT_MODES){const option=document.createElement('option');option.value=value;option.textContent=text;mode.append(option);}
   mode.onchange=()=>{
     if(disposed||boundWorkspace!==w()||boundId!==reference()){refresh();return;}
     const script=current();if(!script)return;script.mode=mode.value;script.actions||=[];refreshEmbeddedScriptEditors(w());persist();
   };
   modeBar.append(mode);element.append(modeBar);
-  const editor=createCodeEditor({value:current()?.source||'',language:'javascript',label,readOnly:!current(),intellisense:true,
+  const editor=createCodeEditor({value:current()?.source||'',language:current()?.mode==='python'?'python':'javascript',label,readOnly:!current(),intellisense:true,
     intelligenceContext:()=>{
       const script=current();return intelligenceContext?intelligenceContext(script):scriptEditorContext(w(),primary,{script});
     },
@@ -97,7 +98,7 @@ export function createEmbeddedScriptEditor({workspace,primary,scriptId,persist=(
     const serialized=JSON.stringify(script?.actions||[]);
     if(!rebound&&serialized===actionsBaseline&&actionHost.firstChild)return;
     actionsBaseline=serialized;const draft=structuredClone(script?.actions||[]),ownerWorkspace=boundWorkspace,ownerId=boundId;
-    actionHost.replaceChildren(createActionEditor({actions:draft,context:actionContext,api:{requests:()=>scriptRequestCatalog(w())},onChange:()=>{
+    actionHost.replaceChildren(createActionEditor({actions:draft,context:actionContext,api:{requests:()=>scriptRequestCatalog(w()),scripts:()=>w()?.scripts||[]},onChange:()=>{
       if(disposed||!available)return;
       if(ownerWorkspace!==w()||ownerId!==reference()||current()?.mode!=='actions'){refresh();return;}
       try{
@@ -115,6 +116,8 @@ export function createEmbeddedScriptEditor({workspace,primary,scriptId,persist=(
     if(rebound){boundWorkspace=nextWorkspace;boundId=nextId;}
     available=Boolean(script);
     const selectedMode=script?.mode||'javascript';mode.value=selectedMode;mode.disabled=!available;element.dataset.mode=selectedMode;
+    mode.querySelector('option[value="actions"]').disabled=Boolean(script?.kind&&script.kind!=='script');
+    const language=selectedMode==='python'?'python':'javascript';if(editor.element.dataset.language!==language)editor.setLanguage(language);
     actionHost.hidden=selectedMode!=='actions';editor.element.hidden=selectedMode==='actions';
     if(selectedMode==='actions')renderActions(script,rebound||available!==wasAvailable);
     editor.setReadOnly(!available);

@@ -1,10 +1,19 @@
-/** Explicit JavaScript execution in an opaque-origin, network-denied Worker. */
+/** Explicit JavaScript/Python execution in an opaque-origin, network-denied Worker. */
 import {scriptExecutorSource} from './script-worker.mjs';
+import {loadPythonAssets,loadPythonRuntime,createPythonExecutor} from './python-runtime.mjs';
 
 const workerSource = `
 ${scriptExecutorSource()}
+const loadPythonRuntime = ${loadPythonRuntime.toString()};
+const createPythonExecutor = ${createPythonExecutor.toString()};
 const pendingCalls = new Map();
-let callId = 0, started = false;
+let callId = 0, started = false, python;
+const hostCall = (method,args,context={}) => new Promise((resolve,reject) => {
+  const id=++callId;pendingCalls.set(id,{resolve,reject});
+  try{self.postMessage({type:'call',id,method,args,...context});}
+  catch(error){pendingCalls.delete(id);reject(error);}
+});
+const getPythonExecutor=()=>python ||= hostCall('python.runtime.assets',[]).then(loadPythonRuntime).then(createPythonExecutor);
 self.onmessage = async ({data}) => {
   if (data?.type === 'call-result') {
     const pending = pendingCalls.get(data.id);
@@ -18,6 +27,7 @@ self.onmessage = async ({data}) => {
   started = true;
   try {
     const result = await executeScript(data.source, data.context, {
+      getPythonExecutor,
       onLog:log => self.postMessage({type:'log', log}),
       onAssertion:assertion => self.postMessage({type:'assertion', assertion}),
       onCall:(method, args, {variables,primaryRows,workspace,requestRef,ribbonScopeId}) => new Promise((resolve, reject) => {
@@ -67,7 +77,7 @@ export function runScript(source, context = {}, {signal, timeoutMs = 5000, onLog
     return Promise.reject(error);
   }
   const saved=(context.workspace?.scripts||context.scripts||[]).find(script=>script.id===context.scriptId);
-  if (!String(source || '').trim()&&saved?.mode!=='actions') return Promise.resolve({ok:true, result:undefined, assertions:[],writes:{primary:[], environment:[], globals:[]}, dataWrites:[], ribbonScopeId:context.ribbonScopeId ?? null, ribbonWrites:[], logs:[],...(context.workspace?{workspaceTransaction:true,workspaceWrites:[],primaryExpected:[],changedRequests:[]}: {})});
+  if (!String(source || '').trim()&&saved?.mode!=='actions'&&saved?.kind!=='module') return Promise.resolve({ok:true, result:undefined, assertions:[],writes:{primary:[], environment:[], globals:[]}, dataWrites:[], ribbonScopeId:context.ribbonScopeId ?? null, ribbonWrites:[], logs:[],...(context.workspace?{workspaceTransaction:true,workspaceWrites:[],primaryExpected:[],changedRequests:[]}: {})});
   return new Promise((resolve, reject) => {
     const frame = document.createElement('iframe');
     const channel = Array.from(crypto.getRandomValues(new Uint8Array(16)), value => value.toString(16).padStart(2, '0')).join('');
@@ -90,9 +100,9 @@ export function runScript(source, context = {}, {signal, timeoutMs = 5000, onLog
       seenCalls.add(data.id);
       let reply;
       try {
-        if (typeof onCall !== 'function') throw new Error(`この実行環境では ${data.method} を利用できません。`);
         if (!Array.isArray(data.args)) throw new Error('スクリプトの操作引数が不正です。');
-        const value = await onCall(data.method, data.args, {signal:calls.signal, variables:data.variables,primaryRows:data.primaryRows,workspace:data.workspace,requestRef:data.requestRef,ribbonScopeId:data.ribbonScopeId});
+        if (data.method!=='python.runtime.assets'&&typeof onCall !== 'function') throw new Error(`この実行環境では ${data.method} を利用できません。`);
+        const value = data.method==='python.runtime.assets'?await loadPythonAssets({signal:calls.signal}):await onCall(data.method, data.args, {signal:calls.signal, variables:data.variables,primaryRows:data.primaryRows,workspace:data.workspace,requestRef:data.requestRef,ribbonScopeId:data.ribbonScopeId});
         reply = {ok:true, value};
       } catch (error) { reply = {ok:false, error:String(error?.message || error), name:error?.name || 'Error',...(Array.isArray(error?.assertions)?{assertions:error.assertions}:{}),...(Array.isArray(error?.logs)?{logs:error.logs}:{})}; }
       if (settled) return;
@@ -136,7 +146,7 @@ export function runScript(source, context = {}, {signal, timeoutMs = 5000, onLog
     };
     window.addEventListener('message', receive); signal?.addEventListener('abort', abort, {once:true});
     if (timeoutMs > 0) timer = setTimeout(() => finish(new Error(`スクリプトが${timeoutMs} msの制限時間を超えました。`)), timeoutMs);
-    frame.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none';"><script>${bridgeSource.replace(/<\/script/gi, '<\\/script')}<\/script>`;
+    frame.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src blob:;"><script>${bridgeSource.replace(/<\/script/gi, '<\\/script')}<\/script>`;
     document.body.append(frame);
   });
 }

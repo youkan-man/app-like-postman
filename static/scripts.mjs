@@ -4,12 +4,17 @@ import {checkName, upsertVariable, variableText} from './runtime.mjs';
 import {prepareRibbonWrites} from './ribbons.mjs';
 import {createWorkspaceModel,applyWorkspaceChanges,reconcileWorkspace} from './workspace-api.mjs';
 import {validateActions} from './no-code-actions.mjs';
+import {validateScriptLibraryFields} from './script-libraries.mjs';
+
+export const SCRIPT_MODES=[['actions','操作を組み立てる'],['javascript','JavaScript'],['python','Python']];
+export const SCRIPT_KINDS=[['script','スクリプト'],['function','関数'],['module','モジュール']];
 
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const validId = value => typeof value === 'string' && value.length > 0 && !value.includes(':') && value !== '__proto__';
 
-export function newScript(name = '新しいスクリプト', {mode='javascript'}={}) {
-  return {id:uid(), name:String(name), source:'', input:'null', inputFormat:'json', timeoutMs:0,mode,actions:[]};
+export function newScript(name = '新しいスクリプト', {mode='javascript',kind='script'}={}) {
+  return {id:uid(), name:String(name), source:'', input:'null', inputFormat:'json', timeoutMs:0,mode,actions:[],
+    ...(kind==='script'?{}:{kind,...(kind==='function'?{params:[]}:{entryPoint:''})})};
 }
 
 export function validScripts(value) {
@@ -19,10 +24,10 @@ export function validScripts(value) {
     if (!record(script) || !validId(script.id) || ids.has(script.id) || typeof script.name !== 'string' ||
       typeof script.source !== 'string' || typeof script.input !== 'string' ||
       (script.bindingId !== undefined && script.bindingId !== '' && !validId(script.bindingId)) ||
-      (script.mode !== undefined && !['javascript','actions'].includes(script.mode)) ||
+      (script.mode !== undefined && !['javascript','python','actions'].includes(script.mode)) ||
       (script.mode === 'actions' && !Array.isArray(script.actions)) ||
       !['json','text'].includes(script.inputFormat) || !Number.isFinite(script.timeoutMs) || script.timeoutMs < 0) return false;
-    try{if(script.actions!==undefined)validateActions(script.actions);}catch{return false;}
+    try{validateScriptLibraryFields(script);if(script.actions!==undefined)validateActions(script.actions);}catch{return false;}
     ids.add(script.id);
     return true;
   });

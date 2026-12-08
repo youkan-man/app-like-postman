@@ -78,6 +78,14 @@ def main():
                 page.evaluate('''async()=>{await document.fonts.ready;
                     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));}''')
 
+            def resize_viewport(width, height):
+                page.set_viewport_size({'width': width, 'height': height})
+                # Wait for the app's media-query handler before reading sidebar
+                # state; the browser viewport can change before aria-expanded.
+                page.wait_for_function('''width=>innerWidth===width&&
+                    matchMedia('(max-width:820px)').matches===(width<=820)&&
+                    document.querySelector('#navigation').getAttribute('role')===(width<=820?'dialog':'region')''', arg=width)
+
             def ready():
                 expect(page.locator('#connectionStatus')).to_contain_text('connected', timeout=15000)
                 expect(page.locator('#saveState')).not_to_have_text('ローカルデータを読込中…')
@@ -99,7 +107,7 @@ def main():
                 page.locator('#editor-tab-' + pane).click()
 
             def prepare(kind, width):
-                page.set_viewport_size({'width': width, 'height': 920 if width > 650 else 844})
+                resize_viewport(width, 920 if width > 650 else 844)
                 if kind == 'body':
                     request('body')
                     return page.get_by_label('Raw body', exact=True)
@@ -144,7 +152,7 @@ def main():
                     settle()
                     if resize:
                         area.evaluate('node=>window.__resizeScrollInput=node')
-                        page.set_viewport_size({'width': resize, 'height': 844})
+                        resize_viewport(resize, 844)
                         settle()
                         assert area.evaluate('node=>node===window.__resizeScrollInput'), 'Resize rebuilt the source editor'
                         area.scroll_into_view_if_needed()

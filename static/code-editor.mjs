@@ -328,7 +328,7 @@ export function createCodeEditor({value='',language='text',label='コード',onC
     }
     if(event.key==='F8'&&plain&&diagnostics.next(event.shiftKey?-1:1)){event.preventDefault();event.stopPropagation();return;}
     if(!readOnly&&(event.ctrlKey||event.metaKey)&&!event.altKey&&(event.key==='/'||event.code==='Slash')){
-      const plan=toggleLineCommentEdit(area.value,area.selectionStart,area.selectionEnd,{language});
+      const plan=toggleLineCommentEdit(area.value,area.selectionStart,area.selectionEnd,{language,tabSize:language==='python'?4:2});
       if(plan){event.preventDefault();event.stopPropagation();edit(plan);}return;
     }
     if(!readOnly&&event.altKey&&!event.ctrlKey&&!event.metaKey&&['ArrowUp','ArrowDown'].includes(event.key)){
@@ -340,11 +340,11 @@ export function createCodeEditor({value='',language='text',label='コード',onC
       if(plan){event.preventDefault();event.stopPropagation();history.breakGroup();invalidate();area.setSelectionRange(plan.selectionStart,plan.selectionEnd,plan.selectionDirection);lastSelection=selection();ensureCaretVisible();}return;
     }
     if(event.key==='Backspace'&&plain&&!event.shiftKey&&!readOnly){
-      const plan=smartBackspaceEdit(area.value,area.selectionStart,area.selectionEnd);
+      const plan=smartBackspaceEdit(area.value,area.selectionStart,area.selectionEnd,{tabSize:language==='python'?4:2});
       if(plan){event.preventDefault();event.stopPropagation();edit(plan);return;}
     }
     if(event.key==='Tab'&&plain&&!readOnly){
-      const plan=indentEdit(area.value,area.selectionStart,area.selectionEnd,{direction:event.shiftKey?'backward':'forward'});
+      const plan=indentEdit(area.value,area.selectionStart,area.selectionEnd,{direction:event.shiftKey?'backward':'forward',indent:language==='python'?'    ':'  ',tabSize:language==='python'?4:2});
       invalidate();
       if(plan){event.preventDefault();event.stopPropagation();edit(plan);}
       return;

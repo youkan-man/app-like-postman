@@ -24,6 +24,7 @@ import {ensureScripts} from './scripts.mjs';
 import {ensureRibbons} from './ribbons.mjs';
 import {createAssertionResults} from './no-code-editor.mjs';
 import {relationRunJson,relationRunJUnit} from './test-report.mjs';
+import {createResponsePreview} from './response-preview.mjs';
 
 const $ = id => document.getElementById(id);
 let workbench, studio, historyView, listSelection, selectedHistoryEntry = null;
@@ -1195,8 +1196,7 @@ function renderResponse() {
     if (result.body_encoding === 'base64') {root.append(emptyResponse('バイナリレスポンス', result.content_type)); return;}
     if (/text\/html|image\/svg\+xml/i.test(result.content_type)) {
       if(retainPreview)return;
-      const frame = element('iframe', 'preview-frame'); frame.setAttribute('sandbox', ''); frame.referrerPolicy = 'no-referrer'; frame.title = 'Response preview';
-      frame.srcdoc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'">` + result.body; root.append(frame);
+      const frame = createResponsePreview(result.body,{surface:root.closest('.response-panel')});root.append(frame);
       responsePreview={requestId,body:result.body,contentType:result.content_type,frame};
     } else root.append(codeView(responseText(result, 'pretty'), /json/i.test(result.content_type), search));
   } else root.append(codeView(responseText(result), responseView === 'pretty' && /json/i.test(result.content_type), search));

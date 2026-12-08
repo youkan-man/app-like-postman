@@ -29,3 +29,13 @@ export function remapNoCodeRequestReferences(workspace,update){
     }
   });
 }
+
+/** Resolve declarative library calls in live and restorable script versions. */
+export function remapNoCodeLibraryReferences(workspace,resolve){
+  visitNoCodeScripts(workspace,script=>{
+    for(const action of Array.isArray(script.actions)?script.actions:[]){
+      if(!record(action)||action.type!=='call'||typeof action.moduleRef!=='string'||!action.moduleRef)continue;
+      action.moduleRef=resolve(action.moduleRef,script);
+    }
+  });
+}

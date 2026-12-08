@@ -5,8 +5,9 @@ import {validRibbonWorkspace, listRibbonControls, resolveRibbon, resolveRibbonCo
 import {walkRelationSteps} from './relations.mjs';
 import {visitRequestRelations,validRelationDefinition,validRelationSteps} from './relation-requests.mjs';
 import {isPackedWorkspaceBundle, unpackWorkspaceBundle} from './workspace-codec.mjs';
-import {visitNoCodeScripts} from './no-code-references.mjs';
+import {visitNoCodeScripts,remapNoCodeLibraryReferences} from './no-code-references.mjs';
 import {validateActions} from './no-code-actions.mjs';
+import {validateScriptLibraryFields} from './script-libraries.mjs';
 export const BUNDLE_KIND = 'minipost.workspace';
 export const BUNDLE_VERSION = 1;
 const safeClone = value => clone(value ?? null);
@@ -47,8 +48,7 @@ function validScriptRevisionActions(map){
     for(const entry of entries){
       if(!record(entry))return false;
       for(const value of [entry.value,entry.before,entry.after])if(record(value)){
-        if(value.mode!==undefined&&!['actions','javascript'].includes(value.mode))return false;
-        try{if(value.mode==='actions'||value.actions!==undefined)validateActions(value.actions);}catch{return false;}
+        try{validateScriptLibraryFields(value);if(value.mode==='actions'||value.actions!==undefined)validateActions(value.actions);}catch{return false;}
       }
     }
   }
@@ -252,6 +252,12 @@ export function mergeWorkspace(into, source) {
     for (const key of ['beforeScriptId','afterScriptId']) if (request._minipost[key]) request._minipost[key] = remap(request._minipost[key]);
   };
   const imported = safeClone(source);
+  remapNoCodeLibraryReferences(imported,(reference,owner)=>{
+    const bound=source.scriptBindings?.[owner.bindingId],target=bound&&Object.hasOwn(bound,reference)?bound[reference]:reference;
+    const ids=(source.scripts||[]).filter(script=>script.id===target);
+    const matches=ids.length||bound&&Object.hasOwn(bound,reference)?ids:(source.scripts||[]).filter(script=>script.name===target);
+    return remap(matches.length===1?matches[0].id:`missing-library:${owner.bindingId||''}:${reference}`);
+  });
   const requestReferences=new Map(),requestAliases=new Map();
   function addRequest(reference,aliases){
     requestReferences.set(reference,reference);

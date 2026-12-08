@@ -97,12 +97,13 @@ export function createAssertionEditor({rules,onChange=()=>{},context,api}={}) {
   draw();root.refresh=draw;return root;
 }
 
-const ACTION_TYPES=[['assert','検証'],['set','値を設定'],['extract','値を抽出'],['requestEdit','送信内容を変更'],['responseEdit','レスポンスを変更'],['request','リクエストを送信'],['wait','待機']];
+const ACTION_TYPES=[['assert','検証'],['set','値を設定'],['extract','値を抽出'],['requestEdit','送信内容を変更'],['responseEdit','レスポンスを変更'],['request','リクエストを送信'],['call','関数を呼び出す'],['wait','待機']];
 export function newAction(type='assert') {
   const base={id:uid(),type,name:'',enabled:true};
   if(type==='assert')return {...base,assertions:[newAssertion()]};
   if(type==='wait')return {...base,delayMs:1000};
   if(type==='request')return {...base,requestRef:'',resultVariable:''};
+  if(type==='call')return {...base,moduleRef:'',functionName:'',arguments:[],resultVariable:''};
   const value={source:type==='extract'?'response':'literal',path:type==='extract'?'/body':'',value:'',valueType:'text',remove:false};
   if(type==='set'||type==='extract')return {...base,...value,target:'primary',key:'',missing:'error'};
   return {...base,...value,part:type==='requestEdit'?'header':'json',key:''};
@@ -127,6 +128,23 @@ export function createActionEditor({actions,onChange=()=>{},context,api}={}) {
       if(action.type==='assert')content.append(createAssertionEditor({rules:action.assertions,onChange:changed,context,api}));
       else if(action.type==='wait'){
         const delay=input(action.delayMs,`操作 ${index+1} の待機時間`,value=>{action.delayMs=Math.max(0,Number(value)||0);changed();});delay.type='number';delay.min='0';delay.max='2147483647';delay.step='1';content.append(field('待機時間 ms',delay));
+      }else if(action.type==='call'){
+        const definitions=typeof api?.scripts==='function'?api.scripts():api?.scripts||[];
+        const libraries=definitions.filter(script=>['function','module'].includes(script.kind));
+        const selected=libraries.find(script=>script.id===action.moduleRef);
+        const options=[['','関数・モジュールを選択'],...libraries.map(script=>[script.id,`${script.name} · ${script.kind==='function'?'関数':'モジュール'} · ${script.mode==='python'?'Python':'JavaScript'}`])];
+        if(action.moduleRef&&!selected)options.push([action.moduleRef,'見つからない関数・モジュール']);
+        content.append(field('呼び出し先',select(options,action.moduleRef,`操作 ${index+1} の関数・モジュール`,value=>{
+          action.moduleRef=value;const target=libraries.find(script=>script.id===value);action.functionName=target?.kind==='module'?target.entryPoint||'':'';
+          if(!action.arguments.length&&target?.kind==='function')action.arguments=(target.params||[]).map(()=>({source:'literal',path:'',value:'',valueType:'text'}));changed();draw();
+        }),'nc-grow'));
+        if(selected?.kind!=='function')content.append(field('モジュール内の関数名',input(action.functionName,`操作 ${index+1} の呼び出す関数名`,value=>{action.functionName=value;changed();})));
+        content.append(field('結果を保存する一次変数',input(action.resultVariable||'',`操作 ${index+1} の結果の変数名`,value=>{action.resultVariable=value;changed();})));
+        const args=node('div','nc-call-arguments');
+        for(const [at,argument]of action.arguments.entries()){
+          const line=node('div','nc-call-argument');line.append(node('span','nc-argument-label',selected?.params?.[at]||`引数 ${at+1}`),createValueEditor({value:argument,onChange:changed,context,api,label:`操作 ${index+1} の引数 ${at+1}`}),button('×',`操作 ${index+1} の引数 ${at+1} を削除`,()=>{action.arguments.splice(at,1);changed();draw();}));args.append(line);
+        }
+        args.append(button('引数を追加',`操作 ${index+1} の引数を追加`,()=>{action.arguments.push({source:'literal',path:'',value:'',valueType:'text'});changed();draw();}));content.append(args);
       }else if(action.type==='request'){
         const requests=typeof api?.requests==='function'?api.requests():api?.requests||[];
         const options=[['','リクエストを選択'],...requests.map(request=>[request.id,request.path||request.name||request.id])];
@@ -153,9 +171,25 @@ export function createActionEditor({actions,onChange=()=>{},context,api}={}) {
 }
 
 export function createAssertionResults(assertions=[]) {
-  const root=node('div','nc-assertion-results'),heading=node('div','nc-results-heading'),passed=assertions.filter(row=>row.passed).length;
-  heading.append(node('strong','',`検証 ${passed} / ${assertions.length} 件成功`));root.append(heading);root.hidden=!assertions.length;
+  const root=node('div','nc-assertion-results'),heading=node('div','nc-results-heading'),summary=node('strong');
+  heading.append(summary);root.append(heading);
   const scroll=node('div','nc-table-scroll'),table=node('table','nc-result-table'),head=node('thead'),header=node('tr');
   for(const label of ['結果','検証','期待値','実際の値'])header.append(node('th','',label));head.append(header);table.append(head);
-  const body=node('tbody');for(const check of assertions){const row=node('tr');row.dataset.passed=String(check.passed);row.append(node('td','nc-result-state',check.passed?'成功':'失敗'),node('td','',check.name||check.path||'検証'),node('td','nc-result-value',display(check.expected)),node('td','nc-result-value',check.error||(!check.actualPresent?'値がありません':display(check.actual))));body.append(row);}table.append(body);scroll.append(table);root.append(scroll);return root;
+  const body=node('tbody');table.append(body);scroll.append(table);root.append(scroll);
+  // Streaming logs and assertions must keep the browser's native wheel target,
+  // its horizontal offset, and the reader's text selection alive.
+  root.updateAssertions=checks=>{
+    root.hidden=!checks.length;
+    const title=`検証 ${checks.filter(row=>row.passed).length} / ${checks.length} 件成功`;
+    if(summary.textContent!==title)summary.textContent=title;
+    for(let i=0;i<checks.length;i++){
+      const check=checks[i];let row=body.children[i];
+      if(!row){row=node('tr');row.append(node('td','nc-result-state'),node('td'),node('td','nc-result-value'),node('td','nc-result-value'));body.append(row);}
+      const passed=String(check.passed);if(row.dataset.passed!==passed)row.dataset.passed=passed;
+      const values=[check.passed?'成功':'失敗',check.name||check.path||'検証',display(check.expected),check.error||(!check.actualPresent?'値がありません':display(check.actual))];
+      for(let column=0;column<values.length;column++)if(row.children[column].textContent!==values[column])row.children[column].textContent=values[column];
+    }
+    while(body.children.length>checks.length)body.lastElementChild.remove();
+  };
+  root.updateAssertions(assertions);return root;
 }

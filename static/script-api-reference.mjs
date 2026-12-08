@@ -48,10 +48,21 @@ export const SCRIPT_API_SECTIONS = [
   ]},
   {id:'scripts',title:'保存スクリプト・リレーション',entries:[
     ['scripts.list() / get(ref, path?) / set(ref, path, value) / set(ref, snapshot)','保存したコード・入力・制限時間を同じ対象とパスで読み書きします。例: scripts.get("Prepare", "source")、scripts.set("Prepare", "source", code)。minipost.scriptsも同じAPIです。'],
-    ['scripts.create(spec?) / update(ref, patch) / delete(ref)','スクリプトを追加・変更・削除します。createにはname・source・input・inputFormat・timeoutMsを指定できます。'],
+    ['scripts.create(spec?) / update(ref, patch) / delete(ref)','スクリプトを追加・変更・削除します。name・source・input・inputFormat・timeoutMs、mode（javascript/python/actions）、kind（script/function/module）、params・entryPointを指定できます。'],
     ['await scripts.run(idOrName, input?)','別の保存スクリプトへ入力を渡し、戻り値を受け取ります。省略すると保存した入力。同名はIDで指定します。'],
     ['minipost.relations.list / get / set / create / update / delete','リレーション形式のリクエストを作成・編集します。createのparentで保存先を選べます。stepsにrequest・repeat・forEach・while・if・wait・script・break・continueを設定できます。pm.relationsも同じAPIです。'],
     ['await minipost.relations.run(reference, {environmentId?})','保存したリレーションを実行し、状態・実行記録を受け取ります。']
+  ]},
+  {id:'libraries',title:'関数・モジュール・Python',entries:[
+    ['await functions.call(idOrName, ...args)','保存した関数へ位置引数を渡して結果を受け取ります。JavaScriptとPythonを相互に呼び出せます。minipost.functions・pm.functionsも同じAPIです。'],
+    ['functions.list() / modules.list()','関数・モジュールのID、名前、言語、引数名の一覧を取得します。'],
+    ['await modules.import(idOrName)','公開関数を持つ名前空間を取得します。同じ実行内では初期化結果を共有します。循環した読み込みはエラーです。'],
+    ['await modules.call(idOrName, functionName, ...args)','モジュールの公開関数を直接呼び出します。minipost.modules・pm.modulesも同じAPIです。'],
+    ['exports.name / module.exports','JavaScriptモジュールの公開関数を登録します。例: exports.double = value => value * 2。'],
+    ['Python: def / async def','Pythonモジュール自身の公開関数を定義します。_で始まる名前は非公開です。通常のスクリプト・関数は本文にawaitとreturnを使えます。'],
+    ['Python: await modules.import_module / load / import_','Pythonではimportが予約語のため、これらの名前でモジュールの名前空間を取得します。'],
+    ['Python: print / pm.test / vars / store / minipost','同じ実行ログ・検証・変数・JSONデータ・リクエストAPIを利用できます。引数と結果は辞書・リスト・数値・真偽値・None・文字列を渡せます。'],
+    ['操作: 関数を呼び出す','画面で関数・モジュール、型付き引数、結果の変数を選び、コードを書かずに再利用します。']
   ]},
   {id:'variables',title:'変数・共有データ',entries:[
     ['vars.get / has / set / unset / list / clear / toObject','一次変数を操作します。pm.variables・minipost.variablesも同じAPIです。'],

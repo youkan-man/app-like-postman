@@ -14,13 +14,13 @@ import hashlib,json,os,pathlib,urllib.request
 root=pathlib.Path.cwd()
 with urllib.request.urlopen(os.environ['MINIPOST_REMOTE_URL']+'/__relay_test_identity',timeout=8) as response:
     identity=json.load(response)
-paths=[root/'app.py',root/'network.py',root/'url_codec.py',root/'upload_stream.py',root/'workspace_codec.py',*sorted((root/'static').iterdir())]
+paths=[root/'app.py',root/'network.py',root/'url_codec.py',root/'upload_stream.py',root/'workspace_codec.py',*sorted((root/'static').rglob('*'))]
 expected={str(path.relative_to(root)):hashlib.sha256(path.read_bytes()).hexdigest() for path in paths if path.is_file()}
 assert identity.get('instance') and identity.get('files')==expected,'App process source differs from browser checkout'
-for path in sorted((root/'static').iterdir()):
+for path in sorted((root/'static').rglob('*')):
     if path.is_file():
-        with urllib.request.urlopen(os.environ['MINIPOST_REMOTE_URL']+'/'+path.name,timeout=8) as response:
-            assert hashlib.sha256(response.read()).hexdigest()==expected['static/'+path.name],path.name
+        with urllib.request.urlopen(os.environ['MINIPOST_REMOTE_URL']+'/assets/'+str(path.relative_to(root/'static')),timeout=8) as response:
+            assert hashlib.sha256(response.read()).hexdigest()==expected[str(path.relative_to(root))],str(path.relative_to(root))
 (root/'.local_relay/output/source-identity.json').write_text(json.dumps(identity,indent=2))
 print('PASS process identity and every served static asset match the pinned source')
 PY
@@ -38,6 +38,8 @@ run_ui_suite() {
     tail -80 ".local_relay/output/${log}" >&2
   fi
 }
+run_ui_suite ui_python_runtime two-vm-python-runtime.log
+run_ui_suite ui_script_libraries two-vm-script-libraries.log
 run_ui_suite ui_no_code_testing two-vm-no-code-testing.log
 run_ui_suite ui_ribbons two-vm-ribbons.log
 run_ui_suite ui_script_workspace_api two-vm-script-workspace-api.log
@@ -48,6 +50,8 @@ run_ui_suite ui_standalone_scripts two-vm-standalone-scripts.log
 run_ui_suite ui_layout two-vm-layout.log
 run_ui_suite ui_wheel_scroll two-vm-wheel-scroll.log
 run_ui_suite ui_scroll_sync two-vm-scroll-sync.log
+run_ui_suite ui_live_scroll two-vm-live-scroll.log
+run_ui_suite ui_preview_scroll two-vm-preview-scroll.log
 run_ui_suite ui_asset_update two-vm-asset-update.log
 run_ui_suite ui_sent_values two-vm-sent-values.log
 run_ui_suite ui_draft_lifecycle two-vm-draft-lifecycle.log
@@ -77,6 +81,11 @@ workspace_api=json.loads((root/'script-workspace-api/results.json').read_text())
 intelligence=json.loads((root/'script-intelligence/results.json').read_text())
 response_scripts=json.loads((root/'script-response/results.json').read_text())
 no_code=json.loads((root/'no-code-testing/results.json').read_text())
+python_runtime=json.loads((root/'python-runtime/checks.json').read_text())
+assert python_runtime['checks'] and python_runtime['inline'] is False and not python_runtime['page_errors']
+script_libraries=json.loads((root/'script-libraries/results.json').read_text())
+assert script_libraries['ok'] and script_libraries['mode']=='native Chromium HTTP'
+assert not any(script_libraries[key] for key in ['page_errors','native_dialogs','crashes'])
 assert no_code['ok'] and no_code['mode']=='native Chromium HTTP'
 assert not no_code['page_errors'] and not no_code['native_dialogs']
 ribbons=json.loads((root/'ribbons/results.json').read_text())
@@ -104,6 +113,12 @@ assert all(case['ok'] for case in wheel['cases']) and not wheel['page_errors'] a
 scroll_sync=json.loads((root/'scroll-sync/results.json').read_text())
 assert scroll_sync['ok'] and scroll_sync['mode']=='native Chromium HTTP wheel' and scroll_sync['cases']
 assert all(case['ok'] for case in scroll_sync['cases']) and not scroll_sync['page_errors'] and not scroll_sync['dialogs']
+live_scroll=json.loads((root/'live-scroll/results.json').read_text())
+assert live_scroll['ok'] and live_scroll['mode']=='native Chromium HTTP wheel' and live_scroll['checks']
+assert not live_scroll['page_errors'] and not live_scroll['native_dialogs']
+preview_scroll=json.loads((root/'preview-scroll/results.json').read_text())
+assert preview_scroll['ok'] and preview_scroll['mode']=='native Chromium HTTP wheel' and preview_scroll['checks']
+assert not any(preview_scroll[key] for key in ['page_errors','native_dialogs','unexpected_requests'])
 asset_update=json.loads((root/'asset-update/results.json').read_text())
 assert asset_update['ok'] and asset_update['mode']=='native Chromium HTTP'
 assert not any(asset_update[key] for key in ['page_errors','native_dialogs','crashes'])
@@ -139,6 +154,10 @@ summary['wheel_scroll_checks']=len(wheel['cases'])
 summary['screenshots']+=len(wheel['screenshots'])
 summary['scroll_sync_checks']=len(scroll_sync['cases'])
 summary['screenshots']+=len(scroll_sync['screenshots'])
+summary['live_scroll_checks']=len(live_scroll['checks'])
+summary['screenshots']+=len(live_scroll['screenshots'])
+summary['preview_scroll_checks']=len(preview_scroll['checks'])
+summary['screenshots']+=len(preview_scroll['screenshots'])
 summary['standalone_script_checks']=len(standalone['checks'])
 summary['screenshots']+=len(standalone['screenshots'])
 summary['script_intelligence_checks']=len(intelligence['checks'])
@@ -153,6 +172,9 @@ summary['relation_request_checks']=len(relation_requests['checks'])
 summary['screenshots']+=len(relation_requests['screenshots'])
 summary['no_code_checks']=len(no_code['checks'])
 summary['screenshots']+=len(no_code['screenshots'])
+summary['python_runtime_checks']=len(python_runtime['checks'])
+summary['script_library_checks']=len(script_libraries['checks'])
+summary['screenshots']+=len(script_libraries['screenshots'])
 (root/'two-vm-summary.json').write_text(json.dumps(summary,indent=2))
 print(json.dumps(summary,indent=2))
 PY
