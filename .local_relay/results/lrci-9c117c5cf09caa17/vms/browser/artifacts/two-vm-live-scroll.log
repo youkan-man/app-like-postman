@@ -1,0 +1,10 @@
+PASS 1100px: native wheel moves visible assertion values in both axes and retains their scroller across incoming results
+PASS 1100px: precise upward wheel leaves live-log tail following and preserves the reading position
+PASS 1100px: incoming assertion rows preserve the log pane and visible word position
+PASS 1100px: streaming logs preserve native text selection and the visible reading position
+PASS 1100px: wheel reaches the live-log bottom, resumes following, and the script remains stoppable
+PASS 390px: native wheel moves visible assertion values in both axes and retains their scroller across incoming results
+PASS 390px: precise upward wheel leaves live-log tail following and preserves the reading position
+PASS 390px: incoming assertion rows preserve the log pane and visible word position
+PASS 390px: streaming logs preserve native text selection and the visible reading position
+PASS 390px: wheel reaches the live-log bottom, resumes following, and the script remains stoppable
