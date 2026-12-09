@@ -1,0 +1,185 @@
+{
+  "ok": true,
+  "mode": "native Chromium HTTP",
+  "page_errors": [],
+  "native_dialogs": [],
+  "completed": true,
+  "transport": "native-http",
+  "checks": [
+    "a saved no-code script executes form-built typed assignments and multiple checks in the real isolated Worker",
+    "a no-code script records every failed/passed check and rolls back its pending shared-data change on assertion failure",
+    "an action script selected as an HTTP after-hook runs and exposes typed expected/actual values in the response test tab",
+    "the UI creates request, extraction and typed assertion steps; a real response element selects the token path",
+    "CSV imports editable cases, preserves case names and downloads the configured variable table",
+    "both success and expected 401 cases pass using extracted Bearer tokens; temporary case variables restore exact duplicate/inactive rows",
+    "the same saved no-code script executes inside both relation cases and contributes its typed assertions to the combined report",
+    "steps, typed assertions and CSV case data persist and execute after a full browser reload",
+    "an intentionally wrong JSON expectation records failure while later conditions and the other case retain their verdicts",
+    "JSON and JUnit downloads preserve the observed failed check, expectation and actual value without another API execution",
+    "1440, 390 and 320px layouts keep execution/data controls visible and confine wide tables to their own scrolling areas",
+    "Stop cancels a pending case before HTTP and restores temporary values, duplicate rows and disabled flags"
+  ],
+  "screenshots": [
+    "script-actions-desktop.png",
+    "script-failure-desktop.png",
+    "script-actions-390.png",
+    "script-actions-320.png",
+    "http-hook-checks-desktop.png",
+    "http-hook-log-desktop.png",
+    "http-hook-checks-390.png",
+    "http-hook-log-390.png",
+    "test-data-desktop.png",
+    "test-results-desktop.png",
+    "failed-expectation-desktop.png",
+    "test-results-1440.png",
+    "test-data-1440.png",
+    "test-results-390.png",
+    "test-data-390.png",
+    "test-results-320.png",
+    "test-data-320.png",
+    "cancelled-case-desktop.png"
+  ],
+  "errors": [],
+  "dialogs": [],
+  "metrics": [
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "editorWidth": 1175,
+      "responseWidth": 1175
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "editorWidth": 390,
+      "responseWidth": 390
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "editorWidth": 320,
+      "responseWidth": 320
+    }
+  ],
+  "received": [
+    {
+      "method": "POST",
+      "path": "/login",
+      "query": {
+        "mode": [
+          "outside-run"
+        ]
+      },
+      "authorization": null,
+      "body": ""
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "query": {
+        "mode": [
+          "valid"
+        ]
+      },
+      "authorization": null,
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "path": "/account",
+      "query": {},
+      "authorization": "Bearer valid-token",
+      "body": ""
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "query": {
+        "mode": [
+          "expired"
+        ]
+      },
+      "authorization": null,
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "path": "/account",
+      "query": {},
+      "authorization": "Bearer expired-token",
+      "body": ""
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "query": {
+        "mode": [
+          "valid"
+        ]
+      },
+      "authorization": null,
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "path": "/account",
+      "query": {},
+      "authorization": "Bearer valid-token",
+      "body": ""
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "query": {
+        "mode": [
+          "expired"
+        ]
+      },
+      "authorization": null,
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "path": "/account",
+      "query": {},
+      "authorization": "Bearer expired-token",
+      "body": ""
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "query": {
+        "mode": [
+          "valid"
+        ]
+      },
+      "authorization": null,
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "path": "/account",
+      "query": {},
+      "authorization": "Bearer valid-token",
+      "body": ""
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "query": {
+        "mode": [
+          "expired"
+        ]
+      },
+      "authorization": null,
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "path": "/account",
+      "query": {},
+      "authorization": "Bearer expired-token",
+      "body": ""
+    }
+  ]
+}

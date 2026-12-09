@@ -1,0 +1,15 @@
+PASS Document preview: response scripts/events, refresh, links, forms and remote resources stay blocked in an opaque document
+PASS Document preview: the scroll bridge rejects wrong source and wrong channel messages
+PASS Document preview 1440px: native toolbar wheel moves actual in-frame glyphs in both axes
+PASS Document preview 1440px: preview re-selection retains its document and direct in-frame native wheel still works
+PASS Document preview 390px: native toolbar wheel moves actual in-frame glyphs in both axes
+PASS Document preview 390px: preview re-selection retains its document and direct in-frame native wheel still works
+PASS Nested preview: response scripts/events, refresh, links, forms and remote resources stay blocked in an opaque document
+PASS Nested preview: the scroll bridge rejects wrong source and wrong channel messages
+PASS Nested preview 1440px: native toolbar wheel moves actual in-frame glyphs in both axes
+PASS Nested preview 1440px: preview re-selection retains its document and direct in-frame native wheel still works
+PASS Nested preview 390px: native toolbar wheel moves actual in-frame glyphs in both axes
+PASS Nested preview 390px: preview re-selection retains its document and direct in-frame native wheel still works
+PASS Named document/form controls cannot replace the bridge DOM methods or trap ancestor traversal; native wheel moves actual nested glyphs
+PASS Clobbered link targets, native middle-click, SVG links and SVG href animations cannot navigate or request remote resources
+PASS A preview appended and removed in the same task releases its parent listener

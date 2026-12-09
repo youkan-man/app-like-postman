@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "completed": true,
+  "mode": "native Chromium HTTP",
+  "checks": [
+    "native manual-name refresh preserves focus, caret and current arguments; superseded blur commits cannot overwrite a newer member choice",
+    "standalone named fields preserve 0, false, null, literal braces and nested negative zero without rewriting input on view",
+    "invalid numeric and JSON field drafts block button, keyboard and menu execution without replacing the persisted valid input",
+    "raw positional and named-object input remains available; malformed JSON survives mode changes and reload and never executes stale arguments",
+    "module public member selection keeps omitted defaults omitted, adds/removes explicit values and lists exports without discarding input",
+    "Python modules use the same typed argument fields and visible elapsed time without horizontal page overflow at 390 and 320 pixels",
+    "existing omitted relation arguments remain untouched; creating a new callable initializes required fields, links it and returns to execute the edited arguments"
+  ],
+  "screenshots": [
+    "named-function-desktop.png",
+    "named-python-390.png",
+    "named-python-320.png",
+    "created-function-returned-to-caller.png"
+  ],
+  "page_errors": [],
+  "native_dialogs": [],
+  "crashes": []
+}

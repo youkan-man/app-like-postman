@@ -1,0 +1,209 @@
+{
+  "ok": true,
+  "completed": true,
+  "mode": "native Chromium HTTP",
+  "checks": [
+    "folder APIs become an ordered saved test through the bulk builder and a visible typed assertion",
+    "two selected environments and two selected CSV rows execute four independent cases while steps share their own extracted values",
+    "environment and case filters intersect correctly and the failed case retains its own raw request, response and headers after later cases",
+    "after reload an immutable historical failure reruns only its exact environment/case pair with the latest edited data",
+    "GUI-configured retry recovers from a real 503 and retains each attempt without counting recovered checks as final failures",
+    "the downloaded HTML report opens offline with both HTTP attempts, escaped response markup and no network requests",
+    "GUI polling waits for a real completion condition while native wheel position, selected text and the chosen attempt survive live updates",
+    "Stop interrupts polling backoff, sends no later attempt and retains the response already received",
+    "saved evidence defaults to the raw received response, exposes hook-transformed output separately and explicitly marks bounded body capture"
+  ],
+  "screenshots": [
+    "matrix-plan-desktop.png",
+    "matrix-results-desktop.png",
+    "failed-case-evidence-desktop.png",
+    "failed-case-evidence-390.png",
+    "failed-case-evidence-320.png",
+    "retry-attempts-desktop.png",
+    "offline-report-desktop.png",
+    "poll-attempts-desktop.png",
+    "matrix-results-390.png",
+    "matrix-results-320.png"
+  ],
+  "page_errors": [],
+  "native_dialogs": [],
+  "crashes": [],
+  "received": [
+    {
+      "path": "/seed",
+      "body": {
+        "case": "A",
+        "env": "stage",
+        "carry": "baseline"
+      },
+      "raw": "{\"case\":\"A\",\"env\":\"stage\",\"carry\":\"baseline\"}",
+      "attempt": 1,
+      "header": "stage/A"
+    },
+    {
+      "path": "/verify",
+      "body": {
+        "case": "A",
+        "env": "stage",
+        "expected": "ok",
+        "flowToken": "stage-A-token",
+        "carry": "A"
+      },
+      "raw": "{\"case\":\"A\",\"env\":\"stage\",\"expected\":\"ok\",\"flowToken\":\"stage-A-token\",\"carry\":\"A\"}",
+      "attempt": 1,
+      "header": "stage/A"
+    },
+    {
+      "path": "/seed",
+      "body": {
+        "case": "B",
+        "env": "stage",
+        "carry": "baseline"
+      },
+      "raw": "{\"case\":\"B\",\"env\":\"stage\",\"carry\":\"baseline\"}",
+      "attempt": 2,
+      "header": "stage/B"
+    },
+    {
+      "path": "/verify",
+      "body": {
+        "case": "B",
+        "env": "stage",
+        "expected": "bad",
+        "flowToken": "stage-B-token",
+        "carry": "B"
+      },
+      "raw": "{\"case\":\"B\",\"env\":\"stage\",\"expected\":\"bad\",\"flowToken\":\"stage-B-token\",\"carry\":\"B\"}",
+      "attempt": 2,
+      "header": "stage/B"
+    },
+    {
+      "path": "/seed",
+      "body": {
+        "case": "A",
+        "env": "qa",
+        "carry": "baseline"
+      },
+      "raw": "{\"case\":\"A\",\"env\":\"qa\",\"carry\":\"baseline\"}",
+      "attempt": 3,
+      "header": "qa/A"
+    },
+    {
+      "path": "/verify",
+      "body": {
+        "case": "A",
+        "env": "qa",
+        "expected": "ok",
+        "flowToken": "qa-A-token",
+        "carry": "A"
+      },
+      "raw": "{\"case\":\"A\",\"env\":\"qa\",\"expected\":\"ok\",\"flowToken\":\"qa-A-token\",\"carry\":\"A\"}",
+      "attempt": 3,
+      "header": "qa/A"
+    },
+    {
+      "path": "/seed",
+      "body": {
+        "case": "B",
+        "env": "qa",
+        "carry": "baseline"
+      },
+      "raw": "{\"case\":\"B\",\"env\":\"qa\",\"carry\":\"baseline\"}",
+      "attempt": 4,
+      "header": "qa/B"
+    },
+    {
+      "path": "/verify",
+      "body": {
+        "case": "B",
+        "env": "qa",
+        "expected": "bad",
+        "flowToken": "qa-B-token",
+        "carry": "B"
+      },
+      "raw": "{\"case\":\"B\",\"env\":\"qa\",\"expected\":\"bad\",\"flowToken\":\"qa-B-token\",\"carry\":\"B\"}",
+      "attempt": 4,
+      "header": "qa/B"
+    },
+    {
+      "path": "/seed",
+      "body": {
+        "case": "B",
+        "env": "stage",
+        "carry": "baseline"
+      },
+      "raw": "{\"case\":\"B\",\"env\":\"stage\",\"carry\":\"baseline\"}",
+      "attempt": 5,
+      "header": "stage/B"
+    },
+    {
+      "path": "/verify",
+      "body": {
+        "case": "B",
+        "env": "stage",
+        "expected": "ok",
+        "flowToken": "stage-B-token",
+        "carry": "B"
+      },
+      "raw": "{\"case\":\"B\",\"env\":\"stage\",\"expected\":\"ok\",\"flowToken\":\"stage-B-token\",\"carry\":\"B\"}",
+      "attempt": 5,
+      "header": "stage/B"
+    },
+    {
+      "path": "/flaky",
+      "body": {},
+      "raw": "",
+      "attempt": 1,
+      "header": "diagnostic"
+    },
+    {
+      "path": "/flaky",
+      "body": {},
+      "raw": "",
+      "attempt": 2,
+      "header": "diagnostic"
+    },
+    {
+      "path": "/poll",
+      "body": {},
+      "raw": "",
+      "attempt": 1,
+      "header": "diagnostic"
+    },
+    {
+      "path": "/poll",
+      "body": {},
+      "raw": "",
+      "attempt": 2,
+      "header": "diagnostic"
+    },
+    {
+      "path": "/poll",
+      "body": {},
+      "raw": "",
+      "attempt": 3,
+      "header": "diagnostic"
+    },
+    {
+      "path": "/never",
+      "body": {},
+      "raw": "",
+      "attempt": 1,
+      "header": "diagnostic"
+    },
+    {
+      "path": "/mutated",
+      "body": {},
+      "raw": "",
+      "attempt": 1,
+      "header": "diagnostic"
+    },
+    {
+      "path": "/large",
+      "body": {},
+      "raw": "",
+      "attempt": 1,
+      "header": "diagnostic"
+    }
+  ]
+}
