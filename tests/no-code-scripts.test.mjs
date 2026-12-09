@@ -1,4 +1,4 @@
-import {loadPythonRuntime,createPythonExecutor} from '../static/python-runtime.mjs';
+import {loadPythonRuntime,createPythonExecutor,snapshotPythonRuntime} from '../static/python-runtime.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
@@ -223,7 +223,7 @@ test('browser host call-result and serialized Worker preserve nested assertion f
     body:{append(frame){queueMicrotask(()=>{for(const listener of [...listeners])listener({source:frame.contentWindow,data:{ready:true}});});}}
   };
   const source=await readFile(new URL('../static/script-runner.mjs',import.meta.url),'utf8');
-  module=Function('scriptExecutorSource','loadPythonRuntime','createPythonExecutor','document','window','crypto',source.replace(/^import .*;$/gm,'').replace('export function runScript','function runScript')+'\nreturn {runScript,workerSource};')(scriptExecutorSource,loadPythonRuntime,createPythonExecutor,document,browser,webcrypto);
+  module=Function('scriptExecutorSource','loadPythonRuntime','createPythonExecutor','snapshotPythonRuntime','document','window','crypto',source.replace(/^import .*;$/gm,'').replace(/export function /g,'function ')+'\nreturn {runScript,workerSource};')(scriptExecutorSource,loadPythonRuntime,createPythonExecutor,snapshotPythonRuntime,document,browser,webcrypto);
   const context=makeScriptContext(state.workspace,state.primary,{scriptId:'sequence',input:{ready:true}}),seen=[];
   await assert.rejects(module.runScript('',context,{timeoutMs:2000,onCall:state.host,onAssertion:row=>seen.push(row)}),error=>{
     assert.equal(error.name,'Error',error.message);assert.ok(Array.isArray(error.assertions),`relation failure must retain its assertion results: ${error.message}`);

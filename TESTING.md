@@ -88,6 +88,14 @@ Docker試験は同梱Composeを使い、試験用のコンテナ名・公開ポ�
 
 `MINIPOST_INLINE_TEST=1` は明示的なDOM用テストダブルです。HTML・モジュールをabout:blankへ渡し、ストレージとHTTPを注入するため、ブラウザネットワークのE2E保証には使用しません。GitHub Actionsの検証ではこのモードを使用せず、実HTTPで実行します。アプリ本体の動作やブラウザポリシーは変更しません。
 
+## 関数の引数入力とPython起動性能
+
+`tests/ui_script_arguments.py` は単体実行の名前付き引数、JSON／テキストとの切替、既定値の省略、数値・真偽値・null・文字列の波括弧、無効な入力の実行防止、公開一覧、リレーションからの作成・定義編集・呼び出し元への復帰を実HTTPのChromiumで確認します。デスクトップ・390px・320pxの画像と結果を `script-arguments/` に保存します。
+
+`tests/ui_script_performance.py` は実際のCPython Workerを使い、初回準備と連続実行の時間を測定します。繰り返し実行の中央値を同じ環境での初回準備時間と比較し、固定のミリ秒値には依存しません。実行ごとのグローバル変数・組み込み・モジュール・ファイル状態の分離、既定の乱数の独立性、明示したシードの再現性、停止、タイムアウト、初期化中の取消、同時実行、準備済みWorkerの数も検証します。`script-performance/results.json` に計測値と必須チェックを記録します。
+
+両スイートはGitHub ActionsとLocal Relayの必須ゲートです。最終集計は完了フラグ・実HTTPモード・非空チェック・ブラウザーエラー／ダイアログ／クラッシュがないことを要求します。`tests/python-assets.test.mjs` は初期化ファイルの読み込み共有、ハッシュ検証、片方の取消が他方を壊さないことを検証します。
+
 ## ブラウザ保存・復元
 
 `node --test tests/storage.test.mjs` は保存層の分離試験です。`python tests/ui_storage.py` は通常HTTPオリジン上のChromiumで、旧localStorage移行、12 MiBデータのインポートと圧縮保存、localStorage書込の全面失敗、明示サーバー保存／復元、再読込、トランザクション中断を検証します。後者はモックIndexedDBやinlineモードを使いません。CIのbrowserジョブで実行し、`storage/` に結果と画面を保存します。

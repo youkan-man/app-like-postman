@@ -40,6 +40,8 @@ run_ui_suite() {
 }
 run_ui_suite ui_python_runtime two-vm-python-runtime.log
 run_ui_suite ui_script_libraries two-vm-script-libraries.log
+run_ui_suite ui_script_arguments two-vm-script-arguments.log
+run_ui_suite ui_script_performance two-vm-script-performance.log
 run_ui_suite ui_no_code_testing two-vm-no-code-testing.log
 run_ui_suite ui_api_test_workflow two-vm-api-test-workflow.log
 run_ui_suite ui_ribbons two-vm-ribbons.log
@@ -87,6 +89,12 @@ assert api_workflow['ok'] and api_workflow['checks'] and api_workflow['mode']=='
 assert not any(api_workflow[key] for key in ['page_errors','native_dialogs','crashes'])
 python_runtime=json.loads((root/'python-runtime/checks.json').read_text())
 assert python_runtime['checks'] and python_runtime['inline'] is False and not python_runtime['page_errors']
+script_arguments=json.loads((root/'script-arguments/results.json').read_text())
+script_performance=json.loads((root/'script-performance/results.json').read_text())
+for result in [script_arguments,script_performance]:
+    assert result['ok'] and result['completed'] and result['checks'] and result['mode']=='native Chromium HTTP'
+    assert not any(result[key] for key in ['page_errors','native_dialogs','crashes'])
+assert script_performance['measurements']
 script_libraries=json.loads((root/'script-libraries/results.json').read_text())
 assert script_libraries['ok'] and script_libraries['mode']=='native Chromium HTTP'
 assert not any(script_libraries[key] for key in ['page_errors','native_dialogs','crashes'])
@@ -179,6 +187,10 @@ summary['screenshots']+=len(no_code['screenshots'])
 summary['api_test_workflow_checks']=len(api_workflow['checks'])
 summary['screenshots']+=len(api_workflow['screenshots'])
 summary['python_runtime_checks']=len(python_runtime['checks'])
+summary['script_arguments_checks']=len(script_arguments['checks'])
+summary['script_performance_checks']=len(script_performance['checks'])
+summary['script_performance_measurements']=script_performance['measurements']
+summary['screenshots']+=len(script_arguments['screenshots'])+len(script_performance['screenshots'])
 summary['script_library_checks']=len(script_libraries['checks'])
 summary['screenshots']+=len(script_libraries['screenshots'])
 (root/'two-vm-summary.json').write_text(json.dumps(summary,indent=2))

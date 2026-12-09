@@ -9,22 +9,47 @@ const files = {
   'python_stdlib.zip':['2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28',2545550],
   'pyodide-lock.json':['5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010',119077]
 };
-let cached;
+let cached,loading;
+
+function waitForAssets(promise,signal){
+  signal?.throwIfAborted();
+  if(!signal)return promise;
+  return new Promise((resolve,reject)=>{
+    const abort=()=>{signal.removeEventListener('abort',abort);reject(signal.reason||new DOMException('スクリプトを停止しました。','AbortError'));};
+    signal.addEventListener('abort',abort,{once:true});
+    promise.then(value=>{signal.removeEventListener('abort',abort);signal.aborted?abort():resolve(value);},error=>{signal.removeEventListener('abort',abort);reject(error);});
+  });
+}
 
 export async function loadPythonAssets({signal}={}) {
   signal?.throwIfAborted();
   if(cached)return cached;
-  const hash=createScriptTools({signal}).crypto.hash;
-  const entries=await Promise.all(Object.entries(files).map(async([name,[expected,size]])=>{
-    const response=await fetch(new URL(`vendor-pyodide/${name}`,import.meta.url),{signal,credentials:'same-origin'});
-    if(!response.ok)throw new Error(`Python 実行ファイルを読み込めません: ${name} (${response.status})`);
-    const data=await response.arrayBuffer();
-    if(data.byteLength!==size||await hash(new Uint8Array(data))!==expected)throw new Error(`Python 実行ファイルの検証に失敗しました: ${name}`);
-    return [name,data];
-  }));
-  signal?.throwIfAborted();
-  cached={version:PYTHON_RUNTIME_VERSION,files:Object.fromEntries(entries)};
-  return cached;
+  // A cancelled execution stops waiting immediately, without cancelling the
+  // shared, verified asset read needed by another execution or editor warmup.
+  if(!loading)loading=(async()=>{
+    const hash=createScriptTools().crypto.hash;
+    const entries=await Promise.all(Object.entries(files).map(async([name,[expected,size]])=>{
+      const response=await fetch(new URL(`vendor-pyodide/${name}`,import.meta.url),{credentials:'same-origin'});
+      if(!response.ok)throw new Error(`Python 実行ファイルを読み込めません: ${name} (${response.status})`);
+      const data=await response.arrayBuffer();
+      if(data.byteLength!==size||await hash(new Uint8Array(data))!==expected)throw new Error(`Python 実行ファイルの検証に失敗しました: ${name}`);
+      return [name,data];
+    }));
+    return cached={version:PYTHON_RUNTIME_VERSION,files:Object.fromEntries(entries)};
+  })().finally(()=>{loading=undefined;});
+  return waitForAssets(loading,signal);
+}
+
+/** Called only by a boot-only Worker, before it receives any user source/data.
+ * The private snapshot API is pinned to the bundled, hash-checked 314.0.8 build.
+ * No user packages, Python globals, file writes or JavaScript proxies are cached.
+ */
+export function snapshotPythonRuntime(runtime){
+  const config=runtime?._api?.config;
+  if(runtime?.version!=='314.0.8'||!config||typeof runtime.makeMemorySnapshot!=='function')return null;
+  const prior=config._makeSnapshot;
+  try{config._makeSnapshot=true;return runtime.makeMemorySnapshot();}
+  finally{config._makeSnapshot=prior;}
 }
 
 /** Self-contained: serialized into the network-denied opaque-origin Worker. */
@@ -57,9 +82,23 @@ export async function loadPythonRuntime(assets) {
       import(objectURL('pyodide.mjs','text/javascript')),
       import(objectURL('pyodide.asm.mjs','text/javascript'))
     ]);
-    const runtime=await loadPyodide({indexURL:base,packageBaseUrl:base,createPyodideModule,
+    const options={indexURL:base,packageBaseUrl:base,createPyodideModule,
       stdLibURL:base+'python_stdlib.zip',lockFileContents:JSON.parse(new TextDecoder().decode(bytes('pyodide-lock.json'))),
-      jsglobals:Object.create(null),stdin:()=>null,stdout:()=>{},stderr:()=>{},convertNullToNone:true});
+      jsglobals:Object.create(null),stdin:()=>null,stdout:()=>{},stderr:()=>{},convertNullToNone:true};
+    const image=assets.snapshot;
+    let runtime;
+    if(image instanceof ArrayBuffer||ArrayBuffer.isView(image)){
+      // A clean image skips CPython's expensive startup, but every invocation
+      // still gets its own WASM memory, filesystem, modules and Worker globals.
+      try{runtime=await loadPyodide({...options,_loadSnapshot:image});}
+      catch{runtime=await loadPyodide(options);}
+    }else runtime=await loadPyodide(options);
+    // Pyodide's bootstrap already imports random, so its module-level PRNG
+    // state is present in a memory image. Refresh that one default generator
+    // from OS entropy once per fresh runtime, before any user code is loaded.
+    // Never reseed in execute/evaluateModule: explicit user seeds and the
+    // sequence shared by nested functions/modules must remain deterministic.
+    runtime.runPython('__import__("random").seed()');
     // Package installation is intentionally not automatic. Saved Python modules
     // and the bundled standard library are available without an internet link.
     return runtime;
