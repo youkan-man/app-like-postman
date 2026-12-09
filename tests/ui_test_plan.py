@@ -348,7 +348,7 @@ def main():
             report.on('request', lambda request: report_requests.append(request.url) if request.url.startswith(('http:', 'https:')) else None)
             report.on('pageerror', lambda error: errors.append({'message': str(error), 'stack': error.stack}))
             report.on('dialog', lambda dialog: (dialogs.append(dialog.message), dialog.dismiss()))
-            report.goto(report_path.as_uri(), wait_until='load')
+            report.goto(report_path.resolve().as_uri(), wait_until='load')
             expect(report.locator('h1')).to_have_text('Retry acceptance')
             expect(report.locator('details.entry')).to_have_count(1)
             report.locator('details.entry > summary').click()
