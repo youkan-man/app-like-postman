@@ -2,6 +2,7 @@
 import {SCHEMA,clone,uid,newRequest,isRelationRequest,normalizeRequest,walkItems,findItem} from './core.mjs';
 import {cloneRelationSteps,walkRelationSteps,RELATION_STEP_TYPES,validateRelationDataset} from './relations.mjs';
 import {remapNoCodeRequestReferences} from './no-code-references.mjs';
+import {normalizeTestPlan} from './test-plan.mjs';
 
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const validId=value=>typeof value==='string'&&value.length>0&&!value.includes(':')&&value!=='__proto__';
@@ -21,6 +22,12 @@ export function validRelationSteps(steps,ids=new Set(),depth=0) {
     if(step.functionName!==undefined&&typeof step.functionName!=='string')return false;
     if(step.arguments!==undefined&&(!Array.isArray(step.arguments)||!step.arguments.every(value=>record(value)&&stringFields(value,['source','path','value','valueType']))))return false;
     if(step.expectedStatus!==undefined&&typeof step.expectedStatus!=='string')return false;
+    if(step.requestPolicy!==undefined){
+      const policy=step.requestPolicy;
+      if(!record(policy)||!['none','retry','poll'].includes(policy.mode))return false;
+      if(['maxAttempts','delayMs','backoff','maxDelayMs','timeoutMs'].some(key=>policy[key]!==undefined&&(typeof policy[key]!=='number'||!Number.isFinite(policy[key]))))return false;
+      if(policy.condition!==undefined&&(!record(policy.condition)||!stringFields(policy.condition,['source','path','operator','value'])||policy.condition.enabled!==undefined&&typeof policy.condition.enabled!=='boolean'))return false;
+    }
     if(step.assertions!==undefined&&!validAssertions(step.assertions)||type==='assert'&&!validAssertions(step.assertions))return false;
     if(step.assignments!==undefined&&!validAssignments(step.assignments)||['set','extract'].includes(type)&&!validAssignments(step.assignments))return false;
     const block=['repeat','forEach','while','if'].includes(type);
@@ -32,7 +39,7 @@ export function validRelationSteps(steps,ids=new Set(),depth=0) {
 
 export function validRelationDefinition(relation) {
   if(!record(relation)||!validId(relation.id)||typeof relation.name!=='string'||!validRelationSteps(relation.steps))return false;
-  try{return validateRelationDataset(relation.dataset,{complete:false});}catch{return false;}
+  try{normalizeTestPlan(relation.testPlan);return validateRelationDataset(relation.dataset,{complete:false});}catch{return false;}
 }
 
 export function newRelationRequest(name='新しいリレーション',definition={}) {

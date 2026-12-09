@@ -20,6 +20,7 @@ import {requestKey} from './revisions.mjs';
 import {createAssertionEditor,createValueEditor,createActionEditor,createCallableEditor} from './no-code-editor.mjs';
 import {createRelationResults} from './relation-results.mjs';
 import {openTestDataset} from './test-dataset.mjs';
+import {openTestCreation,openTestPlan,createRequestPolicyEditor} from './test-plan-editor.mjs';
 export function responseRequestKey(workspace,tab){
   const original=workspace.collections.find(collection=>collection._mpId===tab.collectionId);
   if(!tab.itemId||findItem(original,tab.itemId)?.item.request)return requestKey(workspace,tab);
@@ -168,10 +169,10 @@ export function initStudio(api) {
       }}
     ],event);
   }
-  async function execute(tab,{signal,environmentId=w().environmentId,files={},onProgress,onRelationProgress,relationAncestors=[]}={}) {
+  async function execute(tab,{signal,environmentId=w().environmentId,files={},onProgress,onRelationProgress,relationAncestors=[],failedRun}={}) {
     const host=createScriptHost({workspace:w(),primary,environmentId,filesFor:api.filesFor,getResponses,runRelation:(relation,context)=>runScriptRelation(relation,{...context,ancestorRelationIds:relationAncestors}),onResponse:(sent,result,env)=>{rememberResponse(sent,result);api.recordBackground(sent,result,env);}});
     const live={};
-    const result=await executeRequest({workspace:w(),tab,files,primary,environmentId,signal,onProgress,onRelationProgress,relationAncestors,scriptCall:host,
+    const result=await executeRequest({workspace:w(),tab,files,primary,environmentId,signal,onProgress,onRelationProgress,relationAncestors,failedRun,scriptCall:host,
       filesFor:api.filesFor,requestFor:api.requestFor,getResponses,onResponse:(sent,response,env)=>{rememberResponse(sent,response);api.recordBackground(sent,response,env);},
       onScriptLog:({phase,...entry})=>{(live[phase]||=[]).push(entry);noteScript(tab,{phase,logs:live[phase]});},
       onVariables:(saved,changes)=>{if(saved)persist();api.workspaceChanged?.(changes);ribbonWorkspace.refresh();if(api.side()==='environments'&&!document.activeElement?.closest('.variables-page')){surfaceKey='';syncView('environments');}},onScript:entry=>noteScript(tab,entry)});
@@ -272,6 +273,7 @@ export function initStudio(api) {
       const context=root?null:creationContext;
       actions=[{label:'HTTPリクエスト',run:()=>context?createItem('request',context):api.addDraft()},
         {label:'リレーション',run:()=>context?createItem('relation',context):createRelation()},
+        {label:'一括試験を作成',run:()=>createTest(context||{})},
         {label:'フォルダーを追加',disabled:!context,run:()=>createItem('folder',context)},
         {label:'コレクションを作成',run:api.newCollection}];
     }
@@ -313,6 +315,7 @@ export function initStudio(api) {
     return [
       {label:'HTTPリクエスト',run:()=>createItem('request',context)},
       {label:'リレーション',run:()=>createItem('relation',context)},
+      {label:'一括試験を作成',run:()=>createTest(context,[collection._mpId+':'+item._mpId])},
       {label:'フォルダーを追加',run:()=>createItem('folder',context)},
       {label:'環境変数を抽出',run:()=>extractEnvironment(tab())},
       ...(isRelationRequest(item.request)?[
@@ -469,6 +472,17 @@ export function initStudio(api) {
       closeModal();api.addDraft('relation',{name:name.trim(),request});
     },'作成');
   }
+  function createTest(context={},selectedKeys){
+    openTestCreation({workspace:w,api,context,selectedKeys,onCreate:({name,request})=>{
+      if(!context.collectionId){api.addDraft('relation',{name,request});return;}
+      const collection=w().collections.find(value=>value._mpId===context.collectionId),parent=context.parentId?findItem(collection,context.parentId)?.item:collection;
+      if(!parent||!Array.isArray(parent.item))throw new Error('作成先が削除されています。作成画面を開き直してください。');
+      const item={_mpId:uid(),name,request},index=parent.item.findIndex(value=>value._mpId===context.siblingId);
+      parent.item.splice(index<0?parent.item.length:index+1,0,item);
+      const ancestors=new Set([collection._mpId,parent._mpId,...(context.parentId?findItem(collection,context.parentId)?.parents||[]:[]).map(value=>value._mpId)]);
+      w().collapsed=(w().collapsed||[]).filter(id=>!ancestors.has(id));persist();api.setSide('collections');api.openRequest(collection,item);
+    }});
+  }
   function commitRelation(relation){
     const tab=api.active();
     if(isRelationRequest(tab.request)&&tab.request.relation.id===relation.id){tab.request.relation=relation;api.touchTab(tab);return;}
@@ -519,9 +533,9 @@ export function initStudio(api) {
   function relationSettings(relation){
     const value={repeat:relation.repeat,intervalMs:relation.intervalMs,maxExecutions:relation.maxExecutions||0,environmentId:relation.environmentId||'',stopOnError:relation.stopOnError};
     const box=el('div','relation-settings-form');
-    box.append(numberField('全体の回数',value.repeat,v=>value.repeat=v,1),numberField('全体の間隔 ms',value.intervalMs,v=>value.intervalMs=v),numberField('最大実行数（0=無制限）',value.maxExecutions,v=>value.maxExecutions=v));
+    box.append(numberField('全体の回数',value.repeat,v=>value.repeat=v,1),numberField('全体の間隔 ms',value.intervalMs,v=>value.intervalMs=v),numberField((relation.testPlan?.enabled?'ケースごとの':'')+'最大実行数（0=無制限）',value.maxExecutions,v=>value.maxExecutions=v));
     const env=select([['','選択中の環境'],...w().environments.map(e=>[e.id,e.name])],value.environmentId,v=>value.environmentId=v);
-    env.setAttribute('aria-label','使用する環境');box.append(field('使用する環境',env));
+    env.setAttribute('aria-label','使用する環境');if(relation.testPlan?.enabled)box.append(el('p','test-plan-help','使用する環境は「実行計画」で設定します。'));else box.append(field('使用する環境',env));
     const stop=el('label','settings-line'),check=el('input');check.type='checkbox';check.checked=value.stopOnError;check.onchange=()=>value.stopOnError=check.checked;stop.append(check,'エラーで停止');box.append(stop);
     showModal('実行設定',box,()=>{
       for(const [key,min] of [['repeat',1],['intervalMs',0],['maxExecutions',0]])if(!Number.isSafeInteger(value[key])||value[key]<min)throw new Error('回数と時間を有効な整数にしてください。');
@@ -536,7 +550,8 @@ export function initStudio(api) {
     const add=btn('追加 ▾',event=>chooseStep(event.currentTarget,relation),'button');add.id='addRelationStep';add.setAttribute('aria-label','ステップを追加');
     const dataset=btn('試験データ',()=>openTestDataset({dataset:relation.dataset,api,onSave:value=>{relation.dataset=value;commitRelation(relation);dataset.textContent=value.enabled?'試験データ · '+value.rows.filter(row=>row.enabled!==false).length+'件':'試験データ';}}),'button');dataset.id='relationTestData';
     if(relation.dataset?.enabled)dataset.textContent='試験データ · '+relation.dataset.rows.filter(row=>row.enabled!==false).length+'件';
-    tools.append(add,dataset,btn('実行設定',()=>relationSettings(relation),'button'));
+    const plan=btn(relation.testPlan?.enabled?'実行計画 · 有効':'実行計画',()=>openTestPlan({relation,workspace:w,api,onSave:value=>{relation.testPlan=value;commitRelation(relation);api.renderEditor();}}),'button');plan.id='relationTestPlan';
+    tools.append(add,dataset,plan,btn('実行設定',()=>relationSettings(relation),'button'));
     const editor=el('div','relation-editor');editor.id='relationSteps';editor.setAttribute('aria-label','実行手順');const options=requestOptions(),save=()=>commitRelation(relation);
     let draggedStepId=null;
     const repaint=(focusId=null,action=null,initializeCall=false)=>{
@@ -712,7 +727,7 @@ export function initStudio(api) {
           const status=input(step.expectedStatus||'','ステップ '+label+' の期待HTTPステータス',value=>{step.expectedStatus=value;save();});status.placeholder='200, 201, 400-404';status.title='空欄は従来のHTTP判定。カンマ区切り・ハイフンの範囲・{{変数}}を使用できます。';
           const expected=field('期待HTTP',status);expected.classList.add('step-expected-status');timing.append(expected);
           const condition=step.condition||newCondition(false),check=el('input');check.type='checkbox';check.checked=condition.enabled;check.setAttribute('aria-label','ステップ '+label+' の条件分岐');const checkLabel=el('label','settings-line');checkLabel.append(check,'条件分岐');timing.append(checkLabel);
-          const branch=conditionEditor(step,label,siblings,true,condition);branch.hidden=!condition.enabled;check.onchange=()=>{condition.enabled=check.checked;step.condition=condition;branch.hidden=!check.checked;save();};body.append(timing,branch,testEditor(step));
+          const branch=conditionEditor(step,label,siblings,true,condition);branch.hidden=!condition.enabled;check.onchange=()=>{condition.enabled=check.checked;step.condition=condition;branch.hidden=!check.checked;save();};body.append(timing,branch,testEditor(step),createRequestPolicyEditor({step,label,api,onChange:save}));
         }else if(type==='assert'){
           body.append(testEditor(step));
         }else if(type==='set'||type==='extract'){
@@ -802,6 +817,12 @@ export function initStudio(api) {
     if(!view||view.element.parentElement!==host){
       view?.destroy();
       view=createRelationResults({onEditStep:editResultStep,onOpenRequest:openResultRequest,
+        onRerunFailures:previous=>{
+          const target=openRelation(previous.relationId);
+          if(!target)return toast('このリレーションは削除されています。');
+          if(api.isRequestRunning(target))return toast('実行中の試験が完了してから再試験してください。');
+          closeModal();void api.sendRequest({failedRun:clone(previous)});
+        },
         onOpenScript:(entry,owner)=>{
           const id=entry.scriptId||resultStep(entry,owner)?.step.scriptId;
           if(!w().scripts.some(script=>script.id===id))return toast('このスクリプトは削除されています。');
@@ -834,7 +855,7 @@ export function initStudio(api) {
   if($('responseActions'))bindContext($('responseContent'),$('responseActions'),responseMenu);
   $('sidebarContent').addEventListener('contextmenu',event=>{if(event.defaultPrevented||event.target.closest('.tree-row,.history-entry,input'))return;event.preventDefault();creationMenu($('sidebarContent'),event,true);});
   return {primary,execute,rememberResponse,responseFor,relationResponseFor,transferResponse,forgetResponse,syncView,renderSidebarSection,editEnvironment,environmentChosen,refreshForChanges,renderRelationRequest,renderRelationResult,refreshRunningState:refreshStop,
-    createEnvironment,creationMenu,createItem,captureContext,requestActions,draftActions,renderScripts,responseExtraction,runResponseScript,addRequestToRelation,
+    createEnvironment,creationMenu,createItem,createTest,captureContext,requestActions,draftActions,renderScripts,responseExtraction,runResponseScript,addRequestToRelation,
     scriptKeydown:scriptWorkspace.keydown,
     refreshRibbon:()=>ribbonWorkspace.refresh(),
     isRunning:()=>Boolean(api.hasRunningRequests()||manualControllers.size||scriptWorkspace.isRunning()||ribbonWorkspace.isRunning()),

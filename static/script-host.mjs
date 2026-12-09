@@ -68,7 +68,7 @@ function resolve(entries, reference, label) {
   return matches[0];
 }
 
-export function createScriptHost({workspace,primary,environmentId=workspace.environmentId,requestRef=null,filesFor=()=>({}),getResponses=()=>[],runRelation,onResponse=()=>{},send=sendThroughProxy}) {
+export function createScriptHost({workspace,primary,environmentId=workspace.environmentId,environmentOverride,requestRef=null,filesFor=()=>({}),getResponses=()=>[],runRelation,onResponse=()=>{},send=sendThroughProxy}) {
   // One run sees a consistent catalog. Variable snapshots supplied by the worker
   // include its pending writes without committing them to the live workspace.
   const snapshot=clone(workspace),originalCatalog=scriptRequestCatalog(snapshot),responses=clone(getResponses() || []);
@@ -109,7 +109,7 @@ export function createScriptHost({workspace,primary,environmentId=workspace.envi
     async function invokeRelation(relation,entry){
       if(typeof runRelation!=='function')throw new Error('この実行環境ではリレーションを実行できません。');
       if(!options||typeof options!=='object'||Array.isArray(options))throw new TypeError('実行オプションはオブジェクトで指定してください。');
-      const staged=clone(source),before=clone(staged),selected=options.environmentId??(relation.environmentId||environmentId),began=Date.now();
+      const staged=clone(source),before=clone(staged),selected=environmentOverride!==undefined?environmentOverride:options.environmentId??(relation.testPlan?.enabled?environmentId:relation.environmentId||environmentId),began=Date.now();
       if(selected&&!(staged.environments||[]).some(value=>value.id===selected))throw new Error('実行に使用する環境がありません。');
       const saved=findRelationRequest(staged,relation.id);
       const owner=entry?{...entry,id:entry.draftId||entry.itemId||entry.id}:saved?.request?{...saved.owner,id:saved.draftId||saved.itemId,collectionId:saved.collectionId,itemId:saved.itemId}:null;
@@ -139,7 +139,7 @@ export function createScriptHost({workspace,primary,environmentId=workspace.envi
       entry={...saved,id:saved?.id||uid(),name:reference.name||saved?.name||'Script request',request:normalizeRequest(reference.request || reference),settings:clone(reference.settings || saved?.settings || {})};
     }else entry=resolve(catalog,reference,'リクエスト');
     if(isRelationRequest(entry.request))return invokeRelation(relationForRequest(clone(entry.request),entry.name),entry);
-    const selected=options.environmentId ?? environmentId;
+    const selected=environmentOverride!==undefined?environmentOverride:options.environmentId??environmentId;
     if(selected&&!(source.environments||[]).some(env=>env.id===selected))throw new Error('送信に使用する環境がありません。');
     const view=clone(source);view.environmentId=selected;
     const env=view.environments.find(item=>item.id===environmentId);

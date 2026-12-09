@@ -2,12 +2,33 @@
 import {clone,uid,findItem,resolver} from './core.mjs';
 import {readPath,variableText,responseMetadata,checkName} from './runtime.mjs';
 import {validateRules,validateValue,resolveValue,evaluate as evaluateAssertions} from './test-assertions.mjs';
+import {captureRequestEvidence} from './request-evidence.mjs';
 export const END='$end',NEXT='$next';
 export const RELATION_STEP_TYPES=[['request','リクエスト'],['assert','検証'],['set','値を設定'],['extract','値を抽出'],['repeat','繰り返し'],['forEach','配列ループ'],['while','条件ループ'],['if','条件分岐'],['wait','待機'],['script','スクリプト'],['break','ループ終了'],['continue','次の周へ']];
 export const OPERATORS=[['eq','等しい'],['ne','等しくない'],['gt','より大きい'],['gte','以上'],['lt','より小さい'],['lte','以下'],['contains','含む'],['exists','存在する'],['missing','存在しない'],['truthy','真'],['falsy','偽']];
 const TYPES=new Set(RELATION_STEP_TYPES.map(([type])=>type)),LOOPS=new Set(['repeat','forEach','while']);
 export const relationStepType=step=>step.type||'request';
 export function newCondition(enabled=true){return {enabled,source:'response',path:'/status',operator:'eq',value:'200'};}
+/** Retries are opt-in per HTTP step. Limits include every attempt and wait. */
+export function newRequestPolicy(mode='none'){
+  return {mode,maxAttempts:3,delayMs:500,backoff:1,maxDelayMs:5000,timeoutMs:10000,condition:newCondition(mode==='poll')};
+}
+export function validateRequestPolicy(policy,{assertions=[],expectedStatus=''}={}){
+  if(policy===undefined)return true;
+  if(!policy||typeof policy!=='object'||Array.isArray(policy)||!['none','retry','poll'].includes(policy.mode))throw new Error('再試行・完了待ちの設定が不正です。');
+  if(policy.mode==='none')return true;
+  const integer=(key,min,max,label)=>{if(!Number.isSafeInteger(policy[key])||policy[key]<min||policy[key]>max)throw new Error(label+'を'+min+'～'+max+'の整数にしてください。');};
+  integer('maxAttempts',1,100,'試行回数の上限');integer('delayMs',0,60000,'試行間隔');integer('maxDelayMs',0,60000,'最大の試行間隔');integer('timeoutMs',1,600000,'再試行・完了待ちの制限時間');
+  if(typeof policy.backoff!=='number'||!Number.isFinite(policy.backoff)||policy.backoff<1||policy.backoff>10)throw new Error('間隔の倍率を1～10にしてください。');
+  const condition=policy.condition;
+  if(condition!==undefined&&(!condition||typeof condition!=='object'||Array.isArray(condition)||typeof condition.enabled!=='boolean'))throw new Error('完了待ちの条件が不正です。');
+  if(condition?.enabled){
+    if(!['primary','response','variables','result'].includes(condition.source)||!OPERATORS.some(([operator])=>operator===condition.operator)||typeof condition.path!=='string'||(condition.value!=null&&typeof condition.value!=='string'))throw new Error('完了待ちの条件が不正です。');
+    readPath({},condition.path);
+  }
+  if(policy.mode==='poll'&&!condition?.enabled&&!assertions.some(rule=>rule.enabled!==false)&&!expectedStatus?.trim())throw new Error('完了待ちの条件、検証、または期待するHTTPステータスを設定してください。');
+  return true;
+}
 export function newRelation(name='新しいリレーション'){return {id:uid(),name,repeat:1,intervalMs:0,maxExecutions:0,stopOnError:true,steps:[]};}
 export function newStep(reference={}){
   return {id:uid(),collectionId:reference.collectionId||'',itemId:reference.itemId||'',...(reference.draftId?{draftId:reference.draftId}:{}),delayMs:0,repeat:1,intervalMs:0,
@@ -160,11 +181,14 @@ export function validateRelation(relation,workspace){
       if(ids.has(step.id)||ancestors.has(step))throw new Error('ステップIDが重複しています。');ids.add(step.id);ancestors.add(step);
       const type=relationStepType(step);if(!TYPES.has(type))throw new Error('ステップの種類が不正です。');
       if(type==='request'){
-        if(!requestTarget(workspace,step))throw new Error('削除済み、または未選択のリクエストがあります。');
+        const target=requestTarget(workspace,step);
+        if(!target)throw new Error('削除済み、または未選択のリクエストがあります。');
         count(step.repeat,'ステップの繰り返し回数');count(step.delayMs,'開始前の待機',true);count(step.intervalMs,'繰り返し間隔',true);
         for(const target of [step.onTrue,step.onFalse])if(target!==NEXT&&target!==END&&!siblings.has(target))throw new Error('分岐先は同じブロックのステップを選択してください。');
         condition(step.condition);
         validateExpectedStatus(step.expectedStatus);validateRules(step.assertions??[]);
+        validateRequestPolicy(step.requestPolicy,{assertions:step.assertions??[],expectedStatus:step.expectedStatus??''});
+        if(step.requestPolicy&&step.requestPolicy.mode!=='none'&&target.owner.request.type==='relation')throw new Error('再試行・完了待ちはHTTPリクエストに設定してください。');
       }else if(type==='assert'){
         if(!Array.isArray(step.assertions)||!step.assertions.length)throw new Error('検証条件を追加してください。');
         validateRules(step.assertions);
@@ -274,6 +298,112 @@ export async function runRelation(relation,{workspace,execute,executeScript,writ
     if(format==='text')return raw;
     try{return JSON.parse(raw.trim()||'null');}catch{throw new Error('スクリプトの入力を有効なJSONにしてください。');}
   }
+  function publishAttempt(entry,attempt){
+    if(!attempt)return;
+    entry.assertions=clone(attempt.assertions||[]);entry.evidence=attempt.evidence;
+    for(const key of ['httpStatus','relationRun','logs']){if(attempt[key]!==undefined)entry[key]=clone(attempt[key]);else delete entry[key];}
+    if(!entry.requestPolicy&&attempt.httpElapsed_ms!==undefined)entry.elapsed_ms=attempt.httpElapsed_ms;
+  }
+  function requestFailure(error){
+    // The entry already owns the terminal attempt's checks/logs. Passing the
+    // same error.assertions through leaf() would count those checks twice.
+    if(error.name==='AbortError')return new DOMException(error.message,'AbortError');
+    const failure=new Error(error.message||String(error));
+    failure.name=error.name||'Error';return failure;
+  }
+  async function requestAttempt(step,tab,attempt,{attemptSignal=signal,ranges,expectedStatus,policy,check=()=>throwIfAborted(signal),normalize=error=>error}){
+    const began=Date.now();let received,failure;
+    lastResponse=null;
+    try{
+      check();received=await execute(clone(tab),{signal:attemptSignal});lastResponse=received;
+      attempt.httpElapsed_ms=received.elapsed_ms;attempt.assertions=clone(received.assertions||[]);
+      if(received.type==='relation'){lastResult=clone(received.run);attempt.relationRun=clone(received.run);}
+      else attempt.httpStatus=received.status;
+      check();
+      if(received.type!=='relation'&&ranges.length)attempt.assertions.push({id:step.id+':http-status',name:'HTTPステータス',source:'response',path:'/status',operator:'status',expected:expectedStatus,
+        actual:received.status,actualPresent:received.status!==undefined,passed:ranges.some(([first,last])=>Number.isInteger(received.status)&&received.status>=first&&received.status<=last)});
+      attempt.assertions.push(...evaluateAssertions(step.assertions||[],currentContext(tab)));
+      if(received.type==='relation'){
+        attempt.relationRun=clone(received.run);
+        if(received.run.status==='cancelled')throw new DOMException(received.run.error||'リレーションを停止しました。','AbortError');
+        if(policy)throw Object.assign(new Error('再試行・完了待ちのリクエストがリレーションに変更されました。'),{retryable:false});
+        if(['failed','completed_with_errors'].includes(received.run.status))throw new Error(received.run.error||'リレーションの実行に失敗しました。');
+      }else{
+        attempt.httpStatus=received.status;
+        if(received.error||!ranges.length&&received.status>=400||received.automationErrors?.length)throw new Error(received.error||received.automationErrors?.join('\n')||'HTTP '+received.status);
+      }
+      assertionError(attempt);
+      if(policy?.mode==='poll'&&policy.condition?.enabled){
+        const context=currentContext(tab),condition=policy.condition,matched=evaluateCondition(condition,context),actual=readValue(context[condition.source],condition.path||'');
+        attempt.pollMatched=matched;
+        attempt.assertions.push({id:step.id+':poll-condition',name:'完了待ちの条件',source:condition.source,path:condition.path,operator:condition.operator,
+          expected:['exists','missing','truthy','falsy'].includes(condition.operator)?condition.operator:resolver(context.variables||{})(condition.value??''),
+          actual:actual===undefined?undefined:clone(actual),actualPresent:actual!==undefined,passed:matched});
+        if(!matched){attempt.status='pending';return false;}
+      }
+      attempt.status='succeeded';return true;
+    }catch(error){
+      failure=normalize(error);attempt.status=failure.name==='AbortError'?'cancelled':'failed';attempt.error=failure.message;
+      if(failure.logs?.length)attempt.logs=clone(failure.logs);
+      if(failure.assertions?.length)attempt.assertions=[...(attempt.assertions||[]),...clone(failure.assertions)];
+      throw failure;
+    }finally{
+      attempt.evidence=captureRequestEvidence(received,{error:failure});
+      attempt.finishedAt=new Date().toISOString();attempt.elapsed_ms=Date.now()-began;
+    }
+  }
+  async function requestLeaf(step,tab,entry){
+    entry.requestRef=tab.collectionId&&tab.itemId?{collectionId:tab.collectionId,itemId:tab.itemId}:{draftId:tab.id};
+    entry.evidence=captureRequestEvidence({sent_requests:[]});
+    lastResponse=null;
+    const expectedStatus=resolver(currentContext(tab).variables||{})(step.expectedStatus||''),ranges=parseExpectedStatus(expectedStatus);
+    if(tab.request.type==='relation'&&ranges.length)throw new Error('期待するHTTPステータスはHTTPリクエストに設定してください。');
+    const policy=step.requestPolicy?.mode&&step.requestPolicy.mode!=='none'?step.requestPolicy:null;
+    if(!policy){
+      const attempt={number:1,status:'running',startedAt:new Date().toISOString(),assertions:[]};
+      try{await requestAttempt(step,tab,attempt,{ranges,expectedStatus});}
+      catch(error){throw requestFailure(error);}
+      finally{publishAttempt(entry,attempt);}
+      return;
+    }
+    entry.requestPolicy=clone(policy);entry.attempts=[];
+    const controller=new AbortController(),deadline=Date.now()+policy.timeoutMs;
+    let expired=false,timer;
+    const timeout=()=>{const error=new Error('再試行・完了待ちの制限時間（'+policy.timeoutMs+' ms）に達しました。');error.name='RequestPolicyTimeoutError';return error;};
+    const abort=()=>controller.abort();
+    const expire=()=>{expired=true;controller.abort();};
+    const check=()=>{throwIfAborted(signal);if(expired||Date.now()>=deadline){expire();throw timeout();}throwIfAborted(controller.signal);};
+    const normalize=error=>{
+      let failure=error;
+      if(signal?.aborted)failure=new DOMException('実行を停止しました。','AbortError');
+      else if(expired||Date.now()>=deadline)failure=timeout();
+      if(failure!==error)for(const key of ['response','sent_requests','sent_request','assertions','logs'])if(error[key]!==undefined)failure[key]=error[key];
+      return failure;
+    };
+    signal?.addEventListener('abort',abort,{once:true});
+    timer=setTimeout(expire,policy.timeoutMs);
+    try{
+      for(let number=1;number<=policy.maxAttempts;number++){
+        check();if(number>1)consume();
+        const attempt={number,status:'running',startedAt:new Date().toISOString(),assertions:[]};entry.attempts.push(attempt);
+        progress({...entry,phase:'requesting',attempt:number});
+        let succeeded=false,failure;
+        try{succeeded=await requestAttempt(step,tab,attempt,{attemptSignal:controller.signal,ranges,expectedStatus,policy,check,normalize});}
+        catch(error){failure=error;}
+        entry.evidence=attempt.evidence;
+        progress({...entry,phase:'requesting',attempt:number});
+        check();
+        if(failure?.name==='AbortError'||failure?.retryable===false)throw failure;
+        if(succeeded){publishAttempt(entry,attempt);return;}
+        if(number===policy.maxAttempts)throw new Error('試行回数の上限（'+policy.maxAttempts+'回）に達しました: '+(failure?.message||'完了待ちの条件が成立しませんでした。'));
+        const delay=Math.min(policy.maxDelayMs,policy.delayMs*Math.pow(policy.backoff,number-1));
+        attempt.nextDelayMs=delay;
+        progress({...entry,phase:policy.mode==='poll'?'poll-wait':'retry-wait',attempt:number,nextDelayMs:delay});
+        await wait(delay,controller.signal);
+      }
+    }catch(error){publishAttempt(entry,entry.attempts.at(-1));throw requestFailure(normalize(error));}
+    finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+  }
   async function sequence(steps,path=[],loops=[]){
     let index=0;
     while(index<steps.length){
@@ -283,28 +413,7 @@ export async function runRelation(relation,{workspace,execute,executeScript,writ
         const tab=snapshots.get(step.id);lastTab=tab;await wait(step.delayMs,signal);
         for(let iteration=0;iteration<step.repeat;iteration++){
           if(iteration)await wait(step.intervalMs,signal);
-          await leaf(step,index,path,loops,iteration+1,async entry=>{
-            entry.requestRef=tab.collectionId&&tab.itemId?{collectionId:tab.collectionId,itemId:tab.itemId}:{draftId:tab.id};
-            lastResponse=null;
-            const expectedStatus=resolver(currentContext(tab).variables||{})(step.expectedStatus||''),ranges=parseExpectedStatus(expectedStatus);
-            if(tab.request.type==='relation'&&ranges.length)throw new Error('期待するHTTPステータスはHTTPリクエストに設定してください。');
-            lastResponse=await execute(clone(tab),{signal});
-            entry.elapsed_ms=lastResponse.elapsed_ms;
-            if(lastResponse.type==='relation')lastResult=clone(lastResponse.run);
-            entry.assertions=[...clone(lastResponse.assertions||[])];
-            if(lastResponse.type!=='relation'&&ranges.length)entry.assertions.push({id:step.id+':http-status',name:'HTTPステータス',source:'response',path:'/status',operator:'status',expected:expectedStatus,
-              actual:lastResponse.status,actualPresent:lastResponse.status!==undefined,passed:ranges.some(([first,last])=>Number.isInteger(lastResponse.status)&&lastResponse.status>=first&&lastResponse.status<=last)});
-            entry.assertions.push(...evaluateAssertions(step.assertions||[],currentContext(tab)));
-            if(lastResponse.type==='relation'){
-              entry.relationRun=clone(lastResponse.run);
-              if(lastResponse.run.status==='cancelled')throw new DOMException(lastResponse.run.error||'リレーションを停止しました。','AbortError');
-              if(['failed','completed_with_errors'].includes(lastResponse.run.status))throw new Error(lastResponse.run.error||'リレーションの実行に失敗しました。');
-            }else{
-              entry.httpStatus=lastResponse.status;
-              if(lastResponse.error||!ranges.length&&lastResponse.status>=400||lastResponse.automationErrors?.length)throw new Error(lastResponse.error||lastResponse.automationErrors?.join('\n')||'HTTP '+lastResponse.status);
-            }
-            assertionError(entry);
-          },tab.name);
+          await leaf(step,index,path,loops,iteration+1,entry=>requestLeaf(step,tab,entry),tab.name);
         }
         const matched=evaluateCondition(step.condition,currentContext(tab)),target=step.condition?.enabled?(matched?step.onTrue:step.onFalse):NEXT;
         const last=run.entries.at(-1);last.branch=step.condition?.enabled?{matched,target,targetIndex:steps.findIndex(s=>s.id===target)}:null;progress(last);

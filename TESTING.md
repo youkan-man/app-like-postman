@@ -66,6 +66,10 @@ Docker試験は同梱Composeを使い、試験用のコンテナ名・公開ポ�
 
 `python tests/ui_api_test_workflow.py` はリクエストの送信前・受信後へ直接操作とPythonを設定し、実HTTPへ反映されることを確認します。JavaScript／Pythonモジュールを名前付きの引数欄で設定し、数値・真偽値・null・直前の結果を後続処理へ渡します。意図した検証失敗から詳細を開き、該当ステップの期待値へフォーカスして修正し、再実行・再読込まで通します。1100／390pxで実行中の結果へネイティブホイールとマウスを使い、DOM・表示文字の座標・文字選択の保持を測定します。結果と画面は `ARTIFACT_DIR/api-test-workflow/` に保存し、GitHub ActionsとLocal Relayの必須試験へ含めます。
 
+`python tests/ui_test_plan.py` はフォルダーから対象APIを選んで試験を作成し、画面から複数環境・CSV行を選択して実HTTPへ送信します。ケース内の認証・抽出値の引継ぎとケース間の分離、環境とデータ行の絞り込み、過去の失敗ケース固有の送受信内容、修正後の失敗ケースだけの再試験、再読込を確認します。再試行・完了待ちの各試行、受信原文と処理後の結果、狭い画面の操作とホイールも対象です。結果と画面は `ARTIFACT_DIR/test-plan/` に保存し、GitHub ActionsとLocal Relayで実行します。
+
+`tests/test-plan*.test.mjs` は実行前の全選択検証、固定された実行順、同名環境・ケースの識別、正確な失敗組み合わせの再試験、独立した変数と共有データ、入れ子呼出しの環境、停止時の通信記録、バックアップ追加後の参照を検証します。`tests/relation-request-policy.test.mjs` は再試行・完了待ち・制限時間・停止と各試行の変更されない記録を対象にし、`tests/test-report.test.mjs` は環境別JUnit、回復した再試行の集計、HTML出力の文字列処理を検証します。
+
 `tests/api-test-workflow.test.mjs` は直接編集した操作の実行・ロールバック・保存済み参照の優先順位・追加インポート時の参照変換、関数の型付き引数、モジュールごとの呼び出し先指定、失敗後に古い結果を使用しないこと、実行記録のサイズ制限を確認します。`tests/script-callables.test.mjs` はコードを実行せずJavaScript／Pythonの公開関数と引数を抽出する処理、`tests/relation-results.test.mjs` は期待4xx・中止・子リレーション・ケース単位の失敗表示を検証します。
 
 `node --test tests/*.test.mjs` は一次変数、JSON Pointer、スクリプト適用順、リレーションの反復・条件・中断・参照検証・バックアップを含みます。`python tests/ui_automation.py` は新規作成、階層挿入、環境のページ編集、本文ハイライト、スクリプト、受信後抽出、リレーションを実ブラウザとEcho HTTPで確認し、デスクトップ／モバイル画像を残します。既存の全ブラウザスイートも実行します。

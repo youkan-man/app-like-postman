@@ -115,6 +115,9 @@ jobs:
       - name: API test authoring, callable arguments and failure repair
         if: ${{ !cancelled() }}
         run: python tests/ui_api_test_workflow.py 2>&1 | tee artifacts/browser/ui-api-test-workflow.log
+      - name: Multi-environment case plans, immutable evidence and failed-case reruns
+        if: ${{ !cancelled() }}
+        run: python tests/ui_test_plan.py 2>&1 | tee artifacts/browser/ui-test-plan.log
       - name: Upload no-code screenshots and test report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -125,6 +128,8 @@ jobs:
             artifacts/browser/ui-no-code-testing.log
             artifacts/browser/api-test-workflow/
             artifacts/browser/ui-api-test-workflow.log
+            artifacts/browser/test-plan/
+            artifacts/browser/ui-test-plan.log
           retention-days: 14
       - name: Custom ribbon authoring, conditions and script transactions
         if: ${{ !cancelled() }}
