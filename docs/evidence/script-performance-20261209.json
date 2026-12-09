@@ -23,36 +23,36 @@
   "summary": [
     {
       "scenario": "javascript",
-      "before_ms": 30,
-      "after_ms": 30.4,
-      "speedup": 0.99,
-      "wait_reduction_percent": -1.3
+      "before_ms": 29.8,
+      "after_ms": 30.5,
+      "speedup": 0.98,
+      "wait_reduction_percent": -2.3
     },
     {
       "scenario": "python",
-      "before_ms": 1359.3,
-      "after_ms": 278.6,
-      "speedup": 4.88,
-      "wait_reduction_percent": 79.5
+      "before_ms": 1293.5,
+      "after_ms": 258.6,
+      "speedup": 5.0,
+      "wait_reduction_percent": 80.0
     },
     {
       "scenario": "python_module",
-      "before_ms": 1354.3,
-      "after_ms": 383.8,
-      "speedup": 3.53,
-      "wait_reduction_percent": 71.7
+      "before_ms": 1332.9,
+      "after_ms": 461,
+      "speedup": 2.89,
+      "wait_reduction_percent": 65.4
     },
     {
       "scenario": "five_python_steps",
-      "before_ms": 6853.7,
-      "after_ms": 1748.0,
-      "speedup": 3.92,
-      "wait_reduction_percent": 74.5
+      "before_ms": 6857.9,
+      "after_ms": 1547.6,
+      "speedup": 4.43,
+      "wait_reduction_percent": 77.4
     }
   ],
   "first_python_ui_ms": {
-    "before": 1587.9,
-    "after": 1639.3,
+    "before": 1594,
+    "after": 1479.7,
     "note": "Initial Python setup remains; this change is not claimed to make the first execution faster."
   },
   "baseline": {
@@ -83,54 +83,54 @@
     "ui_raw_samples": {
       "javascript": {
         "durations": [
-          37.59999999962747,
-          30,
-          31.40000000037253,
-          29.09999999962747
+          38,
+          29.899999998509884,
+          29.799999998882413,
+          29.40000000037253
         ],
-        "first_ms": 37.59999999962747,
-        "repeat_median_ms": 30
+        "first_ms": 38,
+        "repeat_median_ms": 29.799999998882413
       },
       "python": {
         "durations": [
-          1587.8999999985099,
-          1396.7000000011176,
-          1310.7000000011176,
-          1359.2999999988824
+          1594,
+          1367.199999999255,
+          1293.5,
+          1260.800000000745
         ],
-        "first_ms": 1587.8999999985099,
-        "repeat_median_ms": 1359.2999999988824
+        "first_ms": 1594,
+        "repeat_median_ms": 1293.5
       },
       "python_module": {
         "durations": [
-          1334.3999999985099,
-          1394.4000000003725,
-          1354.2999999988824,
-          1312.199999999255
+          1319.9000000003725,
+          1342.2000000011176,
+          1332.9000000003725,
+          1321.7000000011176
         ],
-        "first_ms": 1334.3999999985099,
-        "repeat_median_ms": 1354.2999999988824
+        "first_ms": 1319.9000000003725,
+        "repeat_median_ms": 1332.9000000003725
       },
       "five_python_steps": {
         "durations": [
-          6871.300000000745,
-          6836
+          6892.0999999996275,
+          6823.700000001118
         ]
       }
     },
     "runtime_raw_samples": {
       "javascript": {
         "durations": [
-          39.69999999925494,
-          24.800000000745058,
-          25.90000000037253,
-          24.199999999254942,
-          27.09999999962747,
-          23.800000000745058,
-          20.5,
-          22.5,
-          20.699999999254942,
-          20.800000000745058
+          40.5,
+          27.59999999962747,
+          26.90000000037253,
+          19.5,
+          29.299999998882413,
+          24.40000000037253,
+          22.699999999254942,
+          21.5,
+          22.200000001117587,
+          18.699999999254942
         ],
         "values": [
           1,
@@ -145,17 +145,17 @@
           10
         ],
         "frames": 10,
-        "first_ms": 39.69999999925494,
-        "repeat_median_ms": 23.800000000745058
+        "first_ms": 40.5,
+        "repeat_median_ms": 22.699999999254942
       },
       "python": {
         "durations": [
-          2064,
-          1350.4000000003725,
-          1539.300000000745,
-          1383.7999999988824,
-          1293.7000000011176,
-          1430.699999999255
+          2023.199999999255,
+          1525.5999999996275,
+          1479.4000000003725,
+          1316.9000000003725,
+          1284.5999999996275,
+          1464.0999999996275
         ],
         "values": [
           1,
@@ -166,17 +166,17 @@
           6
         ],
         "frames": 6,
-        "first_ms": 2064,
-        "repeat_median_ms": 1383.7999999988824
+        "first_ms": 2023.199999999255,
+        "repeat_median_ms": 1464.0999999996275
       },
       "javascript_module": {
         "durations": [
-          42.59999999962747,
-          17.59999999962747,
-          18.40000000037253,
-          42.79999999888241,
-          28.40000000037253,
-          17
+          27.600000001490116,
+          32.79999999888241,
+          37.20000000111759,
+          20.59999999962747,
+          19.5,
+          18.299999998882413
         ],
         "values": [
           {
@@ -205,17 +205,17 @@
           }
         ],
         "frames": 6,
-        "first_ms": 42.59999999962747,
-        "repeat_median_ms": 18.40000000037253
+        "first_ms": 27.600000001490116,
+        "repeat_median_ms": 20.59999999962747
       },
       "python_module": {
         "durations": [
-          1405.5,
-          1322.2999999988824,
-          1304,
-          1274.5,
-          1340.4000000003725,
-          1338.0999999996275
+          1344.4000000003725,
+          1321.4000000003725,
+          1319.699999999255,
+          1367,
+          1330.9000000003725,
+          1501.5
         ],
         "values": [
           {
@@ -244,8 +244,8 @@
           }
         ],
         "frames": 6,
-        "first_ms": 1405.5,
-        "repeat_median_ms": 1322.2999999988824
+        "first_ms": 1344.4000000003725,
+        "repeat_median_ms": 1330.9000000003725
       }
     },
     "observed_runtime_workers": 28,
@@ -257,21 +257,21 @@
     "source_ref": "candidate",
     "source_sha256_before": {
       "static/script-runner.mjs": "8468a6f2992cc6ade8be5902ffbe8a884f1d21600d45a8f53d27ea15b98b9d6d",
-      "static/python-runtime.mjs": "2d14c134f7e1f334db896c842ca74712f837552a81b34d4ec2ab6f4b83c1885d",
+      "static/python-runtime.mjs": "1bf83771964791fc271908040efead009c4ba42050f999449e49753bb6e432b1",
       "static/script-worker.mjs": "fd73b157a0da98ab9c4b927ff5692717ebe143b2e773549c166fc6bc8655f6fa",
       "static/script-workspace.mjs": "84f6aec3c9fa6b19fc3bb78e34fa1807cac6e8f07883c93f30967a150a7bf7f9",
       "static/script-workspace.css": "e71778228fa36925f4a9eb1d23241b6fd9653bcae16b3bc922705d89c83c1a88",
-      "static/no-code-editor.mjs": "8b160440f9fa4ae73d2d2b3b5a53976428bbb08885eebedc3d6810001ebdfedd",
+      "static/no-code-editor.mjs": "9173c4e3bff57c34779abf5485f56b77c8a9c2a29020d25a132b7f47caef4222",
       "static/no-code.css": "710964283a99a3fcedb8580d0921e21eb62bd6f4e8953bb1e49fc2e19e123030",
       "static/studio.mjs": "411f4ca05cf7cb913271d2663a6daedd63d17e78b0795a82143f54f9f4a819eb"
     },
     "source_sha256_after": {
       "static/script-runner.mjs": "8468a6f2992cc6ade8be5902ffbe8a884f1d21600d45a8f53d27ea15b98b9d6d",
-      "static/python-runtime.mjs": "2d14c134f7e1f334db896c842ca74712f837552a81b34d4ec2ab6f4b83c1885d",
+      "static/python-runtime.mjs": "1bf83771964791fc271908040efead009c4ba42050f999449e49753bb6e432b1",
       "static/script-worker.mjs": "fd73b157a0da98ab9c4b927ff5692717ebe143b2e773549c166fc6bc8655f6fa",
       "static/script-workspace.mjs": "84f6aec3c9fa6b19fc3bb78e34fa1807cac6e8f07883c93f30967a150a7bf7f9",
       "static/script-workspace.css": "e71778228fa36925f4a9eb1d23241b6fd9653bcae16b3bc922705d89c83c1a88",
-      "static/no-code-editor.mjs": "8b160440f9fa4ae73d2d2b3b5a53976428bbb08885eebedc3d6810001ebdfedd",
+      "static/no-code-editor.mjs": "9173c4e3bff57c34779abf5485f56b77c8a9c2a29020d25a132b7f47caef4222",
       "static/no-code.css": "710964283a99a3fcedb8580d0921e21eb62bd6f4e8953bb1e49fc2e19e123030",
       "static/studio.mjs": "411f4ca05cf7cb913271d2663a6daedd63d17e78b0795a82143f54f9f4a819eb"
     },
@@ -279,54 +279,54 @@
     "ui_raw_samples": {
       "javascript": {
         "durations": [
-          40.30000000074506,
-          32,
-          30.40000000037253,
-          28.800000000745058
+          40.90000000037253,
+          30.199999999254942,
+          45.30000000074506,
+          30.5
         ],
-        "first_ms": 40.30000000074506,
-        "repeat_median_ms": 30.40000000037253
+        "first_ms": 40.90000000037253,
+        "repeat_median_ms": 30.5
       },
       "python": {
         "durations": [
-          1639.300000000745,
-          260.5,
-          399.59999999962747,
-          278.59999999962747
+          1479.699999999255,
+          328.30000000074506,
+          253.69999999925494,
+          258.59999999962747
         ],
-        "first_ms": 1639.300000000745,
-        "repeat_median_ms": 278.59999999962747
+        "first_ms": 1479.699999999255,
+        "repeat_median_ms": 258.59999999962747
       },
       "python_module": {
         "durations": [
-          198.90000000037253,
-          417,
-          329.80000000074506,
-          383.80000000074506
+          146.7999999988824,
+          254.19999999925494,
+          461,
+          623.8000000007451
         ],
-        "first_ms": 198.90000000037253,
-        "repeat_median_ms": 383.80000000074506
+        "first_ms": 146.7999999988824,
+        "repeat_median_ms": 461
       },
       "five_python_steps": {
         "durations": [
-          1829,
-          1667.0999999996275
+          1654.0999999996275,
+          1441.199999999255
         ]
       }
     },
     "runtime_raw_samples": {
       "javascript": {
         "durations": [
-          23.399999998509884,
-          16.600000001490116,
-          17.199999999254942,
-          17.5,
+          24.5,
+          16.300000000745058,
+          16,
+          16.09999999962747,
           16.90000000037253,
-          16.199999999254942,
-          17.200000001117587,
-          17.399999998509884,
-          17.300000000745058,
-          16.300000000745058
+          16.59999999962747,
+          16,
+          17,
+          16.40000000037253,
+          16.5
         ],
         "values": [
           1,
@@ -341,17 +341,17 @@
           10
         ],
         "frames": 10,
-        "first_ms": 23.399999998509884,
-        "repeat_median_ms": 17.199999999254942
+        "first_ms": 24.5,
+        "repeat_median_ms": 16.40000000037253
       },
       "python": {
         "durations": [
-          1610.8999999985099,
-          733.2000000011176,
-          814.4000000003725,
-          298.09999999962747,
-          297.40000000037253,
-          282.8999999985099
+          1981.9000000003725,
+          509.80000000074506,
+          666,
+          375.09999999962747,
+          206.09999999962747,
+          363
         ],
         "values": [
           1,
@@ -362,17 +362,17 @@
           6
         ],
         "frames": 1,
-        "first_ms": 1610.8999999985099,
-        "repeat_median_ms": 298.09999999962747
+        "first_ms": 1981.9000000003725,
+        "repeat_median_ms": 375.09999999962747
       },
       "javascript_module": {
         "durations": [
-          20.699999999254942,
-          19.800000000745058,
-          18.09999999962747,
-          21.300000000745058,
-          24.299999998882413,
-          20.100000001490116
+          22.59999999962747,
+          22.09999999962747,
+          18.800000000745058,
+          23.699999999254942,
+          22.40000000037253,
+          21.699999999254942
         ],
         "values": [
           {
@@ -401,17 +401,17 @@
           }
         ],
         "frames": 6,
-        "first_ms": 20.699999999254942,
-        "repeat_median_ms": 20.100000001490116
+        "first_ms": 22.59999999962747,
+        "repeat_median_ms": 22.09999999962747
       },
       "python_module": {
         "durations": [
-          382.90000000037253,
-          522.5999999996275,
-          436.5,
-          354.90000000037253,
-          284.19999999925494,
-          441.80000000074506
+          185.59999999962747,
+          291.19999999925494,
+          542.4000000003725,
+          375.80000000074506,
+          299.09999999962747,
+          284.5
         ],
         "values": [
           {
@@ -440,8 +440,8 @@
           }
         ],
         "frames": 0,
-        "first_ms": 382.90000000037253,
-        "repeat_median_ms": 436.5
+        "first_ms": 185.59999999962747,
+        "repeat_median_ms": 299.09999999962747
       }
     },
     "observed_runtime_workers": 28,

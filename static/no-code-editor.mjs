@@ -207,7 +207,17 @@ export function createCallableEditor({call,onChange=()=>{},context,api,label='�
           let message='';try{validateScriptLibraryFields({kind:'module',entryPoint:call.functionName});}catch(error){message=error.message;}
           name.setCustomValidity(message);if(message)name.setAttribute('aria-invalid','true');else name.removeAttribute('aria-invalid');
         }
-        validateName();name.onchange=()=>{if(!name.validity.valid)return;prepareCallArguments(call,callableSignature(script,call.functionName));changed();draw();};controls.append(field('関数名',name,'nc-grow'));
+        validateName();name.onchange=()=>{
+          if(!name.validity.valid)return;
+          const reference=call.moduleRef,functionName=name.value;
+          // Removing a focused, dirty input dispatches change from inside
+          // replaceChildren. Finish that removal before preparing/repainting
+          // arguments, and ignore a commit superseded by another selection.
+          queueMicrotask(()=>{
+            if(!root.isConnected||call.moduleRef!==reference||call.functionName!==functionName||selected()!==script)return;
+            prepareCallArguments(call,callableSignature(script,functionName));changed();draw();
+          });
+        };controls.append(field('関数名',name,'nc-grow'));
       }
     }
     if(script&&typeof api?.openScript==='function')controls.append(button('定義を開く',`${label} の定義を開く`,()=>api.openScript(script.id)));

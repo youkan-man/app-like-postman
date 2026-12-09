@@ -86,7 +86,7 @@ def main():
                                                  headless=True, args=['--no-sandbox'])
             page = browser.new_page(viewport={'width': 1440, 'height': 1000}, accept_downloads=True)
             page.set_default_timeout(12000)
-            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.on('pageerror', lambda error: errors.append({'message': str(error), 'stack': error.stack}))
             page.on('dialog', lambda dialog: (dialogs.append(dialog.message), dialog.dismiss()))
             page.on('crash', lambda: crashes.append('page crashed'))
 

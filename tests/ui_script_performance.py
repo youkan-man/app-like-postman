@@ -87,6 +87,28 @@ def main():
                     `Repeated trivial Python still pays cold startup: ${JSON.stringify(timings)}`);
                 passed('Repeated native Python runs produce typed values and take less than 65% of this browser’s own cold startup');
 
+                const defaultRandom=saved('default-random',
+                    'import random, uuid\nreturn {"number":random.random(),"bits":str(random.getrandbits(64)),"uuid":uuid.uuid4().hex}');
+                const randomRuns=[];
+                for(let i=0;i<4;i++)randomRuns.push((await run(defaultRandom)).result);
+                for(const key of ['number','bits','uuid']){
+                    check(new Set(randomRuns.map(value=>value[key])).size===randomRuns.length,
+                        `Default Python ${key} state was cloned across fresh executions: ${JSON.stringify(randomRuns)}`);
+                }
+                const seeded=saved('seeded-random',
+                    'import random\nrandom.seed(617)\nfirst=[random.random(), str(random.getrandbits(64))]\nrandom.seed(617)\nreturn [first, [random.random(), str(random.getrandbits(64))]]');
+                const seededFirst=(await run(seeded)).result,seededAgain=(await run(seeded)).result;
+                check(JSON.stringify(seededFirst[0])===JSON.stringify(seededFirst[1])&&
+                    JSON.stringify(seededFirst)===JSON.stringify(seededAgain),'Explicit random.seed stopped being deterministic');
+                const reference=(await run(saved('random-reference',
+                    'import random\nrandom.seed(617)\nreturn [random.random(), str(random.getrandbits(64)), random.random(), str(random.getrandbits(64))]'))).result;
+                const randomModule=saved('random-module','import random\ndef draw():\n    return str(random.getrandbits(64))',{kind:'module'});
+                const randomFunction=saved('random-function','import random\nreturn random.random()',{kind:'function',params:[]});
+                const nestedRandom=(await run(saved('nested-random',
+                    'import random\nrandom.seed(617)\nfirst=random.random()\nhelper=await modules.load("random-module")\nsecond=await helper.draw()\nthird=await functions.call("random-function")\nreturn [first, second, third, str(random.getrandbits(64))]'),null,{scripts:[randomModule,randomFunction]})).result;
+                check(JSON.stringify(nestedRandom)===JSON.stringify(reference),'Nested Python calls reseeded the caller’s random sequence');
+                passed('Fresh Python executions receive independent default random state and UUID entropy while explicit seeds remain deterministic through nested calls');
+
                 await run(saved('dirty-python',
                     'import builtins, sys, types\nbuiltins._minipost_perf_poison=99\nsys.modules["minipost_perf_poison"]=types.ModuleType("minipost_perf_poison")\nwith open("/tmp/minipost-perf-poison", "w") as handle:\n    handle.write("dirty")\nreturn True'));
                 const clean=await run(saved('clean-python',

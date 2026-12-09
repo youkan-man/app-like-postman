@@ -93,6 +93,12 @@ export async function loadPythonRuntime(assets) {
       try{runtime=await loadPyodide({...options,_loadSnapshot:image});}
       catch{runtime=await loadPyodide(options);}
     }else runtime=await loadPyodide(options);
+    // Pyodide's bootstrap already imports random, so its module-level PRNG
+    // state is present in a memory image. Refresh that one default generator
+    // from OS entropy once per fresh runtime, before any user code is loaded.
+    // Never reseed in execute/evaluateModule: explicit user seeds and the
+    // sequence shared by nested functions/modules must remain deterministic.
+    runtime.runPython('__import__("random").seed()');
     // Package installation is intentionally not automatic. Saved Python modules
     // and the bundled standard library are available without an internet link.
     return runtime;

@@ -34,7 +34,10 @@ def main():
          'inputFormat': 'json', 'input': '[]', 'timeoutMs': 10000},
         {'id': 'python', 'name': 'Python profile', 'kind': 'module', 'mode': 'python', 'entryPoint': 'profile',
          'source': 'def profile(amount, enabled=False, note=None):\n    return {"amount": amount, "enabled": enabled, "note": note}',
-         'inputFormat': 'json', 'input': '[0,false,null]', 'timeoutMs': 20000}
+         'inputFormat': 'json', 'input': '[0,false,null]', 'timeoutMs': 20000},
+        {'id': 'refresh', 'name': 'Refresh module', 'kind': 'module', 'mode': 'javascript', 'entryPoint': 'identity',
+         'source': 'exports.identity = value => value; exports.renamed = (value, suffix) => value + suffix;',
+         'inputFormat': 'json', 'input': '[4]', 'timeoutMs': 10000}
     ]
     relation = {'id': 'caller-plan', 'name': 'Caller flow', 'steps': [
         {'id': 'caller-step', 'type': 'script', 'scriptId': 'optional', 'inputFormat': 'arguments',
@@ -73,7 +76,7 @@ def main():
                                                  headless=True, args=['--no-sandbox'])
             page = browser.new_page(viewport={'width': 1440, 'height': 1000})
             page.set_default_timeout(12000)
-            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.on('pageerror', lambda error: errors.append({'message': str(error), 'stack': error.stack}))
             page.on('dialog', lambda dialog: (dialogs.append(dialog.message), dialog.dismiss()))
             page.on('crash', lambda: crashes.append('page crashed'))
 
@@ -130,6 +133,53 @@ def main():
             with page.expect_navigation(wait_until='domcontentloaded'):
                 page.locator('#modalSubmit').click()
             ready()
+
+            open_script('refresh')
+            members = page.get_by_label('単体実行 の公開関数', exact=True)
+            expect(members.locator('option[value="renamed"]')).to_have_count(1)
+            members.select_option('!manual')
+            manual = page.get_by_label('単体実行 の呼び出す関数名', exact=True)
+            manual.fill('')
+            manual.press_sequentially('renamed')
+            manual.press('ArrowLeft')
+            expect(manual).to_be_focused()
+            # Asynchronous catalogue arrival uses this same public refresh.
+            # Native removal of the dirty input dispatches change synchronously;
+            # its commit must not reenter replaceChildren during that removal.
+            page.evaluate('''() => new Promise(resolve => {
+                queueMicrotask(() => document.querySelector('.script-input-section .nc-callable-editor').refresh());
+                requestAnimationFrame(() => requestAnimationFrame(resolve));
+            })''')
+            assert not errors, errors
+            expect(manual).to_be_focused()
+            expect(manual).to_have_value('renamed')
+            assert manual.evaluate('(element) => [element.selectionStart, element.selectionEnd]') == [6, 6]
+            expect(page.locator('.script-input-section .nc-argument-label')).to_have_text(['value', 'suffix'])
+            assert saved_script('refresh')['entryPoint'] == 'renamed'
+            assert json.loads(saved_script('refresh')['input']) == [4, '']
+            manual.press('End')
+            manual.press_sequentially('Later')
+            expect(manual).to_be_focused()
+            expect(manual).to_have_value('renamedLater')
+            for _ in range(5):
+                manual.press('Backspace')
+            arg(2).fill('3')
+            page.get_by_label('単体実行 の引数 2の型', exact=True).select_option('number')
+            assert run() == 7
+            page.get_by_label('引数の編集方法', exact=True).select_option('raw')
+            page.get_by_label('スクリプトの入力', exact=True).fill('[4]')
+            page.get_by_label('引数の編集方法', exact=True).select_option('fields')
+            members.select_option('identity')
+            members.select_option('!manual')
+            manual.fill('')
+            manual.press_sequentially('renamed')
+            # A newer explicit member choice supersedes any queued blur commit.
+            members.select_option('identity')
+            expect(page.locator('.script-input-section .nc-call-argument')).to_have_count(1)
+            assert saved_script('refresh')['entryPoint'] == 'identity'
+            assert saved_script('refresh')['input'] == '[4]'
+            assert run() == 4
+            passed('native manual-name refresh preserves focus, caret and current arguments; superseded blur commits cannot overwrite a newer member choice')
 
             open_script('profile')
             expect(page.get_by_label('引数の編集方法', exact=True)).to_have_value('fields')
