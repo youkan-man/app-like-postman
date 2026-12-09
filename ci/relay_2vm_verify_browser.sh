@@ -41,6 +41,7 @@ run_ui_suite() {
 run_ui_suite ui_python_runtime two-vm-python-runtime.log
 run_ui_suite ui_script_libraries two-vm-script-libraries.log
 run_ui_suite ui_no_code_testing two-vm-no-code-testing.log
+run_ui_suite ui_api_test_workflow two-vm-api-test-workflow.log
 run_ui_suite ui_ribbons two-vm-ribbons.log
 run_ui_suite ui_script_workspace_api two-vm-script-workspace-api.log
 run_ui_suite ui_script_editor two-vm-script-editor.log
@@ -81,6 +82,9 @@ workspace_api=json.loads((root/'script-workspace-api/results.json').read_text())
 intelligence=json.loads((root/'script-intelligence/results.json').read_text())
 response_scripts=json.loads((root/'script-response/results.json').read_text())
 no_code=json.loads((root/'no-code-testing/results.json').read_text())
+api_workflow=json.loads((root/'api-test-workflow/results.json').read_text())
+assert api_workflow['ok'] and api_workflow['checks'] and api_workflow['mode']=='native Chromium HTTP'
+assert not any(api_workflow[key] for key in ['page_errors','native_dialogs','crashes'])
 python_runtime=json.loads((root/'python-runtime/checks.json').read_text())
 assert python_runtime['checks'] and python_runtime['inline'] is False and not python_runtime['page_errors']
 script_libraries=json.loads((root/'script-libraries/results.json').read_text())
@@ -172,6 +176,8 @@ summary['relation_request_checks']=len(relation_requests['checks'])
 summary['screenshots']+=len(relation_requests['screenshots'])
 summary['no_code_checks']=len(no_code['checks'])
 summary['screenshots']+=len(no_code['screenshots'])
+summary['api_test_workflow_checks']=len(api_workflow['checks'])
+summary['screenshots']+=len(api_workflow['screenshots'])
 summary['python_runtime_checks']=len(python_runtime['checks'])
 summary['script_library_checks']=len(script_libraries['checks'])
 summary['screenshots']+=len(script_libraries['screenshots'])

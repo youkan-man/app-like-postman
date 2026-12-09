@@ -47,8 +47,9 @@ export function createScriptRelationRunner({filesFor=()=>({}),requestFor=()=>nul
           filesFor,requestFor,getResponses,onResponse,relationAncestors:stack,...(send?{send}:{})});
         if(response.type!=='relation')throwIfAborted(signal);onResponse(tab,response,environmentId);return response;
       },
-      executeScript:async(saved,{signal,input,raw})=>{
+      executeScript:async(saved,{signal,input,raw,step})=>{
         const snapshot=makeScriptContext(workspace,primary,{input,scriptId:saved.id,result:raw,environmentId,ribbonScopeId});
+        if(step?.inputFormat==='arguments'&&saved.kind==='module')snapshot.entryPoint=step.functionName;
         // Variables and ribbon operations keep the captured relation owner.
         snapshot.requestRef=requestRef||null;
         if(ownerTab){snapshot.variableContext=clone({collectionId:ownerTab.collectionId,pendingFolderId:ownerTab.pendingFolderId,request:ownerTab.request});snapshot.variables=contextFor({...workspace,environmentId},ownerTab,primary.rows).vars;}

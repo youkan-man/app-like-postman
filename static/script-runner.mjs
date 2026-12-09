@@ -76,7 +76,7 @@ export function runScript(source, context = {}, {signal, timeoutMs = 5000, onLog
     const error = new DOMException('スクリプトを停止しました。', 'AbortError'); error.logs = [];error.assertions=[];
     return Promise.reject(error);
   }
-  const saved=(context.workspace?.scripts||context.scripts||[]).find(script=>script.id===context.scriptId);
+  const saved=context.scriptId?(context.workspace?.scripts||context.scripts||[]).find(script=>script.id===context.scriptId):context.inlineScript;
   if (!String(source || '').trim()&&saved?.mode!=='actions'&&saved?.kind!=='module') return Promise.resolve({ok:true, result:undefined, assertions:[],writes:{primary:[], environment:[], globals:[]}, dataWrites:[], ribbonScopeId:context.ribbonScopeId ?? null, ribbonWrites:[], logs:[],...(context.workspace?{workspaceTransaction:true,workspaceWrites:[],primaryExpected:[],changedRequests:[]}: {})});
   return new Promise((resolve, reject) => {
     const frame = document.createElement('iframe');

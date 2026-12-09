@@ -2,6 +2,8 @@
 import ts from './vendor-typescript.mjs';
 import libraries from './vendor-typescript-libs.mjs';
 import {buildLanguageProject} from './script-language-model.mjs';
+import {configureCallableParser} from './script-callables.mjs';
+configureCallableParser(ts);
 
 const display = parts => ts.displayPartsToString(parts || []);
 const documentation = value => display(value?.documentation);

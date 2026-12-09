@@ -31,10 +31,19 @@ export function isWorkspaceBundle(input) {
 }
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const validId = id => typeof id === 'string' && id.length > 0 && !id.includes(':') && id !== '__proto__';
+function validRequestHooks(value){
+  if(value===undefined)return true;
+  if(!record(value))return false;
+  for(const phase of ['before','after']){
+    if(value[phase+'Mode']!==undefined&&!['javascript','python','actions'].includes(value[phase+'Mode']))return false;
+    if(value[phase+'Actions']!==undefined){try{validateActions(value[phase+'Actions']);}catch{return false;}}
+  }
+  return true;
+}
 const request = value => record(value) && (value.type === undefined || ['http','relation'].includes(value.type)) &&
   (value.type === 'relation' ? validRelationDefinition(value.relation) : typeof value.method === 'string' && value.url != null) &&
   (value.relation === undefined || validRelationDefinition(value.relation)) &&
-  ['beforeScriptId','afterScriptId','scriptBindingId'].every(key => value._minipost?.[key] === undefined || typeof value._minipost[key] === 'string');
+  validRequestHooks(value._minipost)&&['beforeScriptId','afterScriptId','scriptBindingId'].every(key => value._minipost?.[key] === undefined || typeof value._minipost[key] === 'string');
 function validItems(items, depth = 0) {
   if (!Array.isArray(items) || depth > 40) return false;
   return items.every(item => record(item) && validId(item._mpId) && typeof item.name === 'string' &&
@@ -54,9 +63,25 @@ function validScriptRevisionActions(map){
   }
   return true;
 }
+function validRequestRevisionHooks(map){
+  if(map==null)return true;
+  if(!record(map))return false;
+  for(const [key,entries]of Object.entries(map)){
+    if(!/^(request|draft):/.test(key))continue;
+    if(!Array.isArray(entries))return false;
+    for(const entry of entries){
+      if(!record(entry))return false;
+      for(const value of [entry.value,entry.before,entry.after]){
+        const payload=value?.request||value;
+        if(record(payload)&&!validRequestHooks(payload._minipost))return false;
+      }
+    }
+  }
+  return true;
+}
 function validRevisions(map) {
   if (map == null) return true;
-  if (!record(map)||!validScriptRevisionActions(map)) return false;
+  if (!record(map)||!validScriptRevisionActions(map)||!validRequestRevisionHooks(map)) return false;
   for (const [key, entries] of Object.entries(map)) {
     if (key !== 'globals' && !/^(?:environment|collection|folder|request|draft|relation|script):[^:]+(?::[^:]+)?$/.test(key)) return false;
     if (!Array.isArray(entries) || !entries.every(entry => record(entry) && (record(entry.value) || (Object.hasOwn(entry, 'before') && Object.hasOwn(entry, 'after'))))) return false;
@@ -151,7 +176,7 @@ function visitRibbonOwners(workspace, fn) {
 }
 function bindRequest(request, bindingFor) {
   const config=request?._minipost;
-  if (config && (config.scriptBindingId || config.before || config.after)) config.scriptBindingId=bindingFor(config.scriptBindingId || '');
+  if (config && (config.scriptBindingId || config.before || config.after || config.beforeActions?.length || config.afterActions?.length)) config.scriptBindingId=bindingFor(config.scriptBindingId || '');
 }
 /** Fix existing unambiguous calls before adding same-name imports to the catalog. */
 function preserveScriptBindings(workspace) {
@@ -231,12 +256,13 @@ export function mergeWorkspace(into, source) {
     if ((workspace.scripts !== undefined && !validScripts(workspace.scripts)) ||
       (workspace.scriptData !== undefined && !validScriptData(workspace.scriptData)) ||
       (workspace.scriptBindings !== undefined && !validScriptBindings(workspace.scriptBindings))) throw new Error('スクリプトまたはスクリプトデータの形式が不正です。');
-    if(!validScriptRevisionActions(workspace.revisions)||!validScriptRevisionActions(workspace.settingHistory))throw new Error('保存されたスクリプトの変更履歴の形式が不正です。');
+    if(!validScriptRevisionActions(workspace.revisions)||!validScriptRevisionActions(workspace.settingHistory)||
+      !validRequestRevisionHooks(workspace.revisions)||!validRequestRevisionHooks(workspace.settingHistory))throw new Error('保存されたスクリプト・リクエストの変更履歴の形式が不正です。');
     if (!validRibbonWorkspace(workspace)) throw new Error('リボンの形式が不正です。');
     if (!validRelations(workspace.relations)) throw new Error('リレーションの形式が不正です。');
     visitRequestRelations(workspace,relation=>{if(!validRelationDefinition(relation))throw new Error('リレーションの形式が不正です。');});
     visitScriptOwners(workspace,payload=>{
-      if(record(payload)&&(payload.type!==undefined||payload.relation!==undefined)&&!request(payload))
+      if(record(payload)&&(!validRequestHooks(payload._minipost)||(payload.type!==undefined||payload.relation!==undefined)&&!request(payload)))
         throw new Error('リクエストの形式が不正です。');
     },()=>{});
     if(!validRelationRequestIds(workspace))throw new Error('同じIDのリレーションが重複しています。');
@@ -349,6 +375,8 @@ export function mergeWorkspace(into, source) {
     if(run.environmentId)run.environmentId=remap(run.environmentId);
     for (const entry of run.entries || []) {
       entry.stepId = remap(entry.stepId);
+      if(entry.scriptId)entry.scriptId=remap(entry.scriptId);
+      if(record(entry.requestRef))for(const key of ['collectionId','itemId','draftId'])if(entry.requestRef[key])entry.requestRef[key]=remap(entry.requestRef[key]);
       if (entry.branch?.target && !entry.branch.target.startsWith('$')) entry.branch.target = remap(entry.branch.target);
       for(const loop of entry.loops||[])if(loop.stepId)loop.stepId=remap(loop.stepId);
       if(entry.relationRun)remapRelationRun(entry.relationRun);

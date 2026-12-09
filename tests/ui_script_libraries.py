@@ -197,6 +197,18 @@ def main():
             assert output() == 7
             assert next(script for script in saved()['scripts'] if script['id'] == js_function)['params'] == ['left', 'right']
             passed('the GUI creates a saved JavaScript function and maps both positional and named JSON arguments')
+            page.get_by_label('関数の引数名', exact=True).fill('left, left')
+            page.get_by_label('スクリプトの入力', exact=True).fill('[10, 20]')
+            page.locator('#runStandaloneScript').click()
+            expect(page.get_by_label('関数の引数名', exact=True)).to_have_attribute('aria-invalid', 'true')
+            expect(page.locator('#standaloneScriptStatus')).to_have_attribute('data-state', 'success')
+            assert output() == 7
+            page.get_by_label('関数の引数名', exact=True).fill('left, right')
+            run()
+            assert output() == 30
+            page.get_by_label('スクリプトの入力', exact=True).fill('{"left":3,"right":4}')
+            run()
+            passed('invalid visible function metadata blocks execution until corrected instead of executing the stale definition')
             capture('javascript-function-desktop')
 
             js_module = create('JS helpers', 'module')
@@ -284,8 +296,8 @@ async def verify_api():
             page.get_by_label('操作 1 の結果の変数名', exact=True).fill('sum')
             add_action('call')
             page.get_by_label('操作 2 の関数・モジュール', exact=True).select_option(py_module)
-            page.get_by_label('操作 2 の呼び出す関数名', exact=True).fill('triple')
-            page.get_by_role('button', name='操作 2 の引数を追加', exact=True).click()
+            page.get_by_label('操作 2 の公開関数', exact=True).select_option('triple')
+            expect(page.locator('.nc-action').nth(1).locator('.nc-argument-label')).to_have_text(['value'])
             argument(2, 1, '', source='result')
             page.get_by_label('操作 2 の結果の変数名', exact=True).fill('tripled')
             check_action = add_action('assert')

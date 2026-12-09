@@ -2,7 +2,7 @@
  * Edited code is only copied into virtual files; it is never evaluated here.
  */
 import {responseMetadata} from './runtime.mjs';
-import {moduleExportNames} from './script-libraries.mjs';
+import {moduleExportNames} from './script-callables.mjs';
 const own = (value, key) => value != null && Object.hasOwn(value, key);
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const quote = value => JSON.stringify(String(value)).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
@@ -397,7 +397,7 @@ export interface HTTPRequest {
   method: string;
   url: string | { raw?: string; protocol?: string; host?: string[]; port?: string; path?: string[]; query?: VariableRow[]; variable?: VariableRow[] };
   header?: VariableRow[]; body?: RequestBody; auth?: { type: string; [key: string]: unknown } | null;
-  description?: string; _minipost?: { before?: string; after?: string; beforeScriptId?: string; afterScriptId?: string; scriptBindingId?: string; enabled?: boolean; timeoutMs?: number; extractions?: unknown[] };
+  description?: string; _minipost?: { before?: string; after?: string; beforeScriptId?: string; afterScriptId?: string; beforeMode?: 'actions' | 'javascript' | 'python'; afterMode?: 'actions' | 'javascript' | 'python'; beforeActions?: unknown[]; afterActions?: unknown[]; scriptBindingId?: string; enabled?: boolean; timeoutMs?: number; extractions?: unknown[] };
 }
 export interface RelationRequest extends Partial<Omit<HTTPRequest,'type'|'relation'>> { type: 'relation'; relation: Relation; }
 export type Request = HTTPRequest | RelationRequest;

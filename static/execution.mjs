@@ -36,7 +36,8 @@ export async function executeRequest({workspace,tab,files={},primary,environment
     try {
       let timeoutMs=automation.timeoutMs,saved;
       if(scriptId){saved=scripts.find(item=>item.id===scriptId);if(!saved)throw new Error(`スクリプトが見つかりません: ${scriptId}`);source=saved.source;timeoutMs=saved.timeoutMs;}
-      if(!source.trim()&&saved?.mode!=='actions')return;
+      const inlineScript=scriptId?undefined:{kind:'script',mode:automation[`${phase}Mode`],actions:clone(automation[`${phase}Actions`]),bindingId:automation.scriptBindingId};
+      if(!source.trim()&&(saved||inlineScript)?.mode!=='actions')return;
       onProgress?.({phase:phase==='before'?'script':'processing'});
       const previewRows=preview.map(row=>({key:row.key,value:row.value}));
       const metadata=responseMetadata(result),previewPrimary=new PrimaryVariables();
@@ -45,7 +46,7 @@ export async function executeRequest({workspace,tab,files={},primary,environment
       scriptContext.workspace.scripts=clone(scripts);scriptContext.workspace.scriptBindings=clone(bindings);
       const output=await script(source,{...scriptContext,
         primaryCommitBaseline:primary.snapshot(),primaryRowsCommitBaseline:clone(primary.rows),
-        scripts:clone(scripts),bindings:clone(bindings),bindingId:automation.scriptBindingId,data:clone(workspace.scriptData||{}),scriptId,input:phase==='before'?clone(snapshot.request):metadata},
+        scripts:clone(scripts),bindings:clone(bindings),bindingId:automation.scriptBindingId,data:clone(workspace.scriptData||{}),scriptId,inlineScript,input:phase==='before'?clone(snapshot.request):metadata},
       {signal,timeoutMs,onCall:scriptCall,onLog:entry=>onScriptLog?.({phase,...entry})});
       phaseAssertions=output.assertions||[];
       throwIfAborted(signal);

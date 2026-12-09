@@ -1,7 +1,8 @@
 /** Standalone script editing, input and results. No selected request is required. */
 import {clone} from './core.mjs';
 import {newScript,ensureScripts,parseScriptInput,applyScriptWrites,validScriptData,SCRIPT_MODES,SCRIPT_KINDS} from './scripts.mjs';
-import {validateScriptLibraryFields,moduleExportNames} from './script-libraries.mjs';
+import {validateScriptLibraryFields} from './script-libraries.mjs';
+import {moduleExportNames,loadCallableCatalog} from './script-callables.mjs';
 import {createCodeEditor} from './code-editor.mjs';
 import {runScript} from './script-runner.mjs';
 import {makeScriptContext,createScriptHost,formatScriptValue,scriptRequestCatalog} from './script-host.mjs';
@@ -18,20 +19,20 @@ export function initScriptWorkspace(api) {
   const changed=()=>persist();
   function selected(){ensureScripts(w());if(!current())selectedId=w().scripts[0]?.id||'';return current();}
   function open(id){selectedId=id;paintedId='';api.openScripts();}
-  function create(afterId=null,source='',suggestedName='新しいスクリプト',onCreate=null){
-    let name=suggestedName,mode=source?'javascript':'actions',kind='script';
+  function create(afterId=null,source='',suggestedName='新しいスクリプト',onCreate=null,options={}){
+    let name=suggestedName,mode=SCRIPT_MODES.some(([id])=>id===options.mode)?options.mode:source?'javascript':'actions',kind='script';
     const box=el('div'),modeSelect=select(SCRIPT_MODES,mode,value=>mode=value);
     const kindSelect=select(SCRIPT_KINDS,kind,value=>{kind=value;const actionOption=modeSelect.querySelector('option[value="actions"]');actionOption.disabled=kind!=='script';if(kind!=='script'&&mode==='actions'){mode='javascript';modeSelect.value=mode;}});
     kindSelect.setAttribute('aria-label','作成する種類');modeSelect.setAttribute('aria-label','編集形式');
     box.append(field('スクリプト名',input(name,'スクリプト名',value=>name=value)),field('種類',kindSelect),field('編集形式',modeSelect));
     showModal('スクリプトを作成',box,()=>{
       if(!name.trim())throw new Error('スクリプト名を入力してください。');
-      const script=newScript(name.trim(),{mode,kind});script.source=source;
+      const script=newScript(name.trim(),{mode,kind});script.source=source;if(Array.isArray(options.actions))script.actions=clone(options.actions);
       if(kind==='function'){script.params=['value'];script.input='[null]';if(!source)script.source=mode==='python'?'return value':'return value;';}
       if(kind==='module'){script.entryPoint='identity';script.input='[null]';if(!source)script.source=mode==='python'?'def identity(value):\n    return value\n':'exports.identity = value => value;';}
       const at=w().scripts.findIndex(item=>item.id===afterId);
       w().scripts.splice(at>=0?at+1:w().scripts.length,0,script);
-      changed();closeModal();onCreate?.(script);open(script.id);
+      changed();closeModal();onCreate?.(script);if(options.open!==false)open(script.id);else api.renderSidebar();
     },'作成');
   }
   function duplicate(script){const copy={...clone(script),id:newScript().id,name:`${script.name} copy`};w().scripts.splice(w().scripts.indexOf(script)+1,0,copy);changed();open(copy.id);}
@@ -65,7 +66,7 @@ export function initScriptWorkspace(api) {
     };file.click();
   }
   function menu(script){return [
-    {label:'実行',disabled:controllers.has(script.id),run:()=>{open(script.id);run(script);}},
+    {label:'実行',disabled:controllers.has(script.id),run:()=>{if(current()?.id!==script.id||api.side()!=='scripts')open(script.id);run(script);}},
     ...(controllers.has(script.id)?[{label:'停止',run:()=>controllers.get(script.id)?.abort()}]:[]),
     {label:'実行設定',run:()=>settings(script)},
     {label:'変更履歴',run:()=>api.showRevisions(`script:${script.id}`)},
@@ -143,7 +144,8 @@ export function initScriptWorkspace(api) {
       const entry=input(script.entryPoint||'','モジュールを試す関数名',value=>{
         try{validateScriptLibraryFields({...script,entryPoint:value});entry.setCustomValidity('');entry.removeAttribute('aria-invalid');script.entryPoint=value;changed();}
         catch(error){entry.setCustomValidity(error.message);entry.setAttribute('aria-invalid','true');}
-      });entry.placeholder='空欄で公開一覧';const names=el('datalist');names.id=`script-exports-${script.id}`;entry.setAttribute('list',names.id);for(const name of moduleExportNames(script)){const option=el('option');option.value=name;names.append(option);}definition.append(field('試す関数',entry),names);
+      });entry.placeholder='空欄で公開一覧';const names=el('datalist');names.id=`script-exports-${script.id}`;entry.setAttribute('list',names.id);
+      const refreshNames=()=>loadCallableCatalog(script).then(()=>{names.replaceChildren();for(const name of moduleExportNames(script)){const option=el('option');option.value=name;names.append(option);}}).catch(()=>{});entry.addEventListener('focus',refreshNames);refreshNames();definition.append(field('試す関数',entry),names);
     }
     if(script.kind==='function'||script.kind==='module')definition.append(el('span','script-call-hint',script.kind==='function'?`await functions.call(${JSON.stringify(script.name)}, …)`:`await modules.call(${JSON.stringify(script.name)}, "関数名", …)`));
     body.append(definition);
@@ -151,7 +153,7 @@ export function initScriptWorkspace(api) {
     grid.dataset.mode=script.mode||'javascript';
     if(script.mode==='actions')code.append(createActionEditor({actions:script.actions||=[],onChange:changed,
       context:()=>{let payload;try{payload=parseScriptInput(script);}catch{}return makeScriptContext(w(),primary,{input:payload,scriptId:script.id,ribbonOwner:api.active?.()});},
-      api:{requests:()=>scriptRequestCatalog(w()),scripts:()=>w().scripts}}));
+      api:{requests:()=>scriptRequestCatalog(w()),scripts:()=>w().scripts,openScript:open}}));
     else code.append(createCodeEditor({value:script.source,language:script.mode==='python'?'python':'javascript',intellisense:true,intelligenceContext:()=>scriptEditorContext(w(),primary,{script,ribbonOwner:api.active?.()}),label:'スクリプトのコード',onChange:value=>{script.source=value;changed();}}).element);
     const io=el('div','standalone-script-io'),inputSection=el('section','script-input-section'),inputHeading=el('div','script-section-heading');
     let editor;
@@ -203,6 +205,7 @@ export function initScriptWorkspace(api) {
   function scheduleLog(){if(logFrame)return;logFrame=requestAnimationFrame(()=>{logFrame=0;paintResult();});}
   async function run(script=current()){
     if(!script||controllers.has(script.id))return;
+    if(current()?.id===script.id){const invalid=$('workspacePage')?.querySelector('.script-definition-settings input:invalid');if(invalid){invalid.reportValidity();invalid.focus();return;}}
     const record={state:'running',logs:[],assertions:[],result:undefined,error:''};results.set(script.id,record);
     const control=new AbortController();controllers.set(script.id,control);api.runningChanged();paintResult();
     const target=w(),environmentId=target.environmentId,environment=target.environments.find(env=>env.id===environmentId);

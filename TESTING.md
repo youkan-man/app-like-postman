@@ -64,6 +64,10 @@ Docker試験は同梱Composeを使い、試験用のコンテナ名・公開ポ�
 
 `python tests/ui_no_code_testing.py` は通常HTTPオリジンと分離Workerを使い、画面で作成した操作スクリプト、Login→token抽出→認証付きAPI、正常200／想定401のCSVケース、再利用スクリプト、期待値の不一致、再読込、実行停止、結果ダウンロードを確認します。1440／390／320pxの画面と寸法を `ARTIFACT_DIR/no-code-testing/` に保存します。GitHub ActionsとLocal Relayの両方で実行し、inlineモードによる代用はしません。
 
+`python tests/ui_api_test_workflow.py` はリクエストの送信前・受信後へ直接操作とPythonを設定し、実HTTPへ反映されることを確認します。JavaScript／Pythonモジュールを名前付きの引数欄で設定し、数値・真偽値・null・直前の結果を後続処理へ渡します。意図した検証失敗から詳細を開き、該当ステップの期待値へフォーカスして修正し、再実行・再読込まで通します。1100／390pxで実行中の結果へネイティブホイールとマウスを使い、DOM・表示文字の座標・文字選択の保持を測定します。結果と画面は `ARTIFACT_DIR/api-test-workflow/` に保存し、GitHub ActionsとLocal Relayの必須試験へ含めます。
+
+`tests/api-test-workflow.test.mjs` は直接編集した操作の実行・ロールバック・保存済み参照の優先順位・追加インポート時の参照変換、関数の型付き引数、モジュールごとの呼び出し先指定、失敗後に古い結果を使用しないこと、実行記録のサイズ制限を確認します。`tests/script-callables.test.mjs` はコードを実行せずJavaScript／Pythonの公開関数と引数を抽出する処理、`tests/relation-results.test.mjs` は期待4xx・中止・子リレーション・ケース単位の失敗表示を検証します。
+
 `node --test tests/*.test.mjs` は一次変数、JSON Pointer、スクリプト適用順、リレーションの反復・条件・中断・参照検証・バックアップを含みます。`python tests/ui_automation.py` は新規作成、階層挿入、環境のページ編集、本文ハイライト、スクリプト、受信後抽出、リレーションを実ブラウザとEcho HTTPで確認し、デスクトップ／モバイル画像を残します。既存の全ブラウザスイートも実行します。
 
 リレーションは空のループ領域、既存ステップを囲む・階層間の移動・外へ出す・キーボード操作・実際のドラッグを検証し、保存した構造とHTTP／スクリプトの実行順を照合します。デスクトップと320pxの画像で、子の処理が親ブロックの内側に収まることも確認します。

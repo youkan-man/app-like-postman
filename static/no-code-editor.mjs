@@ -1,5 +1,6 @@
 /** Form editors shared by scripts, request hooks and relation test steps. */
 import {ASSERTION_OPERATORS,VALUE_SOURCES,VALUE_TYPES} from './test-assertions.mjs';
+import {callableMembers,callableSignature,prepareCallArguments,argumentValue,loadCallableCatalog} from './script-callables.mjs';
 
 const uid=()=>globalThis.crypto?.randomUUID?.()||`action-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const sourceNames=new Map(VALUE_SOURCES);
@@ -109,6 +110,78 @@ export function newAction(type='assert') {
   return {...base,...value,part:type==='requestEdit'?'header':'json',key:''};
 }
 
+/** Shared call form for an action, request hook, or relation step. */
+export function createCallableEditor({call,onChange=()=>{},context,api,label='呼び出し',showTarget=true,showResult=true,initialize=false}={}) {
+  const root=node('div','nc-callable-editor');call.arguments??=[];call.functionName??='';
+  const changed=()=>onChange(call),definitions=()=>typeof api?.scripts==='function'?api.scripts():api?.scripts||[];
+  const selected=()=>{const scripts=definitions();return scripts.find(script=>script.id===call.moduleRef)||scripts.filter(script=>script.name===call.moduleRef).length===1&&scripts.find(script=>script.name===call.moduleRef)||null;};
+  let manual=false,catalogScript=null,catalogSource='',catalogMode='',pendingInitialization=initialize?{reference:call.moduleRef,name:call.functionName}:null;
+  function initializeArguments(script,members=[]){
+    if(!pendingInitialization||pendingInitialization.reference!==call.moduleRef||pendingInitialization.name!==call.functionName)return;
+    if(script?.kind==='module'&&!call.functionName)call.functionName=members.some(member=>member.name===script.entryPoint)?script.entryPoint:members[0]?.name||script.entryPoint||'';
+    prepareCallArguments(call,callableSignature(script,call.functionName));pendingInitialization=null;changed();
+  }
+  function catalog(script){
+    if(script?.kind!=='module'||catalogScript===script&&catalogSource===script.source&&catalogMode===script.mode)return;
+    catalogScript=script;catalogSource=script.source;catalogMode=script.mode;
+    const source=script.source,mode=script.mode;
+    loadCallableCatalog(script).then(members=>{
+      if(selected()!==script||source!==script.source||mode!==script.mode)return;
+      initializeArguments(script,members);
+      draw();
+    }).catch(()=>{});
+  }
+  function draw(){
+    root.replaceChildren();const script=selected(),libraries=definitions().filter(item=>['function','module'].includes(item.kind));
+    catalog(script);
+    const controls=node('div','nc-callable-target');root.append(controls);
+    if(showTarget){
+      const options=[['','関数・モジュールを選択'],...libraries.map(item=>[item.id,`${item.name} · ${item.kind==='function'?'関数':'モジュール'} · ${item.mode==='python'?'Python':item.mode==='actions'?'操作':'JavaScript'}`])];
+      if(call.moduleRef&&!script)options.push([call.moduleRef,'見つからない関数・モジュール']);
+      controls.append(field('呼び出し先',select(options,script?.id||call.moduleRef||'',`${label} の関数・モジュール`,value=>{
+        call.moduleRef=value;const target=selected(),members=target?.kind==='module'?callableMembers(target):[];
+        call.functionName=target?.kind==='module'?(members.some(member=>member.name===target.entryPoint)?target.entryPoint:members[0]?.name||target.entryPoint||''):'';
+        manual=false;pendingInitialization={reference:call.moduleRef,name:call.functionName};
+        if(target?.kind!=='module'||target.mode==='python'||members.length)initializeArguments(target,members);
+        else changed();draw();
+      }),'nc-grow'));
+    }
+    if(script?.kind==='module'){
+      const members=callableMembers(script),known=members.some(member=>member.name===call.functionName),manualMode=manual||Boolean(call.functionName&&!known)||!members.length;
+      const choices=[['','公開関数を選択'],...members.map(member=>[member.name,`${member.name}(${member.parameters.map(parameter=>(parameter.rest?'…':'')+parameter.name+(parameter.optional&&!parameter.rest?'?':'')).join(', ')})`]),['!manual','関数名を入力']];
+      const choose=select(choices,manualMode?'!manual':call.functionName,`${label} の公開関数`,value=>{
+        manual=value==='!manual';pendingInitialization=null;if(!manual){call.functionName=value;prepareCallArguments(call,callableSignature(script,value));changed();}draw();
+      });controls.append(field('公開関数',choose,'nc-grow'));
+      if(manualMode){
+        const name=input(call.functionName,`${label} の呼び出す関数名`,value=>{pendingInitialization=null;call.functionName=value;changed();});name.placeholder='関数名';
+        name.onchange=()=>{prepareCallArguments(call,callableSignature(script,call.functionName));changed();draw();};controls.append(field('関数名',name,'nc-grow'));
+      }
+    }
+    if(script&&typeof api?.openScript==='function')controls.append(button('定義を開く',`${label} の定義を開く`,()=>api.openScript(script.id)));
+    if(showResult)controls.append(field('結果を保存する一次変数',input(call.resultVariable||'',`${label} の結果の変数名`,value=>{call.resultVariable=value;changed();}),'nc-grow'));
+    const signature=callableSignature(script,call.functionName),parameters=(signature?.parameters||[]).filter(parameter=>!parameter.keywordOnly),args=node('div','nc-call-arguments');root.append(args);
+    for(const [at,argument]of call.arguments.entries()){
+      const parameter=parameters[at]||parameters.findLast(parameter=>parameter.rest),name=parameter?.name||`引数 ${at+1}`;
+      const line=node('div','nc-call-argument');line.dataset.parameterName=name;
+      const title=node('span','nc-argument-label',name);if(parameter?.defaultSource!==undefined)title.title=`既定値: ${parameter.defaultSource}`;
+      line.append(title,createValueEditor({value:argument,onChange:changed,context,api,label:`${label} の引数 ${at+1}`}));
+      const remove=button('×',`${label} の引数 ${at+1} を削除`,()=>{call.arguments.splice(at,1);changed();draw();});
+      // Positional arguments cannot have holes. Removing the last value keeps
+      // the names of all earlier entered values attached to the same slots.
+      remove.disabled=at!==call.arguments.length-1||Boolean(parameter&&!parameter.optional&&!parameter.rest);line.append(remove);args.append(line);
+    }
+    const next=parameters[call.arguments.length]||parameters.findLast(parameter=>parameter.rest),canAdd=!signature?.known||Boolean(next);
+    if(canAdd){
+      const add=button(next?.optional&&!next.rest?`${next.name} を指定`:'引数を追加',`${label} の引数を追加`,()=>{call.arguments.push(argumentValue(next));changed();draw();});
+      if(next?.defaultSource!==undefined){const optional=node('div','nc-call-default');optional.append(node('span','',`${next.name} = ${next.defaultSource}`),add);args.append(optional);}else args.append(add);
+    }
+    const requiredKeywords=signature?.parameters.filter(parameter=>parameter.keywordOnly&&!parameter.optional)||[];
+    if(requiredKeywords.length)root.append(node('div','nc-call-error',`名前付き引数が必要な関数です: ${requiredKeywords.map(parameter=>parameter.name).join(', ')}`));
+  }
+  if(initialize&&selected()?.kind==='function')initializeArguments(selected());
+  draw();root.refresh=draw;return root;
+}
+
 export function createActionEditor({actions,onChange=()=>{},context,api}={}) {
   const root=node('div','nc-action-editor'),toolbar=node('div','nc-toolbar'),list=node('div','nc-action-list');let addType='assert';
   toolbar.append(select(ACTION_TYPES,addType,'追加する操作',value=>addType=value),button('操作を追加','操作を追加',()=>{actions.push(newAction(addType));onChange(actions);draw();}));root.append(toolbar,list);
@@ -129,22 +202,7 @@ export function createActionEditor({actions,onChange=()=>{},context,api}={}) {
       else if(action.type==='wait'){
         const delay=input(action.delayMs,`操作 ${index+1} の待機時間`,value=>{action.delayMs=Math.max(0,Number(value)||0);changed();});delay.type='number';delay.min='0';delay.max='2147483647';delay.step='1';content.append(field('待機時間 ms',delay));
       }else if(action.type==='call'){
-        const definitions=typeof api?.scripts==='function'?api.scripts():api?.scripts||[];
-        const libraries=definitions.filter(script=>['function','module'].includes(script.kind));
-        const selected=libraries.find(script=>script.id===action.moduleRef);
-        const options=[['','関数・モジュールを選択'],...libraries.map(script=>[script.id,`${script.name} · ${script.kind==='function'?'関数':'モジュール'} · ${script.mode==='python'?'Python':'JavaScript'}`])];
-        if(action.moduleRef&&!selected)options.push([action.moduleRef,'見つからない関数・モジュール']);
-        content.append(field('呼び出し先',select(options,action.moduleRef,`操作 ${index+1} の関数・モジュール`,value=>{
-          action.moduleRef=value;const target=libraries.find(script=>script.id===value);action.functionName=target?.kind==='module'?target.entryPoint||'':'';
-          if(!action.arguments.length&&target?.kind==='function')action.arguments=(target.params||[]).map(()=>({source:'literal',path:'',value:'',valueType:'text'}));changed();draw();
-        }),'nc-grow'));
-        if(selected?.kind!=='function')content.append(field('モジュール内の関数名',input(action.functionName,`操作 ${index+1} の呼び出す関数名`,value=>{action.functionName=value;changed();})));
-        content.append(field('結果を保存する一次変数',input(action.resultVariable||'',`操作 ${index+1} の結果の変数名`,value=>{action.resultVariable=value;changed();})));
-        const args=node('div','nc-call-arguments');
-        for(const [at,argument]of action.arguments.entries()){
-          const line=node('div','nc-call-argument');line.append(node('span','nc-argument-label',selected?.params?.[at]||`引数 ${at+1}`),createValueEditor({value:argument,onChange:changed,context,api,label:`操作 ${index+1} の引数 ${at+1}`}),button('×',`操作 ${index+1} の引数 ${at+1} を削除`,()=>{action.arguments.splice(at,1);changed();draw();}));args.append(line);
-        }
-        args.append(button('引数を追加',`操作 ${index+1} の引数を追加`,()=>{action.arguments.push({source:'literal',path:'',value:'',valueType:'text'});changed();draw();}));content.append(args);
+        content.append(createCallableEditor({call:action,onChange:changed,context,api,label:`操作 ${index+1}`}));
       }else if(action.type==='request'){
         const requests=typeof api?.requests==='function'?api.requests():api?.requests||[];
         const options=[['','リクエストを選択'],...requests.map(request=>[request.id,request.path||request.name||request.id])];

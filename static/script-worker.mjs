@@ -421,7 +421,7 @@ export async function executeScript(source, context = {}, options = {}) {
     evaluateModule:(script,scope)=>invoke(script.source,undefined,script.id,{asModule:true,scope})});
     async function invoke(code, value, id, invocation={}) {
       checkActive();
-      const caller = catalog().find(script => script.id === id);
+      const caller = id?catalog().find(script => script.id === id):ctx.inlineScript;
       if(caller)validateScriptLibraryFields(caller);
       const args=caller?.kind==='function'?(invocation.args??functionArguments(caller,value)):undefined;
       const input = copy(args??value), pendingTests = [];
@@ -429,9 +429,10 @@ export async function executeScript(source, context = {}, options = {}) {
       const scope=invocation.scope||libraries.forBinding(bindingId),{functions,modules}=scope;
       if(caller?.kind==='module'&&!invocation.asModule){
         const module=await libraries.forBinding(undefined,{stack:scope.stack}).modules.import(caller.id);
-        if(!caller.entryPoint)return {exports:Object.keys(module)};
-        if(!Object.hasOwn(module,caller.entryPoint)||typeof module[caller.entryPoint]!=='function')throw new Error(`モジュールに公開関数がありません: ${caller.entryPoint}`);
-        return copy(await module[caller.entryPoint](...functionArguments(caller,value)));
+        const entryPoint=invocation.entryPoint??caller.entryPoint;
+        if(!entryPoint)return {exports:Object.keys(module)};
+        if(!Object.hasOwn(module,entryPoint)||typeof module[entryPoint]!=='function')throw new Error(`モジュールに公開関数がありません: ${entryPoint}`);
+        return copy(await module[entryPoint](...functionArguments(caller,value)));
       }
       const bindingMap=model?model.state.scriptBindings:ctx.bindings;
       const binding = bindingId && bindingMap && Object.hasOwn(bindingMap, bindingId) ? bindingMap[bindingId] : null;
@@ -517,7 +518,7 @@ export async function executeScript(source, context = {}, options = {}) {
       }
       checkActive(); return copy(result);
     }
-    const result = await wait(invoke(source, ctx.input, ctx.scriptId));
+    const result = await wait(invoke(source, ctx.input, ctx.scriptId,{entryPoint:ctx.entryPoint}));
     checkActive();
     const output = {ok:true, result, assertions:copy(assertions),writes:copy(writes), dataWrites:copy(dataWrites), ribbonScopeId, ribbonWrites:copy(ribbonWrites), logs:copy(logs)};
     if(model){

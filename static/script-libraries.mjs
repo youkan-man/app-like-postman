@@ -22,14 +22,6 @@ export function functionArguments(script, input) {
   throw new TypeError('関数・モジュールの入力は引数のJSON配列または名前付きJSONオブジェクトで指定してください。');
 }
 
-/** Suggestions only: execution resolves the module's actual own exports. */
-export function moduleExportNames(script) {
-  const source = String(script?.source || ''), names = new Set();
-  const pattern = script?.mode === 'python' ? /^(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/gm : /\b(?:module\s*\.\s*)?exports\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/g;
-  for (const match of source.matchAll(pattern)) if (!['__proto__','prototype','constructor','then'].includes(match[1]) && !(script?.mode === 'python' && match[1].startsWith('_'))) names.add(match[1]);
-  return [...names];
-}
-
 /** Keep this factory self-contained: script-worker serializes it into its sandbox. */
 export function createScriptLibraries({getScripts=()=>[],getBindings=()=>null,invokeFunction,evaluateModule,checkActive=()=>{}}={}) {
   const cache = new Map(), dependencies = new Map();
