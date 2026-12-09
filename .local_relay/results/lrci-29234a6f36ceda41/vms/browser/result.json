@@ -1,0 +1,23 @@
+{
+  "branch": "improve-script-performance-20261209",
+  "cleanup_verified": true,
+  "ended_at": "0001-01-01T00:00:00Z",
+  "environment": {
+    "expires_at": "2026-12-09T07:31:56.036372Z",
+    "id": "lrce-74dd22f6f144fcaa99dbd9f1",
+    "release_verified": true,
+    "retained": true,
+    "reused": false,
+    "revision": "7f5df51e088605abcd0504842fc8c121e4aa62396f715785a8b44f4b41580af1",
+    "sandbox_id": "sb-dfd77d2b3f32",
+    "source_generation": 1
+  },
+  "reason": "",
+  "repository": "youkan-man/app-like-postman",
+  "request_issue": 0,
+  "run_id": "lrci-29234a6f36ceda41-browser",
+  "source_sha": "5e5631e539fa5ef41ac29a7544e1c62798c924fd",
+  "started_at": "2026-12-09T04:31:30.170020412Z",
+  "status": "failed",
+  "version": 1
+}
