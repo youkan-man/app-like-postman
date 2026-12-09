@@ -1,0 +1,224 @@
+{
+  "ok": true,
+  "mode": "native Chromium HTTP",
+  "completed": true,
+  "page_errors": [],
+  "native_dialogs": [],
+  "crashes": [],
+  "checks": [
+    "direct request hooks author no-code body editing and response checks without creating a saved script",
+    "direct Python before/after hooks run real CPython, change the sent HTTP body/header and retain typed shared data",
+    "switching language/form mode and reloading preserves both action definitions and Python code for the same request",
+    "relation call forms discover JS/Python exports, name each argument and bind typed values or a previous result without JSON envelopes",
+    "a failed check opens expected/actual details, focuses its editable step, and passes after correcting and rerunning the actual API",
+    "module results and logs are inspectable, and guided calls plus the repaired assertion persist and rerun after reload",
+    "1100px: native horizontal wheel moves visible relation text and progress keeps its actual DOM/text nodes",
+    "1100px: native vertical wheel moves relation row glyphs with the content scroll position",
+    "1100px: native text selection, visible glyph position and reading position survive later relation results",
+    "1100px: Stop cancels the real streaming relation and keeps its completed result rows",
+    "390px: native horizontal wheel moves visible relation text and progress keeps its actual DOM/text nodes",
+    "390px: native vertical wheel moves relation row glyphs with the content scroll position",
+    "390px: native text selection, visible glyph position and reading position survive later relation results",
+    "390px: Stop cancels the real streaming relation and keeps its completed result rows"
+  ],
+  "screenshots": [
+    "direct-actions-desktop.png",
+    "direct-python-desktop.png",
+    "guided-module-calls-desktop.png",
+    "failed-check-details-desktop.png",
+    "module-result-details-desktop.png",
+    "repaired-api-workflow-desktop.png",
+    "streaming-relation-selection-1100.png",
+    "streaming-relation-selection-390.png"
+  ],
+  "measurements": [
+    {
+      "width": 1100,
+      "first": {
+        "left": 0,
+        "top": 0,
+        "glyphX": 533,
+        "glyphY": 560.9375,
+        "rows": 42,
+        "sameRoot": true,
+        "sameScroll": true,
+        "sameRow": true,
+        "sameText": true,
+        "width": 575,
+        "total": 610
+      },
+      "horizontal": {
+        "left": 35,
+        "top": 0,
+        "glyphX": 498,
+        "glyphY": 560.9375,
+        "rows": 45,
+        "sameRoot": true,
+        "sameScroll": true,
+        "sameRow": true,
+        "sameText": true,
+        "width": 575,
+        "total": 610
+      },
+      "vertical": {
+        "left": 0,
+        "top": 120,
+        "glyphX": 533,
+        "glyphY": 440.9375,
+        "rows": 46,
+        "sameRoot": true,
+        "sameScroll": true,
+        "sameRow": true,
+        "sameText": true,
+        "width": 575,
+        "total": 610
+      },
+      "native_click": {
+        "trusted": true,
+        "target": true,
+        "textNode": true,
+        "offset": 0,
+        "selection": "1",
+        "userSelect": "auto",
+        "scrollTop": 120
+      },
+      "selection": {
+        "selection": "1",
+        "sameText": true,
+        "owned": true,
+        "glyphX": 533,
+        "glyphY": 680.9375,
+        "top": 120,
+        "rows": 48
+      },
+      "selection_after_progress": {
+        "selection": "1",
+        "sameText": true,
+        "owned": true,
+        "glyphX": 533,
+        "glyphY": 680.9375,
+        "top": 120,
+        "rows": 51
+      }
+    },
+    {
+      "width": 390,
+      "first": {
+        "left": 0,
+        "top": 0,
+        "glyphX": 8,
+        "glyphY": 538.21875,
+        "rows": 42,
+        "sameRoot": true,
+        "sameScroll": true,
+        "sameRow": true,
+        "sameText": true,
+        "width": 390,
+        "total": 610
+      },
+      "horizontal": {
+        "left": 70,
+        "top": 0,
+        "glyphX": -62,
+        "glyphY": 538.21875,
+        "rows": 45,
+        "sameRoot": true,
+        "sameScroll": true,
+        "sameRow": true,
+        "sameText": true,
+        "width": 390,
+        "total": 610
+      },
+      "vertical": {
+        "left": 0,
+        "top": 120,
+        "glyphX": 8,
+        "glyphY": 418.21875,
+        "rows": 46,
+        "sameRoot": true,
+        "sameScroll": true,
+        "sameRow": true,
+        "sameText": true,
+        "width": 390,
+        "total": 610
+      },
+      "native_click": {
+        "trusted": true,
+        "target": true,
+        "textNode": true,
+        "offset": 0,
+        "selection": "1",
+        "userSelect": "auto",
+        "scrollTop": 120
+      },
+      "selection": {
+        "selection": "1",
+        "sameText": true,
+        "owned": true,
+        "glyphX": 8,
+        "glyphY": 628.21875,
+        "top": 120,
+        "rows": 48
+      },
+      "selection_after_progress": {
+        "selection": "1",
+        "sameText": true,
+        "owned": true,
+        "glyphX": 8,
+        "glyphY": 628.21875,
+        "top": 120,
+        "rows": 51
+      }
+    }
+  ],
+  "received": [
+    {
+      "path": "/echo",
+      "body": {
+        "count": 7
+      },
+      "python": null
+    },
+    {
+      "path": "/echo",
+      "body": {
+        "count": 11
+      },
+      "python": "native"
+    },
+    {
+      "path": "/echo",
+      "body": {
+        "count": 7
+      },
+      "python": null
+    },
+    {
+      "path": "/echo",
+      "body": {
+        "amount": 0,
+        "enabled": false,
+        "note": null
+      },
+      "python": null
+    },
+    {
+      "path": "/echo",
+      "body": {
+        "amount": 0,
+        "enabled": false,
+        "note": null
+      },
+      "python": null
+    },
+    {
+      "path": "/echo",
+      "body": {
+        "amount": 0,
+        "enabled": false,
+        "note": null
+      },
+      "python": null
+    }
+  ]
+}
