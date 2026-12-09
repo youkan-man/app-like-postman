@@ -413,7 +413,7 @@ def main():
 
             page.get_by_label('待機 ms',exact=True).fill('10000')
             page.locator('#send').click()
-            expect(page.locator(f'[data-step-id="{wait_id}"].running')).to_be_visible(timeout=30000)
+            expect(page.locator(f'#relationSteps .relation-step[data-step-id="{wait_id}"].running')).to_be_visible(timeout=30000)
             page.locator('#sidebarContent .tree-open').filter(has_text='Sequential flow').click()
             expect(page.locator('#send')).to_contain_text('実行')
             page.locator('#sidebarContent .tree-row').filter(has=page.locator('.tree-label',has_text='Sequential flow')).click(button='right')
