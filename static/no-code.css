@@ -50,6 +50,13 @@
 .nc-call-argument{display:flex;gap:6px;align-items:flex-end;min-width:0;}
 .nc-argument-label{flex:0 0 70px;overflow-wrap:anywhere;align-self:center;}
 .nc-call-argument>.nc-button{flex:none;}
+.nc-callable-editor{display:flex;flex-direction:column;gap:7px;width:100%;min-width:0;}
+.nc-callable-target{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;min-width:0;}
+.nc-callable-target>.nc-field{flex:1 1 160px;min-width:0;}
+.nc-callable-target input,.nc-callable-target select{width:100%;min-width:0;min-height:28px;box-sizing:border-box;border:1px solid var(--line,#d6dce5);border-radius:3px;background:var(--surface,#fff);color:inherit;padding:4px 6px;font:inherit;}
+.nc-call-default{display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted,#667085);}
+.nc-call-default>span{overflow-wrap:anywhere;min-width:0;}
+.nc-call-error{color:var(--danger,#a63030);font-size:12px;overflow-wrap:anywhere;}
 .nc-results-heading{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:12px;}
 .nc-result-table{min-width:440px;}
 .nc-result-table th:first-child{width:50px;}

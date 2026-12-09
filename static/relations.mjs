@@ -171,9 +171,15 @@ export function validateRelation(relation,workspace){
       }else if(type==='set'||type==='extract'){
         validateAssignments(step.assignments);
       }else if(type==='script'){
-        if(!workspace.scripts?.some(script=>script.id===step.scriptId))throw new Error('削除済み、または未選択のスクリプトがあります。');
+        const script=workspace.scripts?.find(script=>script.id===step.scriptId);
+        if(!script)throw new Error('削除済み、または未選択のスクリプトがあります。');
         const format=step.inputFormat===undefined?'saved':step.inputFormat;
-        if(!['saved','json','text','response'].includes(format)||(step.input!==undefined&&typeof step.input!=='string')||(['json','text'].includes(format)&&typeof step.input!=='string'))throw new Error('スクリプトの入力が不正です。');
+        if(!['saved','json','text','response','arguments'].includes(format)||(step.input!==undefined&&typeof step.input!=='string')||(['json','text'].includes(format)&&typeof step.input!=='string'))throw new Error('スクリプトの入力が不正です。');
+        if(format==='arguments'){
+          if(!['function','module'].includes(script.kind)||!Array.isArray(step.arguments))throw new Error('関数・モジュールと引数を設定してください。');
+          for(const argument of step.arguments)validateValue(argument);
+          if(script.kind==='module'&&(typeof step.functionName!=='string'||!step.functionName.trim()))throw new Error('モジュール内の関数を選択してください。');
+        }
         if(step.resultVariable)checkName(step.resultVariable);
       }else if(type==='wait')count(step.delayMs,'待機時間',true);
       else if(type==='break'||type==='continue'){
@@ -200,6 +206,12 @@ export function validateRelation(relation,workspace){
   visit(relation.steps);
 }
 export function throwIfAborted(signal){if(signal?.aborted)throw new DOMException('実行を停止しました。','AbortError');}
+// Do not duplicate arbitrarily large inputs in persisted relation history.
+function captureRunValue(entry,key,value){
+  if(value===undefined)return;
+  try{const json=JSON.stringify(value);if(typeof json==='string'&&new TextEncoder().encode(json).length<=16384)entry[key]=JSON.parse(json);else entry[key+'Omitted']=true;}
+  catch{entry[key+'Omitted']=true;}
+}
 export function wait(ms,signal){
   throwIfAborted(signal);
   return new Promise((resolve,reject)=>{
@@ -251,6 +263,11 @@ export async function runRelation(relation,{workspace,execute,executeScript,writ
   }
   function scriptInput(step,script){
     const inputFormat=step.inputFormat===undefined?'saved':step.inputFormat;
+    if(inputFormat==='arguments')return step.arguments.map((argument,index)=>{
+      const value=resolveValue(argument,currentContext());
+      if(value===undefined)throw new Error(`引数 ${index+1} の参照先に値がありません: ${argument.path||''}`);
+      return value;
+    });
     if(inputFormat==='response')return responseMetadata(lastResponse);
     const format=inputFormat==='saved'?(script.inputFormat||'json'):inputFormat;
     const raw=inputFormat==='saved'?(script.input||''):resolver(currentContext().variables||{})(step.input);
@@ -267,6 +284,7 @@ export async function runRelation(relation,{workspace,execute,executeScript,writ
         for(let iteration=0;iteration<step.repeat;iteration++){
           if(iteration)await wait(step.intervalMs,signal);
           await leaf(step,index,path,loops,iteration+1,async entry=>{
+            entry.requestRef=tab.collectionId&&tab.itemId?{collectionId:tab.collectionId,itemId:tab.itemId}:{draftId:tab.id};
             lastResponse=null;
             const expectedStatus=resolver(currentContext(tab).variables||{})(step.expectedStatus||''),ranges=parseExpectedStatus(expectedStatus);
             if(tab.request.type==='relation'&&ranges.length)throw new Error('期待するHTTPステータスはHTTPリクエストに設定してください。');
@@ -296,9 +314,12 @@ export async function runRelation(relation,{workspace,execute,executeScript,writ
       if(type==='script'){
         const script=scripts.get(step.id);
         await leaf(step,index,path,loops,1,async entry=>{
-          lastResult=undefined;
-          const output=await executeScript(clone(script),{signal,input:scriptInput(step,script),step:clone(step),response:responseMetadata(lastResponse),raw:lastResponse?clone(lastResponse):null});
-          entry.logs=output?.logs||[];entry.assertions=clone(output?.assertions||[]);throwIfAborted(signal);lastResult=output?.result;assertionError(entry);
+          entry.scriptId=script.id;
+          if(step.inputFormat==='arguments'&&script.kind==='module')entry.functionName=step.functionName;
+          let input;try{input=scriptInput(step,script);}finally{lastResult=undefined;}
+          captureRunValue(entry,'input',input);
+          const output=await executeScript(clone(script),{signal,input,step:clone(step),response:responseMetadata(lastResponse),raw:lastResponse?clone(lastResponse):null});
+          entry.logs=output?.logs||[];entry.assertions=clone(output?.assertions||[]);throwIfAborted(signal);lastResult=output?.result;captureRunValue(entry,'result',lastResult);assertionError(entry);
           if(step.resultVariable)await writePrimary([{key:step.resultVariable,value:lastResult}]);
         },script.name);
       }else if(type==='assert'){

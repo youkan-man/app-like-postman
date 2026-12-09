@@ -118,6 +118,10 @@ export function extractionWrites(rules, metadata) {
 export function requestAutomation(request) {
   const auto = request._minipost || {};
   return {before:String(auto.before || ''),after:String(auto.after || ''),
+    beforeMode:['actions','python'].includes(auto.beforeMode)?auto.beforeMode:'javascript',
+    afterMode:['actions','python'].includes(auto.afterMode)?auto.afterMode:'javascript',
+    beforeActions:Array.isArray(auto.beforeActions)?auto.beforeActions:[],
+    afterActions:Array.isArray(auto.afterActions)?auto.afterActions:[],
     beforeScriptId:typeof auto.beforeScriptId === 'string' ? auto.beforeScriptId : '',
     afterScriptId:typeof auto.afterScriptId === 'string' ? auto.afterScriptId : '',
     scriptBindingId:typeof auto.scriptBindingId === 'string' ? auto.scriptBindingId : '',enabled:auto.enabled !== false,

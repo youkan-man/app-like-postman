@@ -8,10 +8,26 @@ export function visitNoCodeScripts(workspace,visit){
     seen.add(value);visit(value);
   }
   for(const value of workspace.scripts||[])script(value);
+  // Request hooks share the same declarative references as saved scripts.
+  // Visit their actual action objects, including restorable request versions.
+  const seenRequests=new Set();
+  function request(value){
+    if(!record(value)||seenRequests.has(value))return;seenRequests.add(value);
+    const config=value._minipost;
+    if(record(config))for(const phase of ['before','after'])if(Array.isArray(config[phase+'Actions']))
+      visit({actions:config[phase+'Actions'],bindingId:config.scriptBindingId});
+  }
+  function items(values){for(const value of values||[]){if(Array.isArray(value.item))items(value.item);if(value.request)request(value.request);}}
+  for(const collection of workspace.collections||[])items(collection.item);
+  for(const tab of workspace.tabs||[])request(tab.request);
+  for(const entry of workspace.history||[])request(entry.tab?.request);
   for(const archive of [workspace.revisions,workspace.settingHistory]){
     for(const [key,entries]of Object.entries(archive||{})){
-      if(!key.startsWith('script:')||!Array.isArray(entries))continue;
-      for(const entry of entries)if(record(entry))for(const field of ['value','before','after'])script(entry[field]);
+      if(!Array.isArray(entries))continue;
+      for(const entry of entries)if(record(entry))for(const field of ['value','before','after']){
+        if(key.startsWith('script:'))script(entry[field]);
+        else if(/^(request|draft):/.test(key))request(entry[field]?.request||entry[field]);
+      }
     }
   }
 }

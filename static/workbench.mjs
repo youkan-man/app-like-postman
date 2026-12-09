@@ -304,7 +304,15 @@ export function bindItemMenu() {
 let surfaceReturn, surfaceTransition = false;
 function restoreSurfaceFocus() {
   if (!surfaceReturn) return;
+  // A dialog action may intentionally navigate to an editor after close().
+  // The native close event is queued; do not replace that newer focus target
+  // with the result row that originally opened the dialog.
+  const active=document.activeElement;
+  if(active&&active!==document.body&&active!==document.documentElement&&!$('modal').contains(active)&&active.isConnected&&active.getClientRects().length&&!active.closest('[inert]')){
+    surfaceReturn=null;return;
+  }
   const {node, id, label} = surfaceReturn;
+  surfaceReturn=null;
   const target = node?.isConnected ? node : id ? $(id) : label ? document.querySelector(`[aria-label="${CSS.escape(label)}"]`) : null;
   (target && target.getClientRects().length && !target.closest('[inert]') ? target : $('requestName')).focus();
 }

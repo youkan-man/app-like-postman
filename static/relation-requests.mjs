@@ -18,6 +18,8 @@ export function validRelationSteps(steps,ids=new Set(),depth=0) {
     const type=step.type||'request';
     if(!RELATION_STEP_TYPES.some(([value])=>value===type))return false;
     if(step.scriptId!==undefined&&typeof step.scriptId!=='string')return false;
+    if(step.functionName!==undefined&&typeof step.functionName!=='string')return false;
+    if(step.arguments!==undefined&&(!Array.isArray(step.arguments)||!step.arguments.every(value=>record(value)&&stringFields(value,['source','path','value','valueType']))))return false;
     if(step.expectedStatus!==undefined&&typeof step.expectedStatus!=='string')return false;
     if(step.assertions!==undefined&&!validAssertions(step.assertions)||type==='assert'&&!validAssertions(step.assertions))return false;
     if(step.assignments!==undefined&&!validAssignments(step.assignments)||['set','extract'].includes(type)&&!validAssignments(step.assignments))return false;
@@ -175,6 +177,22 @@ export function remapRequestRelationReferences(workspace,update) {
   visitRequestRelations(workspace,relation=>walkRelationSteps(relation.steps,update));
   for(const relation of workspace.relations||[])walkRelationSteps(relation.steps,update);
   remapNoCodeRequestReferences(workspace,update);
+  // Result navigation follows the same request through a move or draft save.
+  // Inputs, outputs and received evidence keep their original captured values.
+  const seenRuns=new Set(),seenReferences=new Set();
+  function run(value){
+    if(!record(value)||seenRuns.has(value))return;
+    seenRuns.add(value);
+    for(const entry of Array.isArray(value.entries)?value.entries:[]){
+      if(!record(entry))continue;
+      if(record(entry.requestRef)&&!seenReferences.has(entry.requestRef)){
+        seenReferences.add(entry.requestRef);update(entry.requestRef);
+      }
+      run(entry.relationRun);
+    }
+  }
+  for(const value of workspace.relationRuns||[])run(value);
+  for(const entry of workspace.history||[])run(entry?.relation_run);
 }
 
 /** Saving a draft changes its address, including references in restorable copies. */
