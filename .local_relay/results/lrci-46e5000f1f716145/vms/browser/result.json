@@ -1,0 +1,23 @@
+{
+  "branch": "expand-api-test-workflows-20261209",
+  "cleanup_verified": true,
+  "ended_at": "0001-01-01T00:00:00Z",
+  "environment": {
+    "expires_at": "2026-12-09T09:34:13.55468Z",
+    "id": "lrce-915bdf0e1bd73561b96e4730",
+    "release_verified": true,
+    "retained": true,
+    "reused": false,
+    "revision": "7f5df51e088605abcd0504842fc8c121e4aa62396f715785a8b44f4b41580af1",
+    "sandbox_id": "sb-2403637bfa28",
+    "source_generation": 1
+  },
+  "reason": "",
+  "repository": "youkan-man/app-like-postman",
+  "request_issue": 0,
+  "run_id": "lrci-46e5000f1f716145-browser",
+  "source_sha": "0318a706b20a6ab58dda8bca6f7ff08ecae241f6",
+  "started_at": "2026-12-09T06:33:45.839279466Z",
+  "status": "ready",
+  "version": 1
+}
