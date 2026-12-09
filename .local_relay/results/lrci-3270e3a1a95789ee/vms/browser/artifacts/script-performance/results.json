@@ -1,0 +1,53 @@
+{
+  "ok": true,
+  "completed": true,
+  "mode": "native Chromium HTTP",
+  "checks": [
+    "Cancelling an editor preparation waiter preserves shared preparation and independent JavaScript execution",
+    "Repeated native Python runs produce typed values and take less than 65% of this browser’s own cold startup",
+    "Fresh Python executions receive independent default random state and UUID entropy while explicit seeds remain deterministic through nested calls",
+    "Prepared executions never inherit Python builtins, imported modules or virtual files written by another run",
+    "Repeated Python module calls remain fast while each invocation starts with independent module globals",
+    "Editing a Python caller or its saved dependency immediately changes the next execution",
+    "Forged preparation messages and JavaScript global/prototype mutations cannot contaminate later executions",
+    "Stopping synchronously during the preparing phase prevents user code from starting",
+    "Stop terminates an actually running warm Python loop, keeps logs and discards pending writes",
+    "Timeout kills the running Python Worker and subsequent execution starts cleanly",
+    "Assertion failures keep diagnostic details and never commit values into later prepared executions",
+    "Preparation stays bounded to one idle Worker and preserves opaque-origin network and filesystem isolation",
+    "Native browser recorded no external runtime downloads, page errors, dialogs or crashes"
+  ],
+  "screenshots": [],
+  "measurements": {
+    "preparation_abort_ms": 0.19999999995343387,
+    "javascript_during_preparation_ms": 332.80000000004657,
+    "cold_preparation_ms": 4638.299999999814,
+    "python_runs_ms": [
+      141.39999999990687,
+      931.1000000000931,
+      878.1999999999534,
+      871.1000000000931,
+      902.5999999998603,
+      884.8000000000466,
+      922.6999999999534
+    ],
+    "python_repeat_median_ms": 902.5999999998603,
+    "repeat_to_cold_ratio": 0.19459715844164813,
+    "python_module_runs_ms": [
+      958.6999999999534,
+      939.1999999999534,
+      864.5,
+      1062.2000000001863
+    ]
+  },
+  "runtime_requests": [
+    "http://10.240.0.120:8080/assets/vendor-pyodide/pyodide.mjs",
+    "http://10.240.0.120:8080/assets/vendor-pyodide/pyodide.asm.mjs",
+    "http://10.240.0.120:8080/assets/vendor-pyodide/pyodide.asm.wasm",
+    "http://10.240.0.120:8080/assets/vendor-pyodide/python_stdlib.zip",
+    "http://10.240.0.120:8080/assets/vendor-pyodide/pyodide-lock.json"
+  ],
+  "page_errors": [],
+  "native_dialogs": [],
+  "crashes": []
+}

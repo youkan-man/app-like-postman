@@ -1,0 +1,15 @@
+PASS direct request hooks author no-code body editing and response checks without creating a saved script
+PASS direct Python before/after hooks run real CPython, change the sent HTTP body/header and retain typed shared data
+PASS switching language/form mode and reloading preserves both action definitions and Python code for the same request
+PASS relation call forms discover JS/Python exports, name each argument and bind typed values or a previous result without JSON envelopes
+PASS a failed check opens expected/actual details, focuses its editable step, and passes after correcting and rerunning the actual API
+PASS module results and logs are inspectable, and guided calls plus the repaired assertion persist and rerun after reload
+PASS 1100px: native horizontal wheel moves visible relation text and progress keeps its actual DOM/text nodes
+PASS 1100px: native vertical wheel moves relation row glyphs with the content scroll position
+PASS 1100px: native text selection, visible glyph position and reading position survive later relation results
+PASS 1100px: Stop cancels the real streaming relation and keeps its completed result rows
+PASS 390px: native horizontal wheel moves visible relation text and progress keeps its actual DOM/text nodes
+PASS 390px: native vertical wheel moves relation row glyphs with the content scroll position
+PASS 390px: native text selection, visible glyph position and reading position survive later relation results
+PASS 390px: Stop cancels the real streaming relation and keeps its completed result rows
+ARTIFACTS .local_relay/output/api-test-workflow
