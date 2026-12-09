@@ -12,15 +12,15 @@ import {createScriptRelationRunner} from './script-relations.mjs';
 import {relationForRequest} from './relation-requests.mjs';
 export async function executeRequest({workspace,tab,files={},primary,environmentId=workspace.environmentId,signal,
   send=sendThroughProxy,script=runScript,onVariables=()=>{},onScript=()=>{},onProgress,scriptCall,onScriptLog,
-  filesFor=()=>({}),requestFor=()=>null,getResponses=()=>[],onResponse=()=>{},onRelationProgress,relationAncestors=[]}) {
+  filesFor=()=>({}),requestFor=()=>null,getResponses=()=>[],onResponse=()=>{},onRelationProgress,relationAncestors=[],environmentOverride,testPlanCase=false,failedRun}) {
   throwIfAborted(signal);
   if(isRelationRequest(tab.request)){
-    const began=Date.now(),definition=relationForRequest(clone(tab.request),tab.name),selected=definition.environmentId||environmentId;
+    const began=Date.now(),definition=relationForRequest(clone(tab.request),tab.name),selected=environmentOverride!==undefined?environmentOverride:definition.testPlan?.enabled||failedRun?environmentId:definition.environmentId||environmentId;
     if(selected&&!(workspace.environments||[]).some(item=>item.id===selected))throw new Error('実行に使用する環境がありません。');
     const run=createScriptRelationRunner({filesFor,requestFor,getResponses,onResponse,script,send,onVariables,onScript,onScriptLog});
     const output=await run(definition,{workspace,signal,environmentId:selected,primaryState:primary,ownerTab:tab,
       requestRef:scriptRequestReference(tab),ribbonScopeId:scriptRibbonSnapshot(workspace,{ribbonOwner:tab}).ribbonScopeId,
-      captureFailure:true,ancestorRelationIds:relationAncestors,onProgress:onRelationProgress});
+      captureFailure:true,ancestorRelationIds:relationAncestors,onProgress:onRelationProgress,environmentOverride,testPlanCase,failedRun});
     onVariables(true);
     return {type:'relation',run:output.result,elapsed_ms:Date.now()-began,received_at:new Date().toISOString()};
   }
@@ -78,16 +78,17 @@ export async function executeRequest({workspace,tab,files={},primary,environment
   await run(automation.before,null,'before');
   throwIfAborted(signal);
   if(isRelationRequest(snapshot.request))return executeRequest({workspace,tab:snapshot,primary,environmentId,signal,send,script,onVariables,onScript,onProgress,scriptCall,onScriptLog,
-    filesFor,requestFor,getResponses,onResponse,onRelationProgress,relationAncestors});
+    filesFor,requestFor,getResponses,onResponse,onRelationProgress,relationAncestors,environmentOverride,testPlanCase,failedRun});
   const compiled=compileRequest(view,snapshot,attachments,primary.rows);
-  const received=await send(compiled.payload,signal,onProgress);throwIfAborted(signal);
+  const received=await send(compiled.payload,signal,onProgress);
+  try{throwIfAborted(signal);}catch(error){error.response=clone(received);throw error;}
   let result={...received,received_at:new Date().toISOString(),automationErrors:[]},preview=[],extracted=false;
   try {preview=extractionWrites(automation.extractions,responseMetadata(result));}catch{}
   try {
     const processed=await run(automation.after,result,'after',preview);
     if(processed){result=processed;extracted=true;}
   }
-  catch(error){if(error.name==='AbortError')throw error;result.automationErrors.push(error.message);}
+  catch(error){if(error.name==='AbortError'){error.response=clone(result);throw error;}result.automationErrors.push(error.message);}
   try {if(!extracted){primary.apply(extractionWrites(automation.extractions,responseMetadata(result)));onVariables(false);}}
   catch(error){if(!result.automationErrors.includes(error.message))result.automationErrors.push(error.message);}
   return {...result,assertions};

@@ -44,6 +44,7 @@ run_ui_suite ui_script_arguments two-vm-script-arguments.log
 run_ui_suite ui_script_performance two-vm-script-performance.log
 run_ui_suite ui_no_code_testing two-vm-no-code-testing.log
 run_ui_suite ui_api_test_workflow two-vm-api-test-workflow.log
+run_ui_suite ui_test_plan two-vm-test-plan.log
 run_ui_suite ui_ribbons two-vm-ribbons.log
 run_ui_suite ui_script_workspace_api two-vm-script-workspace-api.log
 run_ui_suite ui_script_editor two-vm-script-editor.log
@@ -87,6 +88,9 @@ no_code=json.loads((root/'no-code-testing/results.json').read_text())
 api_workflow=json.loads((root/'api-test-workflow/results.json').read_text())
 assert api_workflow['ok'] and api_workflow['checks'] and api_workflow['mode']=='native Chromium HTTP'
 assert not any(api_workflow[key] for key in ['page_errors','native_dialogs','crashes'])
+test_plan=json.loads((root/'test-plan/results.json').read_text())
+assert test_plan['ok'] and test_plan['completed'] and test_plan['checks'] and test_plan['mode']=='native Chromium HTTP'
+assert not any(test_plan[key] for key in ['page_errors','native_dialogs','crashes'])
 python_runtime=json.loads((root/'python-runtime/checks.json').read_text())
 assert python_runtime['checks'] and python_runtime['inline'] is False and not python_runtime['page_errors']
 script_arguments=json.loads((root/'script-arguments/results.json').read_text())
@@ -186,6 +190,8 @@ summary['no_code_checks']=len(no_code['checks'])
 summary['screenshots']+=len(no_code['screenshots'])
 summary['api_test_workflow_checks']=len(api_workflow['checks'])
 summary['screenshots']+=len(api_workflow['screenshots'])
+summary['test_plan_checks']=len(test_plan['checks'])
+summary['screenshots']+=len(test_plan['screenshots'])
 summary['python_runtime_checks']=len(python_runtime['checks'])
 summary['script_arguments_checks']=len(script_arguments['checks'])
 summary['script_performance_checks']=len(script_performance['checks'])

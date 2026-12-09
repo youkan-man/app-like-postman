@@ -8,6 +8,7 @@ import {isPackedWorkspaceBundle, unpackWorkspaceBundle} from './workspace-codec.
 import {visitNoCodeScripts,remapNoCodeLibraryReferences} from './no-code-references.mjs';
 import {validateActions} from './no-code-actions.mjs';
 import {validateScriptLibraryFields} from './script-libraries.mjs';
+import {testPlanUnitKey,normalizeTestPlan} from './test-plan.mjs';
 export const BUNDLE_KIND = 'minipost.workspace';
 export const BUNDLE_VERSION = 1;
 const safeClone = value => clone(value ?? null);
@@ -79,14 +80,30 @@ function validRequestRevisionHooks(map){
   }
   return true;
 }
+function validRelationRevisionValues(map){
+  if(map==null)return true;
+  if(!record(map))return false;
+  for(const [key,entries]of Object.entries(map)){
+    if(!key.startsWith('relation:'))continue;
+    if(!Array.isArray(entries))return false;
+    for(const entry of entries){
+      if(!record(entry))return false;
+      for(const value of [entry.value,entry.before,entry.after])if(record(value)){
+        // Older revisions can be partial values without an identity or name.
+        // Validate the fields they contain, retaining editable incomplete drafts.
+        if(value.steps!==undefined&&!validRelationSteps(value.steps))return false;
+        try{normalizeTestPlan(value.testPlan);}catch{return false;}
+      }
+    }
+  }
+  return true;
+}
 function validRevisions(map) {
   if (map == null) return true;
-  if (!record(map)||!validScriptRevisionActions(map)||!validRequestRevisionHooks(map)) return false;
+  if (!record(map)||!validScriptRevisionActions(map)||!validRequestRevisionHooks(map)||!validRelationRevisionValues(map)) return false;
   for (const [key, entries] of Object.entries(map)) {
     if (key !== 'globals' && !/^(?:environment|collection|folder|request|draft|relation|script):[^:]+(?::[^:]+)?$/.test(key)) return false;
     if (!Array.isArray(entries) || !entries.every(entry => record(entry) && (record(entry.value) || (Object.hasOwn(entry, 'before') && Object.hasOwn(entry, 'after'))))) return false;
-    if (key.startsWith('relation:') && entries.some(entry => [entry.value,entry.before,entry.after].some(value =>
-      record(value) && value.steps !== undefined && !validRelationSteps(value.steps)))) return false;
     if (/^(request|draft):/.test(key) && entries.some(entry => [entry.value,entry.before,entry.after].some(value => {
       const payload=value?.request||value;
       return record(payload) && (payload.type==='relation'||payload.relation!==undefined) && !request(payload);
@@ -100,7 +117,7 @@ function validRelations(relations) {
   return Array.isArray(relations) && relations.every(relation => {
     if (!record(relation) || !validId(relation.id) || ids.has(relation.id) || typeof relation.name !== 'string') return false;
     ids.add(relation.id);
-    return validRelationSteps(relation.steps);
+    return validRelationDefinition(relation);
   });
 }
 function validRelationRequestIds(workspace) {
@@ -257,7 +274,8 @@ export function mergeWorkspace(into, source) {
       (workspace.scriptData !== undefined && !validScriptData(workspace.scriptData)) ||
       (workspace.scriptBindings !== undefined && !validScriptBindings(workspace.scriptBindings))) throw new Error('スクリプトまたはスクリプトデータの形式が不正です。');
     if(!validScriptRevisionActions(workspace.revisions)||!validScriptRevisionActions(workspace.settingHistory)||
-      !validRequestRevisionHooks(workspace.revisions)||!validRequestRevisionHooks(workspace.settingHistory))throw new Error('保存されたスクリプト・リクエストの変更履歴の形式が不正です。');
+      !validRequestRevisionHooks(workspace.revisions)||!validRequestRevisionHooks(workspace.settingHistory)||
+      !validRelationRevisionValues(workspace.revisions)||!validRelationRevisionValues(workspace.settingHistory))throw new Error('保存されたスクリプト・リクエストの変更履歴の形式が不正です。');
     if (!validRibbonWorkspace(workspace)) throw new Error('リボンの形式が不正です。');
     if (!validRelations(workspace.relations)) throw new Error('リレーションの形式が不正です。');
     visitRequestRelations(workspace,relation=>{if(!validRelationDefinition(relation))throw new Error('リレーションの形式が不正です。');});
@@ -357,9 +375,16 @@ export function mergeWorkspace(into, source) {
       remapScriptReferences(h.tab.request);
     }
   });
+  function remapTestPlanConfiguration(configuration) {
+    if(!record(configuration)||!Array.isArray(configuration.environmentIds))return;
+    // The empty ID means the environment selected at the next execution. It is
+    // not a foreign entity, unlike a captured run's actual environment ID.
+    configuration.environmentIds=configuration.environmentIds.map(id=>typeof id==='string'&&id?remap(id):id);
+  }
   function remapRelationValue(relation) {
     if (relation.id) relation.id = remap(relation.id);
     if (relation.environmentId) relation.environmentId = remap(relation.environmentId);
+    remapTestPlanConfiguration(relation.testPlan);
     walkRelationSteps(relation.steps, step => {
       step.id = remap(step.id); step.collectionId = remap(step.collectionId); step.itemId = remap(step.itemId); step.draftId = remap(step.draftId);
       if (step.scriptId) step.scriptId = remap(step.scriptId);
@@ -373,14 +398,44 @@ export function mergeWorkspace(into, source) {
     if(!record(run))return;
     run.id = remap(run.id); run.relationId = remap(run.relationId);
     if(run.environmentId)run.environmentId=remap(run.environmentId);
-    for (const entry of run.entries || []) {
+    for(const key of ['retryParentRunId','sourceRunId'])if(run[key])run[key]=remap(run[key]);
+    const caseIds=new Map(),unitKeys=new Map(),plan=run.testPlan?.version===1?run.testPlan:null;
+    if(plan){
+      remapTestPlanConfiguration(plan.configuration);
+      if(record(plan.definition))remapRelationValue(plan.definition);
+      if(plan.currentEnvironmentId)plan.currentEnvironmentId=remap(plan.currentEnvironmentId);
+      if(Array.isArray(plan.environmentIds))plan.environmentIds=plan.environmentIds.map(id=>id?remap(id):id);
+      for(const unit of plan.units||[]){
+        const oldKey=testPlanUnitKey(unit),oldId='test-plan:'+oldKey;
+        if(unit.key!==oldKey||unit.testPlanUnitKey!==oldKey||unit.id!==oldId||unitKeys.has(oldKey))throw new Error('試験ケースの実行記録が不正です。');
+        if(unit.environmentId)unit.environmentId=remap(unit.environmentId);
+        const key=testPlanUnitKey(unit),id='test-plan:'+key;
+        Object.assign(unit,{key,id,testPlanUnitKey:key});caseIds.set(oldId,id);unitKeys.set(oldKey,unit);
+      }
+    }
+    for(const item of run.cases||[]){
+      if(plan){
+        const oldKey=testPlanUnitKey(item),unit=unitKeys.get(oldKey);
+        if(!unit||item.testPlanUnitKey!==oldKey||caseIds.get(item.id)!==unit.id)throw new Error('試験ケースと実行記録の参照が一致しません。');
+        Object.assign(item,{id:unit.id,testPlanUnitKey:unit.key,environmentId:unit.environmentId});
+      }else if(item.environmentId)item.environmentId=remap(item.environmentId);
+      for(const key of ['retryParentRunId','sourceRunId'])if(item[key])item[key]=remap(item[key]);
+    }
+    function remapEntry(entry){
+      if(!record(entry))return;
       entry.stepId = remap(entry.stepId);
       if(entry.scriptId)entry.scriptId=remap(entry.scriptId);
+      if(entry.environmentId)entry.environmentId=remap(entry.environmentId);
+      if(caseIds.has(entry.caseId))entry.caseId=caseIds.get(entry.caseId);
+      if(unitKeys.has(entry.testPlanUnitKey))entry.testPlanUnitKey=unitKeys.get(entry.testPlanUnitKey).key;
+      for(const key of ['retryParentRunId','sourceRunId'])if(entry[key])entry[key]=remap(entry[key]);
       if(record(entry.requestRef))for(const key of ['collectionId','itemId','draftId'])if(entry.requestRef[key])entry.requestRef[key]=remap(entry.requestRef[key]);
       if (entry.branch?.target && !entry.branch.target.startsWith('$')) entry.branch.target = remap(entry.branch.target);
       for(const loop of entry.loops||[])if(loop.stepId)loop.stepId=remap(loop.stepId);
       if(entry.relationRun)remapRelationRun(entry.relationRun);
+      for(const attempt of entry.attempts||[])remapEntry(attempt);
     }
+    for(const entry of run.entries||[])remapEntry(entry);
   }
   for (const run of imported.relationRuns || []) remapRelationRun(run);
   for (const entry of imported.history || []) if(entry.relation_run)remapRelationRun(entry.relation_run);

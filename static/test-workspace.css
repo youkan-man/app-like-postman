@@ -39,6 +39,35 @@
 .test-dataset-table th:first-child {width:32px;}
 .test-dataset-table td:nth-child(2),.test-dataset-table th:nth-child(2) {min-width:140px;}
 .test-dataset-empty {margin:12px 0;color:var(--muted);font-size:12px;}
+.test-plan-help {font-size:12px;line-height:1.6;color:var(--muted);margin:7px 0;overflow-wrap:anywhere;}
+.test-plan-error {font-size:12px;line-height:1.6;color:var(--red);margin:8px 0;overflow-wrap:anywhere;}
+.test-builder,.test-plan-editor {min-width:0;}
+.test-builder h3,.test-plan-editor h3 {font-size:12px;font-weight:600;margin:10px 0 7px;}
+.test-builder > .form-field input {width:100%;min-width:0;}
+.test-builder-columns,.test-plan-controls {display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0;}
+.test-builder-columns > section,.test-plan-controls > section {min-width:0;}
+.test-builder-columns input[type=search] {width:100%;min-width:0;padding:6px;}
+.test-plan-actions {display:flex;gap:5px;margin:6px 0;flex-wrap:wrap;}
+.test-plan-actions .button {font-size:11px;min-height:28px;padding:4px 7px;}
+.test-builder-choices,.test-builder-order,.test-plan-case-choices {max-height:310px;overflow:auto;overscroll-behavior:contain;}
+.test-plan-choice {display:flex;align-items:flex-start;gap:8px;padding:7px 3px;border-bottom:1px solid var(--subtle);font-size:12px;line-height:1.5;min-width:0;overflow-wrap:anywhere;}
+.test-plan-choice input[type=checkbox] {flex:0 0 auto;margin-top:3px;}
+.test-plan-choice-text {flex:1;min-width:0;overflow-wrap:anywhere;}
+.test-plan-choice-text strong {font-weight:500;font-size:12px;display:block;}
+.test-plan-choice-text small {display:block;color:var(--muted);font-size:11px;margin-top:2px;}
+.test-builder-selected {display:flex;align-items:center;gap:3px;padding:7px 0;border-bottom:1px solid var(--subtle);}
+.test-builder-selected .icon-button {width:25px;min-width:25px;min-height:28px;padding:2px;flex:0 0 auto;}
+.test-plan-queue {max-height:200px;overflow:auto;padding-left:26px;font-size:12px;line-height:1.7;overflow-wrap:anywhere;}
+.test-plan-preview {border-top:1px solid var(--border);margin-top:12px;padding-top:2px;}
+.test-plan-disabled {opacity:.5;}
+.request-policy {margin-top:7px;border-top:1px solid var(--subtle);padding-top:5px;font-size:12px;min-width:0;}
+.request-policy > summary {cursor:pointer;line-height:1.7;color:var(--muted);}
+.request-policy-body {padding:5px 0 2px;}
+.request-policy-numbers,.request-policy-condition {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;}
+.request-policy .form-field {min-width:0;margin-bottom:6px;}
+.request-policy .form-field label {display:block;font-size:11px;margin:0 0 4px;}
+.request-policy .form-field input,.request-policy .form-field select {min-width:0;width:100%;padding:5px 6px;min-height:29px;}
+#modal[data-kind=test-builder],#modal[data-kind=test-plan] {width:calc(100vw - 40px);max-width:850px;}
 @media(max-width:650px){
  .step-timing .step-expected-status {grid-column:1/-1;max-width:none;}
  .step-timing .step-expected-status input {flex:1;}
@@ -49,4 +78,8 @@
  .assertion-results th:last-child {width:48px;}
  .test-dataset-tools .settings-line {flex-basis:100%;}
  #modal[data-kind=test-dataset] {width:calc(100vw - 16px);}
+ .test-builder-columns,.test-plan-controls {grid-template-columns:minmax(0,1fr);gap:5px;}
+ .test-builder-choices,.test-builder-order,.test-plan-case-choices {max-height:200px;}
+ #modal[data-kind=test-builder],#modal[data-kind=test-plan] {width:calc(100vw - 16px);}
+ .request-policy-numbers,.request-policy-condition {grid-template-columns:repeat(2,minmax(0,1fr));}
 }

@@ -23,7 +23,7 @@ import {bindListSelection} from './list-selection.mjs';
 import {ensureScripts} from './scripts.mjs';
 import {ensureRibbons} from './ribbons.mjs';
 import {createAssertionResults} from './no-code-editor.mjs';
-import {relationRunJson,relationRunJUnit} from './test-report.mjs';
+import {relationRunJson,relationRunJUnit,relationRunHTML} from './test-report.mjs';
 import {createResponsePreview} from './response-preview.mjs';
 
 const $ = id => document.getElementById(id);
@@ -676,6 +676,7 @@ function renderSidebarSection() {
         bindContext(row, more, (anchor, event) => openItemMenu(anchor, [
           {label: requests.has(draft.id) ? '停止' : isRelationRequest(draft.request) ? '実行' : '送信', run: () => {selectRequest(draft.id); sendRequest();}},
           ...(studio?.draftActions(draft) || []),
+          {label:'選択した対象から一括試験を作成',run:()=>studio.createTest({},selectionFor(row.dataset.selectId).filter(id=>id.startsWith('draft:')))},
           {label: '変更履歴', run: () => showRevisions(requestKey(workspace, draft))},
           {label: '複製', run: () => duplicateDraft(draft)},
           {label: '設定をコピー', run: () => copyConfiguration(draft, 'request')},
@@ -887,6 +888,7 @@ function collectionMenu(collection, folder, anchor, event) {
   const actions = [
     {label:'HTTPリクエスト',run:()=>studio.createItem('request',{collectionId:collection._mpId,parentId:folder?._mpId})},
     {label:'リレーション',run:()=>studio.createItem('relation',{collectionId:collection._mpId,parentId:folder?._mpId})},
+    {label:'一括試験を作成',run:()=>studio.createTest({collectionId:collection._mpId,parentId:folder?._mpId})},
     {label:'フォルダーを追加',run:()=>studio.createItem('folder',{collectionId:collection._mpId,parentId:folder?._mpId})},
     {label: '変数・認証を編集', run: () => editCollection(collection, folder)},
     {label: '複製', run: () => {
@@ -1201,18 +1203,19 @@ function renderResponse() {
     } else root.append(codeView(responseText(result, 'pretty'), /json/i.test(result.content_type), search));
   } else root.append(codeView(responseText(result), responseView === 'pretty' && /json/i.test(result.content_type), search));
 }
-async function sendRequest() {
+async function sendRequest(options={}) {
   const tab = active(); if (requests.has(tab.id)) {transfers.cancelling(tab.id); requests.get(tab.id).abort(); return;}
   const relation = isRelationRequest(tab.request);
   if (relation) relationForRequest(tab.request,tab.name);
-  const snapshot = clone(tab), environmentId = (relation && snapshot.request.relation.environmentId) || workspace.environmentId, controller = new AbortController(); requests.set(tab.id, controller);
+  const failedRun=options?.failedRun;
+  const snapshot = clone(tab), environmentId = (relation&&!snapshot.request.relation.testPlan?.enabled&&!failedRun&&snapshot.request.relation.environmentId) || workspace.environmentId, controller = new AbortController(); requests.set(tab.id, controller);
   const historyContext = {environmentId, environmentName: workspace.environments.find(env => env.id === environmentId)?.name || '', at: new Date().toISOString()};
   const transfer = relation ? null : transfers.begin(tab.id);
   if (relation) responses.set(tab.id,{type:'relation',run:{relationId:snapshot.request.relation.id,name:snapshot.name,status:'running',entries:[]}});
   else responses.delete(tab.id);
   renderRequestFooter(); renderResponse();
   try {
-    const result = await studio.execute(snapshot,{signal:controller.signal,environmentId,files:relation ? {} : selectedFiles.snapshot(tab.id,snapshot.request,controller.signal),onProgress:transfer?.update,
+    const result = await studio.execute(snapshot,{signal:controller.signal,environmentId,failedRun,files:relation ? {} : selectedFiles.snapshot(tab.id,snapshot.request,controller.signal),onProgress:transfer?.update,
       onRelationProgress:run=>{if(requestSession.get(tab.id))responses.set(tab.id,{type:'relation',run});if(active().id===tab.id)renderResponse();}});
     if (requestSession.get(tab.id)) responses.set(tab.id, result);
     workspace.history.push(historyEntry(canonicalRequestSnapshot(snapshot), result, historyContext)); persist();
@@ -1290,7 +1293,8 @@ $('downloadResponse').onclick = event => {
     const name=(active().name||'test-results').replace(/[\\/:*?"<>|]/g,'_');
     return openItemMenu(event.currentTarget,[
       {label:'JSON',run:()=>download(name+'.run.json',new Blob([relationRunJson(result.run)],{type:'application/json;charset=utf-8'}))},
-      {label:'JUnit XML',run:()=>download(name+'.xml',new Blob([relationRunJUnit(result.run)],{type:'application/xml;charset=utf-8'}))}
+      {label:'JUnit XML',run:()=>download(name+'.xml',new Blob([relationRunJUnit(result.run)],{type:'application/xml;charset=utf-8'}))},
+      {label:'HTMLレポート',run:()=>download(name+'.report.html',new Blob([relationRunHTML(result.run)],{type:'text/html;charset=utf-8'}))}
     ]);
   }
   if(responseView==='tests'&&result.assertions?.length)return exportFile('test-results.json',result.assertions);
