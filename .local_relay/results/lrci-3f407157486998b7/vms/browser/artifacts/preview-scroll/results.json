@@ -1,0 +1,205 @@
+{
+  "ok": true,
+  "mode": "native Chromium HTTP wheel",
+  "checks": [
+    "Document preview: response scripts/events, refresh, links, forms and remote resources stay blocked in an opaque document",
+    "Document preview: the scroll bridge rejects wrong source and wrong channel messages",
+    "Document preview 1440px: native toolbar wheel moves actual in-frame glyphs in both axes",
+    "Document preview 1440px: preview re-selection retains its document and direct in-frame native wheel still works",
+    "Document preview 390px: native toolbar wheel moves actual in-frame glyphs in both axes",
+    "Document preview 390px: preview re-selection retains its document and direct in-frame native wheel still works",
+    "Nested preview: response scripts/events, refresh, links, forms and remote resources stay blocked in an opaque document",
+    "Nested preview: the scroll bridge rejects wrong source and wrong channel messages",
+    "Nested preview 1440px: native toolbar wheel moves actual in-frame glyphs in both axes",
+    "Nested preview 1440px: preview re-selection retains its document and direct in-frame native wheel still works",
+    "Nested preview 390px: native toolbar wheel moves actual in-frame glyphs in both axes",
+    "Nested preview 390px: preview re-selection retains its document and direct in-frame native wheel still works",
+    "Named document/form controls cannot replace the bridge DOM methods or trap ancestor traversal; native wheel moves actual nested glyphs",
+    "Clobbered link targets, native middle-click, SVG links and SVG href animations cannot navigate or request remote resources",
+    "A preview appended and removed in the same task releases its parent listener"
+  ],
+  "screenshots": [
+    "document-toolbar-wheel-1440.png",
+    "document-toolbar-wheel-390.png",
+    "nested-toolbar-wheel-1440.png",
+    "nested-toolbar-wheel-390.png",
+    "clobbered-form-wheel.png",
+    "inert-link-after-middle-click.png"
+  ],
+  "page_errors": [],
+  "native_dialogs": [],
+  "unexpected_requests": [],
+  "measurements": [
+    {
+      "nested": false,
+      "width": 1440,
+      "before": {
+        "top": 0,
+        "left": 0,
+        "height": 382,
+        "width": 1175,
+        "totalHeight": 6145,
+        "totalWidth": 1500,
+        "glyphX": 14,
+        "glyphY": 78,
+        "untrusted": null,
+        "layout": "document"
+      },
+      "after": {
+        "top": 220,
+        "left": 150,
+        "height": 382,
+        "width": 1175,
+        "totalHeight": 6145,
+        "totalWidth": 1500,
+        "glyphX": -136,
+        "glyphY": -142,
+        "untrusted": null,
+        "layout": "document"
+      }
+    },
+    {
+      "nested": false,
+      "width": 390,
+      "before": {
+        "top": 340,
+        "left": 150,
+        "height": 259,
+        "width": 390,
+        "totalHeight": 6145,
+        "totalWidth": 1500,
+        "glyphX": -136,
+        "glyphY": -262,
+        "untrusted": null,
+        "layout": "document"
+      },
+      "after": {
+        "top": 560,
+        "left": 300,
+        "height": 259,
+        "width": 390,
+        "totalHeight": 6145,
+        "totalWidth": 1500,
+        "glyphX": -286,
+        "glyphY": -482,
+        "untrusted": null,
+        "layout": "document"
+      }
+    },
+    {
+      "nested": true,
+      "width": 1440,
+      "before": {
+        "top": 0,
+        "left": 0,
+        "height": 346,
+        "width": 1175,
+        "totalHeight": 5952,
+        "totalWidth": 1500,
+        "glyphX": 14,
+        "glyphY": 78,
+        "untrusted": null,
+        "layout": "nested"
+      },
+      "after": {
+        "top": 220,
+        "left": 150,
+        "height": 346,
+        "width": 1175,
+        "totalHeight": 5952,
+        "totalWidth": 1500,
+        "glyphX": -136,
+        "glyphY": -142,
+        "untrusted": null,
+        "layout": "nested"
+      }
+    },
+    {
+      "nested": true,
+      "width": 390,
+      "before": {
+        "top": 340,
+        "left": 150,
+        "height": 223,
+        "width": 390,
+        "totalHeight": 5952,
+        "totalWidth": 1500,
+        "glyphX": -136,
+        "glyphY": -262,
+        "untrusted": null,
+        "layout": "nested"
+      },
+      "after": {
+        "top": 560,
+        "left": 300,
+        "height": 223,
+        "width": 390,
+        "totalHeight": 5952,
+        "totalWidth": 1500,
+        "glyphX": -286,
+        "glyphY": -482,
+        "untrusted": null,
+        "layout": "nested"
+      }
+    },
+    {
+      "clobber": true,
+      "before": {
+        "top": 0,
+        "left": 0,
+        "x": 0,
+        "y": 0,
+        "width": 346,
+        "height": 186,
+        "glyphX": 13,
+        "glyphY": 17,
+        "documentClobbered": true,
+        "parentClobbered": true
+      },
+      "after": {
+        "top": 160,
+        "left": 120,
+        "x": 0,
+        "y": 0,
+        "width": 346,
+        "height": 186,
+        "glyphX": -107,
+        "glyphY": -143,
+        "documentClobbered": true,
+        "parentClobbered": true
+      }
+    }
+  ],
+  "navigation_states": [
+    {
+      "stage": "before clobbered link activation",
+      "frameURL": "",
+      "locationURL": "about:srcdoc",
+      "sameDocument": true
+    },
+    {
+      "stage": "after clobbered link activation",
+      "frameURL": "",
+      "locationURL": "about:srcdoc",
+      "sameDocument": true
+    },
+    {
+      "stage": "before link scrollIntoView",
+      "frameURL": "",
+      "locationURL": "about:srcdoc",
+      "sameDocument": true
+    },
+    {
+      "stage": "after link scrollIntoView",
+      "frameURL": "",
+      "locationURL": "about:srcdoc",
+      "sameDocument": true
+    },
+    {
+      "stage": "after native middle-click",
+      "frameURL": "",
+      "locationURL": "about:srcdoc",
+      "sameDocument": true
+    }
+  ]
+}

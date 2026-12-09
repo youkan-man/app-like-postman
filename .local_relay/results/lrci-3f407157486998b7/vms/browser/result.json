@@ -1,0 +1,23 @@
+{
+  "branch": "feature/api-test-workflow-20261209",
+  "cleanup_verified": true,
+  "ended_at": "0001-01-01T00:00:00Z",
+  "environment": {
+    "expires_at": "2026-12-09T05:14:46.747569Z",
+    "id": "lrce-91614a5de28bb2c983bc92fb",
+    "release_verified": true,
+    "retained": true,
+    "reused": true,
+    "revision": "7f5df51e088605abcd0504842fc8c121e4aa62396f715785a8b44f4b41580af1",
+    "sandbox_id": "sb-a13939f4459b",
+    "source_generation": 2
+  },
+  "reason": "",
+  "repository": "youkan-man/app-like-postman",
+  "request_issue": 0,
+  "run_id": "lrci-3f407157486998b7-browser",
+  "source_sha": "6482d0f0e4f0b988efc42704793eacf3b877b697",
+  "started_at": "2026-12-09T02:36:50.73736531Z",
+  "status": "ready",
+  "version": 1
+}

@@ -1,0 +1,371 @@
+{
+  "kind": "minipost.workspace",
+  "version": 1,
+  "exported_at": "2026-12-09T02:47:52.010Z",
+  "workspace": {
+    "version": 2,
+    "collections": [],
+    "environments": [],
+    "globals": [],
+    "tabs": [],
+    "activeId": "",
+    "environmentId": "",
+    "history": [],
+    "collapsed": [],
+    "theme": "light",
+    "relations": [],
+    "relationRuns": [],
+    "scripts": [
+      {
+        "id": "mp-1796784462700-8uwd4urxgx",
+        "name": "データ集計",
+        "source": "const values = await scripts.run(\"mp-1796784464866-ytv86nan4n\", input); return {values, previous: store.get('lastSummary')};",
+        "input": "[4,9]",
+        "inputFormat": "json",
+        "timeoutMs": 0,
+        "mode": "javascript",
+        "actions": []
+      },
+      {
+        "id": "mp-1796784464866-ytv86nan4n",
+        "name": "倍にする",
+        "source": "return input.map(value => value * 2);",
+        "input": "[1,2]",
+        "inputFormat": "json",
+        "timeoutMs": 0,
+        "mode": "javascript",
+        "actions": []
+      },
+      {
+        "id": "mp-1796784466275-smxqsel412",
+        "name": "倍にする",
+        "source": "return \"duplicate\";",
+        "input": "null",
+        "inputFormat": "json",
+        "timeoutMs": 0,
+        "mode": "javascript",
+        "actions": []
+      }
+    ],
+    "scriptData": {
+      "lastSummary": {
+        "values": [
+          2,
+          4,
+          6
+        ],
+        "count": 3,
+        "valid": true
+      }
+    },
+    "scriptBindings": {},
+    "ribbons": [],
+    "activeRibbonId": "",
+    "ribbonBindings": {},
+    "revisions": {
+      "script:mp-1796784462700-8uwd4urxgx": [
+        {
+          "id": "mp-1796784462922-hs4p4va04w7",
+          "at": "2026-12-09T02:47:42.921Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "source",
+            "input",
+            "inputFormat",
+            "timeoutMs",
+            "mode",
+            "actions"
+          ],
+          "value": {
+            "name": "データ集計",
+            "source": "",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796784463414-v7hflci2m2",
+          "at": "2026-12-09T02:47:43.414Z",
+          "reason": "変更",
+          "changed": [
+            "source",
+            "input"
+          ],
+          "value": {
+            "name": "データ集計",
+            "source": "const values = input.values.map(Number); return {total: values.reduce((a,b) => a+b, 0), values, enabled: false, empty: null};",
+            "input": "{\"values\":[3,\"5\",8]}",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796784464429-onqvgconk58",
+          "at": "2026-12-09T02:47:44.429Z",
+          "reason": "変更",
+          "changed": [
+            "source",
+            "input"
+          ],
+          "value": {
+            "name": "データ集計",
+            "source": "store.set('invalidInputRan', true); return input;",
+            "input": "{broken",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796784466108-1gbsii8oht4",
+          "at": "2026-12-09T02:47:46.108Z",
+          "reason": "変更",
+          "changed": [
+            "source",
+            "input"
+          ],
+          "value": {
+            "name": "データ集計",
+            "source": "const byName = await scripts.run('倍にする', input); const byId = await scripts.run(\"mp-1796784464866-ytv86nan4n\", [5]); return {byName, byId, count: scripts.list().length};",
+            "input": "[2,4,6]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796784468079-47yyp4tfhh5",
+          "at": "2026-12-09T02:47:48.079Z",
+          "reason": "変更",
+          "changed": [
+            "source"
+          ],
+          "value": {
+            "name": "データ集計",
+            "source": "store.set('lastSummary', {values: input, count: input.length, valid: true}); return store.get('lastSummary');",
+            "input": "[2,4,6]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796784468599-dxh8ppu4xj7",
+          "at": "2026-12-09T02:47:48.599Z",
+          "reason": "変更",
+          "changed": [
+            "source",
+            "input"
+          ],
+          "value": {
+            "name": "データ集計",
+            "source": "store.set('lastSummary', {wrong: true}); store.set('failedWrite', 1); vars.set('failedWrite', 'x'); console.log('before failure'); throw new Error('intentional rollback');",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796784468973-pb9mzdy6ykn",
+          "at": "2026-12-09T02:47:48.973Z",
+          "reason": "変更",
+          "changed": [
+            "source"
+          ],
+          "value": {
+            "name": "データ集計",
+            "source": "console.log('running-before-stop'); store.set('cancelledWrite', true); await new Promise(resolve => setTimeout(resolve, 60000)); return 'too late';",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796784469331-urhy2mcxxl",
+          "at": "2026-12-09T02:47:49.331Z",
+          "reason": "変更",
+          "changed": [
+            "source"
+          ],
+          "value": {
+            "name": "データ集計",
+            "source": "console.log('background-main'); store.set('backgroundMain', true); await new Promise(resolve => setTimeout(resolve, 60000));",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796784471179-b3sp5nu3cov",
+          "at": "2026-12-09T02:47:51.179Z",
+          "reason": "変更",
+          "changed": [
+            "source",
+            "input"
+          ],
+          "value": {
+            "name": "データ集計",
+            "source": "const values = await scripts.run(\"mp-1796784464866-ytv86nan4n\", input); return {values, previous: store.get('lastSummary')};",
+            "input": "[4,9]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        }
+      ],
+      "script:mp-1796784464866-ytv86nan4n": [
+        {
+          "id": "mp-1796784465086-af8uvejarld",
+          "at": "2026-12-09T02:47:45.086Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "source",
+            "input",
+            "inputFormat",
+            "timeoutMs",
+            "mode",
+            "actions"
+          ],
+          "value": {
+            "name": "倍にする",
+            "source": "",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796784465565-7tlnu8bq81",
+          "at": "2026-12-09T02:47:45.565Z",
+          "reason": "変更",
+          "changed": [
+            "source",
+            "input"
+          ],
+          "value": {
+            "name": "倍にする",
+            "source": "return input.map(value => value * 2);",
+            "input": "[1,2]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796784469673-ubt7fpe31yk",
+          "at": "2026-12-09T02:47:49.673Z",
+          "reason": "変更",
+          "changed": [
+            "source",
+            "input"
+          ],
+          "value": {
+            "name": "倍にする",
+            "source": "console.log('background-child'); store.set('backgroundChild', true); await new Promise(resolve => setTimeout(resolve, 60000));",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796784470368-jsjn410eh6k",
+          "at": "2026-12-09T02:47:50.368Z",
+          "reason": "変更",
+          "changed": [
+            "source",
+            "input"
+          ],
+          "value": {
+            "name": "倍にする",
+            "source": "return input.map(value => value * 2);",
+            "input": "[1,2]",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        }
+      ],
+      "script:mp-1796784466275-smxqsel412": [
+        {
+          "id": "mp-1796784466496-nozkblamkf",
+          "at": "2026-12-09T02:47:46.496Z",
+          "reason": "作成",
+          "changed": [
+            "name",
+            "source",
+            "input",
+            "inputFormat",
+            "timeoutMs",
+            "mode",
+            "actions"
+          ],
+          "value": {
+            "name": "倍にする",
+            "source": "",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        },
+        {
+          "id": "mp-1796784466960-uvf0ordb22n",
+          "at": "2026-12-09T02:47:46.960Z",
+          "reason": "変更",
+          "changed": [
+            "source"
+          ],
+          "value": {
+            "name": "倍にする",
+            "source": "return \"duplicate\";",
+            "input": "null",
+            "inputFormat": "json",
+            "timeoutMs": 0,
+            "mode": "javascript",
+            "actions": []
+          }
+        }
+      ]
+    }
+  },
+  "layout": {
+    "layout": null,
+    "sections": [
+      "params",
+      "headers",
+      "authorization",
+      "body",
+      "settings",
+      "scripts"
+    ],
+    "navigation": {
+      "editor": "all",
+      "sidebar": "scripts",
+      "response": "pretty"
+    }
+  }
+}
