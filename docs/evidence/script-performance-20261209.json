@@ -1,0 +1,450 @@
+{
+  "version": 1,
+  "measurement_date": "2026-12-09",
+  "timezone": "Asia/Tokyo",
+  "mode": "native Chromium HTTP",
+  "browser_version": "143.0.7499.0",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "headless": true,
+  "benchmark": "ci/benchmark_script_latency.py",
+  "method": {
+    "execution": "Baseline and candidate run serially on the same otherwise-idle host using the same Chromium executable.",
+    "ui_timing": "performance.now() at a trusted click through an observed running-to-terminal rendered result transition.",
+    "script_summary": "Median of three repeated UI executions after the first execution.",
+    "relation_summary": "Median of two complete five-step Python module relations.",
+    "runtime_summary": "Raw production-runner durations are also included; each output is verified.",
+    "isolation": "Each browser page uses a fresh context. Every module invocation must return count=1. No runtime, Worker, transport, storage or clock is replaced.",
+    "source_verification": "Exactly eight execution/authoring source files are hashed before and after each run. Baseline hashes were independently checked against the stated Git commit; candidate hashes match the final working tree.",
+    "scope": "One local benchmark, not a promise of absolute latency on other hardware. Runtime frames counts are active-frame insertions, not total Worker allocations."
+  },
+  "summary": [
+    {
+      "scenario": "javascript",
+      "before_ms": 30,
+      "after_ms": 30.4,
+      "speedup": 0.99,
+      "wait_reduction_percent": -1.3
+    },
+    {
+      "scenario": "python",
+      "before_ms": 1359.3,
+      "after_ms": 278.6,
+      "speedup": 4.88,
+      "wait_reduction_percent": 79.5
+    },
+    {
+      "scenario": "python_module",
+      "before_ms": 1354.3,
+      "after_ms": 383.8,
+      "speedup": 3.53,
+      "wait_reduction_percent": 71.7
+    },
+    {
+      "scenario": "five_python_steps",
+      "before_ms": 6853.7,
+      "after_ms": 1748.0,
+      "speedup": 3.92,
+      "wait_reduction_percent": 74.5
+    }
+  ],
+  "first_python_ui_ms": {
+    "before": 1587.9,
+    "after": 1639.3,
+    "note": "Initial Python setup remains; this change is not claimed to make the first execution faster."
+  },
+  "baseline": {
+    "ok": true,
+    "completed": true,
+    "source_ref": "a45a931ca32e3281b1503b5823922db1fb4ee233",
+    "source_sha256_before": {
+      "static/script-runner.mjs": "1bbd6e50db89b5b98b2cd863d6a24ee8463c91a2d7b79e981ef25df41e930284",
+      "static/python-runtime.mjs": "4177abfb0ac8672c4fa60b65e534a6502468db91f4a96cc5cf5a6f922365cacf",
+      "static/script-worker.mjs": "fd73b157a0da98ab9c4b927ff5692717ebe143b2e773549c166fc6bc8655f6fa",
+      "static/script-workspace.mjs": "5132d555f5a44ee5036f43f291d04802aeedba270f807b9fdc30e7a63934d048",
+      "static/script-workspace.css": "551543cf6b46a0a33fdd227cf8059368a18108071cdad06d6b7b3fb36cd9bf4f",
+      "static/no-code-editor.mjs": "b8891eae4d09eb70a70f68887492776b29461d8218fd8d76865981f73e3bc2ac",
+      "static/no-code.css": "30172f7f5ddd44c5c8af6de2fc86fbc7604dc9afcbc7e42121054cd9c4dd2d22",
+      "static/studio.mjs": "b12044a4603de47633d64652a53d2eac20c3fd25a7104c32d849e347ba842cd0"
+    },
+    "source_sha256_after": {
+      "static/script-runner.mjs": "1bbd6e50db89b5b98b2cd863d6a24ee8463c91a2d7b79e981ef25df41e930284",
+      "static/python-runtime.mjs": "4177abfb0ac8672c4fa60b65e534a6502468db91f4a96cc5cf5a6f922365cacf",
+      "static/script-worker.mjs": "fd73b157a0da98ab9c4b927ff5692717ebe143b2e773549c166fc6bc8655f6fa",
+      "static/script-workspace.mjs": "5132d555f5a44ee5036f43f291d04802aeedba270f807b9fdc30e7a63934d048",
+      "static/script-workspace.css": "551543cf6b46a0a33fdd227cf8059368a18108071cdad06d6b7b3fb36cd9bf4f",
+      "static/no-code-editor.mjs": "b8891eae4d09eb70a70f68887492776b29461d8218fd8d76865981f73e3bc2ac",
+      "static/no-code.css": "30172f7f5ddd44c5c8af6de2fc86fbc7604dc9afcbc7e42121054cd9c4dd2d22",
+      "static/studio.mjs": "b12044a4603de47633d64652a53d2eac20c3fd25a7104c32d849e347ba842cd0"
+    },
+    "source_unchanged": true,
+    "ui_raw_samples": {
+      "javascript": {
+        "durations": [
+          37.59999999962747,
+          30,
+          31.40000000037253,
+          29.09999999962747
+        ],
+        "first_ms": 37.59999999962747,
+        "repeat_median_ms": 30
+      },
+      "python": {
+        "durations": [
+          1587.8999999985099,
+          1396.7000000011176,
+          1310.7000000011176,
+          1359.2999999988824
+        ],
+        "first_ms": 1587.8999999985099,
+        "repeat_median_ms": 1359.2999999988824
+      },
+      "python_module": {
+        "durations": [
+          1334.3999999985099,
+          1394.4000000003725,
+          1354.2999999988824,
+          1312.199999999255
+        ],
+        "first_ms": 1334.3999999985099,
+        "repeat_median_ms": 1354.2999999988824
+      },
+      "five_python_steps": {
+        "durations": [
+          6871.300000000745,
+          6836
+        ]
+      }
+    },
+    "runtime_raw_samples": {
+      "javascript": {
+        "durations": [
+          39.69999999925494,
+          24.800000000745058,
+          25.90000000037253,
+          24.199999999254942,
+          27.09999999962747,
+          23.800000000745058,
+          20.5,
+          22.5,
+          20.699999999254942,
+          20.800000000745058
+        ],
+        "values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "frames": 10,
+        "first_ms": 39.69999999925494,
+        "repeat_median_ms": 23.800000000745058
+      },
+      "python": {
+        "durations": [
+          2064,
+          1350.4000000003725,
+          1539.300000000745,
+          1383.7999999988824,
+          1293.7000000011176,
+          1430.699999999255
+        ],
+        "values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "frames": 6,
+        "first_ms": 2064,
+        "repeat_median_ms": 1383.7999999988824
+      },
+      "javascript_module": {
+        "durations": [
+          42.59999999962747,
+          17.59999999962747,
+          18.40000000037253,
+          42.79999999888241,
+          28.40000000037253,
+          17
+        ],
+        "values": [
+          {
+            "value": 1,
+            "count": 1
+          },
+          {
+            "value": 2,
+            "count": 1
+          },
+          {
+            "value": 3,
+            "count": 1
+          },
+          {
+            "value": 4,
+            "count": 1
+          },
+          {
+            "value": 5,
+            "count": 1
+          },
+          {
+            "value": 6,
+            "count": 1
+          }
+        ],
+        "frames": 6,
+        "first_ms": 42.59999999962747,
+        "repeat_median_ms": 18.40000000037253
+      },
+      "python_module": {
+        "durations": [
+          1405.5,
+          1322.2999999988824,
+          1304,
+          1274.5,
+          1340.4000000003725,
+          1338.0999999996275
+        ],
+        "values": [
+          {
+            "value": 1,
+            "count": 1
+          },
+          {
+            "value": 2,
+            "count": 1
+          },
+          {
+            "value": 3,
+            "count": 1
+          },
+          {
+            "value": 4,
+            "count": 1
+          },
+          {
+            "value": 5,
+            "count": 1
+          },
+          {
+            "value": 6,
+            "count": 1
+          }
+        ],
+        "frames": 6,
+        "first_ms": 1405.5,
+        "repeat_median_ms": 1322.2999999988824
+      }
+    },
+    "observed_runtime_workers": 28,
+    "page_errors": []
+  },
+  "candidate": {
+    "ok": true,
+    "completed": true,
+    "source_ref": "candidate",
+    "source_sha256_before": {
+      "static/script-runner.mjs": "8468a6f2992cc6ade8be5902ffbe8a884f1d21600d45a8f53d27ea15b98b9d6d",
+      "static/python-runtime.mjs": "2d14c134f7e1f334db896c842ca74712f837552a81b34d4ec2ab6f4b83c1885d",
+      "static/script-worker.mjs": "fd73b157a0da98ab9c4b927ff5692717ebe143b2e773549c166fc6bc8655f6fa",
+      "static/script-workspace.mjs": "84f6aec3c9fa6b19fc3bb78e34fa1807cac6e8f07883c93f30967a150a7bf7f9",
+      "static/script-workspace.css": "e71778228fa36925f4a9eb1d23241b6fd9653bcae16b3bc922705d89c83c1a88",
+      "static/no-code-editor.mjs": "8b160440f9fa4ae73d2d2b3b5a53976428bbb08885eebedc3d6810001ebdfedd",
+      "static/no-code.css": "710964283a99a3fcedb8580d0921e21eb62bd6f4e8953bb1e49fc2e19e123030",
+      "static/studio.mjs": "411f4ca05cf7cb913271d2663a6daedd63d17e78b0795a82143f54f9f4a819eb"
+    },
+    "source_sha256_after": {
+      "static/script-runner.mjs": "8468a6f2992cc6ade8be5902ffbe8a884f1d21600d45a8f53d27ea15b98b9d6d",
+      "static/python-runtime.mjs": "2d14c134f7e1f334db896c842ca74712f837552a81b34d4ec2ab6f4b83c1885d",
+      "static/script-worker.mjs": "fd73b157a0da98ab9c4b927ff5692717ebe143b2e773549c166fc6bc8655f6fa",
+      "static/script-workspace.mjs": "84f6aec3c9fa6b19fc3bb78e34fa1807cac6e8f07883c93f30967a150a7bf7f9",
+      "static/script-workspace.css": "e71778228fa36925f4a9eb1d23241b6fd9653bcae16b3bc922705d89c83c1a88",
+      "static/no-code-editor.mjs": "8b160440f9fa4ae73d2d2b3b5a53976428bbb08885eebedc3d6810001ebdfedd",
+      "static/no-code.css": "710964283a99a3fcedb8580d0921e21eb62bd6f4e8953bb1e49fc2e19e123030",
+      "static/studio.mjs": "411f4ca05cf7cb913271d2663a6daedd63d17e78b0795a82143f54f9f4a819eb"
+    },
+    "source_unchanged": true,
+    "ui_raw_samples": {
+      "javascript": {
+        "durations": [
+          40.30000000074506,
+          32,
+          30.40000000037253,
+          28.800000000745058
+        ],
+        "first_ms": 40.30000000074506,
+        "repeat_median_ms": 30.40000000037253
+      },
+      "python": {
+        "durations": [
+          1639.300000000745,
+          260.5,
+          399.59999999962747,
+          278.59999999962747
+        ],
+        "first_ms": 1639.300000000745,
+        "repeat_median_ms": 278.59999999962747
+      },
+      "python_module": {
+        "durations": [
+          198.90000000037253,
+          417,
+          329.80000000074506,
+          383.80000000074506
+        ],
+        "first_ms": 198.90000000037253,
+        "repeat_median_ms": 383.80000000074506
+      },
+      "five_python_steps": {
+        "durations": [
+          1829,
+          1667.0999999996275
+        ]
+      }
+    },
+    "runtime_raw_samples": {
+      "javascript": {
+        "durations": [
+          23.399999998509884,
+          16.600000001490116,
+          17.199999999254942,
+          17.5,
+          16.90000000037253,
+          16.199999999254942,
+          17.200000001117587,
+          17.399999998509884,
+          17.300000000745058,
+          16.300000000745058
+        ],
+        "values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "frames": 10,
+        "first_ms": 23.399999998509884,
+        "repeat_median_ms": 17.199999999254942
+      },
+      "python": {
+        "durations": [
+          1610.8999999985099,
+          733.2000000011176,
+          814.4000000003725,
+          298.09999999962747,
+          297.40000000037253,
+          282.8999999985099
+        ],
+        "values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "frames": 1,
+        "first_ms": 1610.8999999985099,
+        "repeat_median_ms": 298.09999999962747
+      },
+      "javascript_module": {
+        "durations": [
+          20.699999999254942,
+          19.800000000745058,
+          18.09999999962747,
+          21.300000000745058,
+          24.299999998882413,
+          20.100000001490116
+        ],
+        "values": [
+          {
+            "value": 1,
+            "count": 1
+          },
+          {
+            "value": 2,
+            "count": 1
+          },
+          {
+            "value": 3,
+            "count": 1
+          },
+          {
+            "value": 4,
+            "count": 1
+          },
+          {
+            "value": 5,
+            "count": 1
+          },
+          {
+            "value": 6,
+            "count": 1
+          }
+        ],
+        "frames": 6,
+        "first_ms": 20.699999999254942,
+        "repeat_median_ms": 20.100000001490116
+      },
+      "python_module": {
+        "durations": [
+          382.90000000037253,
+          522.5999999996275,
+          436.5,
+          354.90000000037253,
+          284.19999999925494,
+          441.80000000074506
+        ],
+        "values": [
+          {
+            "value": 1,
+            "count": 1
+          },
+          {
+            "value": 2,
+            "count": 1
+          },
+          {
+            "value": 3,
+            "count": 1
+          },
+          {
+            "value": 4,
+            "count": 1
+          },
+          {
+            "value": 5,
+            "count": 1
+          },
+          {
+            "value": 6,
+            "count": 1
+          }
+        ],
+        "frames": 0,
+        "first_ms": 382.90000000037253,
+        "repeat_median_ms": 436.5
+      }
+    },
+    "observed_runtime_workers": 28,
+    "page_errors": []
+  }
+}

@@ -134,13 +134,30 @@ def main():
                 close_mobile_sidebar()
                 expect(page.locator('.scripts-page')).to_be_visible()
 
+            def entry_point(name):
+                picker = page.get_by_label('単体実行 の公開関数', exact=True)
+                if name == '':
+                    picker.select_option('')
+                    return
+                picker.select_option('!manual')
+                control = page.get_by_label('単体実行 の呼び出す関数名', exact=True)
+                control.fill(name)
+                control.press('Tab')
+
             def edit(source, value='null', params=None, entry=None):
                 if params is not None:
                     page.get_by_label('関数の引数名', exact=True).fill(params)
                 if entry is not None:
-                    page.get_by_label('モジュールを試す関数名', exact=True).fill(entry)
+                    entry_point(entry)
                 page.get_by_label('スクリプトのコード', exact=True).fill(source)
-                page.get_by_label('スクリプトの入力', exact=True).fill(value)
+                # Keep these existing runtime cases exercising explicit raw
+                # positional/object input. Named-field editing has its own suite.
+                view = page.get_by_label('引数の編集方法', exact=True)
+                if view.count() and view.is_visible():
+                    view.select_option('raw')
+                # Export-list mode intentionally has no unused argument editor.
+                if entry != '':
+                    page.get_by_label('スクリプトの入力', exact=True).fill(value)
 
             def run(outcome='success'):
                 page.locator('#runStandaloneScript').click()
@@ -253,7 +270,7 @@ async def verify_api():
             capture('cross-language-result-desktop')
 
             open_script(py_module)
-            page.get_by_label('モジュールを試す関数名', exact=True).fill('verify_api')
+            entry_point('verify_api')
             page.get_by_label('スクリプトの入力', exact=True).fill('[]')
             before = len(received)
             run()
@@ -265,7 +282,7 @@ async def verify_api():
             expect(page.locator('#standaloneScriptChecks [data-passed="true"]')).to_have_count(1)
             passed('a Python module sends the actual saved HTTP request, checks its status and commits its parsed JSON result')
             capture('python-http-desktop')
-            page.get_by_label('モジュールを試す関数名', exact=True).fill('triple')
+            entry_point('triple')
             page.get_by_label('スクリプトの入力', exact=True).fill('[4]')
 
             with page.expect_download() as download:
@@ -283,7 +300,7 @@ async def verify_api():
             expect(page.get_by_label('スクリプトの編集形式', exact=True)).to_have_value('python')
             expect(page.get_by_label('スクリプトのコード', exact=True)).to_have_value(python_source)
             expect(page.get_by_label('スクリプトの種類', exact=True)).to_have_value('module')
-            expect(page.get_by_label('モジュールを試す関数名', exact=True)).to_have_value('triple')
+            expect(page.get_by_label('単体実行 の公開関数', exact=True)).to_have_value('triple')
             run()
             assert output() == 12
             passed('Python source downloads as .py and imports through the native file picker with its module kind and entry point preserved')

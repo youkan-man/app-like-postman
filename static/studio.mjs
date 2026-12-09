@@ -5,7 +5,7 @@ import {PrimaryVariables,RESPONSE_KEY,extractVariableNames,upsertVariable,respon
 import {createCodeEditor} from './code-editor.mjs';
 import {createEmbeddedScriptEditor,refreshEmbeddedScriptEditors} from './embedded-script-editor.mjs';
 import {executeRequest} from './execution.mjs';
-import {runScript} from './script-runner.mjs';
+import {runScript,prepareScriptRuntime} from './script-runner.mjs';
 import {initScriptWorkspace} from './script-workspace.mjs';
 import {initRibbonWorkspace} from './ribbon-workspace.mjs';
 import {applyScriptWrites,SCRIPT_MODES} from './scripts.mjs';
@@ -47,6 +47,33 @@ export function initStudio(api) {
     recordResponse:(tab,result,environmentId)=>{rememberResponse(tab,result);api.recordBackground(tab,result,environmentId);}});
   function refreshStop(){$('stopRelationGlobal').hidden=!(api.hasBackgroundRequests()||manualControllers.size||scriptWorkspace.isRunning()||ribbonWorkspace.isRunning());ribbonWorkspace.refresh();}
   function setSurface(side){api.setSide(side);api.renderSidebar();syncView(side);api.closeNavigation();}
+  function preparePython(){void prepareScriptRuntime({python:true}).catch(()=>{});}
+  function openScriptFromRequest(id,tab,{stepId='',phase=''}={}){
+    const targetWorkspace=w(),relationId=relationForRequest(tab.request,tab.name)?.id;
+    const scroll=$('editorContent')?.scrollTop||0;
+    scriptWorkspace.open(id,{returnLabel:tab.name,returnTo:()=>{
+      if(w()!==targetWorkspace)return toast('呼び出し元のワークスペースが変更されています。');
+      let target;
+      if(relationId)target=openRelation(relationId);
+      else{
+        const draft=w().tabs.find(value=>value.id===tab.id);
+        api.setSide('collections');
+        if(draft){api.selectRequest(draft.id);target=api.active();}
+        else{
+          const collection=w().collections.find(value=>value._mpId===tab.collectionId),item=collection?findItem(collection,tab.itemId)?.item:null;
+          if(item){api.openRequest(collection,item);target=api.active();}
+        }
+      }
+      if(!target)return toast('呼び出し元は削除されています。');
+      if(phase){scriptPhases.set(requestKey(w(),target),phase);api.selectEditorPage('scripts');api.renderEditor();}
+      requestAnimationFrame(()=>{
+        const page=$('editorContent');page.scrollTop=scroll;
+        const step=stepId?[...page.querySelectorAll('.relation-step')].find(value=>value.dataset.stepId===stepId):null;
+        const control=step?.querySelector('.nc-callable-target select,.relation-script-picker select')||page.querySelector('.script-phase-panel:not([hidden]) .script-hook-picker select');
+        control?.focus({preventScroll:true});
+      });
+    }});
+  }
   function changedEnvironment(){persist();api.renderEnvironments();}
   function rememberResponse(tab,result){
     if(result.error)return;
@@ -374,6 +401,8 @@ export function initStudio(api) {
       const panel=el('div','script-phase-panel');panel.id='script-panel-'+phase;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','script-tab-'+phase);
       const tabButton=btn(title,()=>selectPhase(phase));tabButton.id='script-tab-'+phase;tabButton.setAttribute('role','tab');tabButton.setAttribute('aria-controls',panel.id);phases.append(tabButton);phaseNodes.push({phase,panel,tab:tabButton});root.append(panel);
       const run=btn('実行',async()=>{
+        const invalid=[...panel.querySelectorAll('input:invalid,select:invalid,textarea:invalid')].find(control=>control.getClientRects().length);
+        if(invalid){invalid.reportValidity();invalid.focus();return;}
         run.disabled=true;
         try {
           const scriptId=config[`${phase}ScriptId`],saved=scriptId?w().scripts.find(item=>item.id===scriptId):null;
@@ -384,6 +413,7 @@ export function initStudio(api) {
         }catch(error){toast(error.message);}finally{run.disabled=false;}
       },'button');run.setAttribute('aria-label','スクリプトを実行');run.title='スクリプトを実行';
       const scriptId=config[`${phase}ScriptId`],saved=scriptId?w().scripts.find(item=>item.id===scriptId):null;
+      if((saved?.mode||config[phase+'Mode'])==='python')preparePython();
       const picker=el('div','script-hook-picker');
       const options=[['','直接入力'],...w().scripts.map(script=>[script.id,script.name])];
       if(scriptId&&!saved)options.push([scriptId,'削除されたスクリプト']);
@@ -401,7 +431,7 @@ export function initStudio(api) {
         },{mode:config[phase+'Mode'],actions:clone(config[phase+'Actions']),open:false}),'button'));
         if(config[phase+'Mode']==='actions')code=createActionEditor({actions:config[phase+'Actions'],onChange:save,
           context:()=>{const current=makeScriptContext(w(),primary,{tab,result:responseFor(tab)});return {...current,input:phase==='before'?clone(tab.request):current.response};},
-          api:{scripts:()=>w().scripts,requests:()=>scriptRequestCatalog(w()),openScript:id=>scriptWorkspace.open(id),pickResponsePath:callback=>responseExtraction(tab,callback)}});
+          api:{scripts:()=>w().scripts,requests:()=>scriptRequestCatalog(w()),openScript:id=>openScriptFromRequest(id,tab,{phase}),pickResponsePath:callback=>responseExtraction(tab,callback)}});
         else code=createCodeEditor({value:config[phase],language:config[phase+'Mode'],intellisense:true,intelligenceContext:()=>scriptEditorContext(w(),primary,{tab,result:responseFor(tab),phase}),label:`${title}スクリプト`,onChange:value=>{config[phase]=value;save();}}).element;
       }
       picker.append(run);panel.append(picker,code);
@@ -498,9 +528,10 @@ export function initStudio(api) {
       Object.assign(relation,value);commitRelation(relation);closeModal();
     },'保存');
   }
-  function renderRelationRequest(page,tab){
+  function renderRelationRequest(page,tab,{initializeStepId}={}){
     const relation=relationForRequest(tab.request,tab.name);page.replaceChildren();
     if(!relation)return;
+    if(relationStepLocations(relation).some(({step})=>step.scriptId&&w().scripts.some(script=>script.id===step.scriptId&&script.mode==='python')))preparePython();
     const tools=$('relationTools');tools.replaceChildren();
     const add=btn('追加 ▾',event=>chooseStep(event.currentTarget,relation),'button');add.id='addRelationStep';add.setAttribute('aria-label','ステップを追加');
     const dataset=btn('試験データ',()=>openTestDataset({dataset:relation.dataset,api,onSave:value=>{relation.dataset=value;commitRelation(relation);dataset.textContent=value.enabled?'試験データ · '+value.rows.filter(row=>row.enabled!==false).length+'件':'試験データ';}}),'button');dataset.id='relationTestData';
@@ -508,8 +539,8 @@ export function initStudio(api) {
     tools.append(add,dataset,btn('実行設定',()=>relationSettings(relation),'button'));
     const editor=el('div','relation-editor');editor.id='relationSteps';editor.setAttribute('aria-label','実行手順');const options=requestOptions(),save=()=>commitRelation(relation);
     let draggedStepId=null;
-    const repaint=(focusId=null,action=null)=>{
-      const scroll=page.scrollTop;save();renderRelationRequest(page,tab);page.scrollTop=scroll;
+    const repaint=(focusId=null,action=null,initializeCall=false)=>{
+      const scroll=page.scrollTop;save();renderRelationRequest(page,tab,{initializeStepId:initializeCall?focusId:undefined});page.scrollTop=scroll;
       const node=[...page.querySelectorAll('.relation-step')].find(e=>e.dataset.stepId===focusId);
       const control=action?node?.querySelector('[data-step-action="'+action+'"]'):node?.querySelector('select,input');
       const alternate=action?node?.querySelector('[data-step-action="'+(action==='up'?'down':'up')+'"]'):null;
@@ -693,17 +724,23 @@ export function initStudio(api) {
             if(['function','module'].includes(target?.kind)){
               step.inputFormat='arguments';step.functionName=target.entryPoint||'';
             }else if(step.inputFormat==='arguments')step.inputFormat='saved';
-            repaint(step.id);
+            repaint(step.id,null,true);
           });picker.setAttribute('aria-label','ステップ '+label+' のスクリプト');
           const pickerLine=el('div','relation-script-picker');pickerLine.append(picker);
+          const create=btn('作成',()=>scriptWorkspace.create(null,'',tab.name+' の処理',script=>{
+            step.scriptId=script.id;
+            if(['function','module'].includes(script.kind)){step.inputFormat='arguments';step.functionName=script.entryPoint||'';}
+            else if(step.inputFormat==='arguments')step.inputFormat='saved';
+            repaint(step.id,null,true);openScriptFromRequest(script.id,api.active(),{stepId:step.id});
+          },{open:false}),'button');create.setAttribute('aria-label','ステップ '+label+' にスクリプトを作成');pickerLine.append(create);
           const format=select([...(callable?[['arguments','引数を指定']]:[]),['saved','保存した入力'],['json','JSON'],['text','テキスト'],['response','レスポンス']],step.inputFormat,v=>{step.inputFormat=v;repaint(step.id);});format.setAttribute('aria-label','ステップ '+label+' の入力形式');
           const payload=field('入力',input(step.input,'ステップ '+label+' の入力',v=>{step.input=v;save();}));payload.classList.add('step-wide');payload.hidden=!['json','text'].includes(step.inputFormat);
           fields.append(field('スクリプト',pickerLine),field('入力形式',format),field('結果の変数',input(step.resultVariable,'ステップ '+label+' の結果の変数',v=>{step.resultVariable=v;save();})),payload);body.append(fields);
           if(callable&&step.inputFormat==='arguments'){
             const call={moduleRef:step.scriptId,functionName:step.functionName||'',arguments:step.arguments||[],resultVariable:step.resultVariable||''};
-            body.append(createCallableEditor({call,showTarget:false,showResult:false,initialize:!Array.isArray(step.arguments),label:'ステップ '+label,context:()=>testContext(step),
-              api:{scripts:()=>w().scripts,openScript:id=>scriptWorkspace.open(id),pickResponsePath:callback=>{const target=sampleTab(step);if(target)responseExtraction(target,callback);else toast('先に対象のリクエストを実行してください。');}},
-              onChange:()=>{step.arguments=call.arguments;step.functionName=call.functionName;save();}}));
+            body.append(createCallableEditor({call,showTarget:false,showResult:false,initialize:initializeStepId===step.id||!Array.isArray(step.arguments),label:'ステップ '+label,context:()=>testContext(step),
+              api:{scripts:()=>w().scripts,openScript:id=>openScriptFromRequest(id,tab,{stepId:step.id}),pickResponsePath:callback=>{const target=sampleTab(step);if(target)responseExtraction(target,callback);else toast('先に対象のリクエストを実行してください。');}},
+              onChange:()=>{if(step.scriptId!==call.moduleRef)return;step.arguments=call.arguments;step.functionName=call.functionName;save();}}));
           }else body.append(createEmbeddedScriptEditor({workspace:w,primary,scriptId:()=>step.scriptId,persist,label:'ステップ '+label+' のコード',onError:error=>toast(error.message)}).element);
         }else if(type==='wait')top.insertBefore(numberField('待機 ms',step.delayMs,v=>{step.delayMs=v;save();}),up);
         else if(group){
