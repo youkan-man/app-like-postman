@@ -1,0 +1,26 @@
+PERFORMANCE CHECK Cancelling an editor preparation waiter preserves shared preparation and independent JavaScript execution
+PERFORMANCE CHECK Repeated native Python runs produce typed values and take less than 65% of this browser’s own cold startup
+PERFORMANCE CHECK Fresh Python executions receive independent default random state and UUID entropy while explicit seeds remain deterministic through nested calls
+PERFORMANCE CHECK Prepared executions never inherit Python builtins, imported modules or virtual files written by another run
+PERFORMANCE CHECK Repeated Python module calls remain fast while each invocation starts with independent module globals
+PERFORMANCE CHECK Editing a Python caller or its saved dependency immediately changes the next execution
+PERFORMANCE CHECK Forged preparation messages and JavaScript global/prototype mutations cannot contaminate later executions
+PERFORMANCE CHECK Stopping synchronously during the preparing phase prevents user code from starting
+PERFORMANCE CHECK Stop terminates an actually running warm Python loop, keeps logs and discards pending writes
+PERFORMANCE CHECK Timeout kills the running Python Worker and subsequent execution starts cleanly
+PERFORMANCE CHECK Assertion failures keep diagnostic details and never commit values into later prepared executions
+PERFORMANCE CHECK Preparation stays bounded to one idle Worker and preserves opaque-origin network and filesystem isolation
+TIMINGS {"preparation_abort_ms": 0.20000000018626451, "javascript_during_preparation_ms": 278, "cold_preparation_ms": 4034.0999999996275, "python_runs_ms": [108.29999999981374, 886, 873.4000000003725, 941.3999999994412, 884.1000000005588, 857.5, 920.7000000001863], "python_repeat_median_ms": 886, "repeat_to_cold_ratio": 0.21962767407850123, "python_module_runs_ms": [923.7000000001863, 902.5999999996275, 953.4000000003725, 863.7000000001863]}
+PASS Cancelling an editor preparation waiter preserves shared preparation and independent JavaScript execution
+PASS Repeated native Python runs produce typed values and take less than 65% of this browser’s own cold startup
+PASS Fresh Python executions receive independent default random state and UUID entropy while explicit seeds remain deterministic through nested calls
+PASS Prepared executions never inherit Python builtins, imported modules or virtual files written by another run
+PASS Repeated Python module calls remain fast while each invocation starts with independent module globals
+PASS Editing a Python caller or its saved dependency immediately changes the next execution
+PASS Forged preparation messages and JavaScript global/prototype mutations cannot contaminate later executions
+PASS Stopping synchronously during the preparing phase prevents user code from starting
+PASS Stop terminates an actually running warm Python loop, keeps logs and discards pending writes
+PASS Timeout kills the running Python Worker and subsequent execution starts cleanly
+PASS Assertion failures keep diagnostic details and never commit values into later prepared executions
+PASS Preparation stays bounded to one idle Worker and preserves opaque-origin network and filesystem isolation
+PASS Native browser recorded no external runtime downloads, page errors, dialogs or crashes

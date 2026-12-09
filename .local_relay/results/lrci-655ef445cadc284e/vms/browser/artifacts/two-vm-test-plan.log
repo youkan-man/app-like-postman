@@ -1,0 +1,10 @@
+PASS folder APIs become an ordered saved test through the bulk builder and a visible typed assertion
+PASS two selected environments and two selected CSV rows execute four independent cases while steps share their own extracted values
+PASS environment and case filters intersect correctly and the failed case retains its own raw request, response and headers after later cases
+PASS after reload an immutable historical failure reruns only its exact environment/case pair with the latest edited data
+PASS GUI-configured retry recovers from a real 503 and retains each attempt without counting recovered checks as final failures
+PASS the downloaded HTML report opens offline with both HTTP attempts, escaped response markup and no network requests
+PASS GUI polling waits for a real completion condition while native wheel position, selected text and the chosen attempt survive live updates
+PASS Stop interrupts polling backoff, sends no later attempt and retains the response already received
+PASS saved evidence defaults to the raw received response, exposes hook-transformed output separately and explicitly marks bounded body capture
+ARTIFACTS .local_relay/output/test-plan

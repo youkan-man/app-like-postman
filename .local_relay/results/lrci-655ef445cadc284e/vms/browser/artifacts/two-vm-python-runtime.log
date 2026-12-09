@@ -1,0 +1,15 @@
+PYTHON CHECK CPython executes in the production opaque-origin Worker with offline stdlib and typed APIs
+PYTHON CHECK Saved Python functions and modules call through the common transaction
+PYTHON CHECK Python failures retain expected/actual checks and discard pending writes
+PYTHON CHECK Python exposes neither parent-window access, direct fetch nor the host filesystem
+PYTHON CHECK Stop terminates a genuinely running infinite CPython loop and retains completed logs
+PYTHON CHECK Configured timeout kills a genuinely running infinite CPython loop
+PYTHON CHECK A new Python run succeeds after cancellation/timeout and sandbox frames are cleaned up
+PASS CPython executes in the production opaque-origin Worker with offline stdlib and typed APIs
+PASS Saved Python functions and modules call through the common transaction
+PASS Python failures retain expected/actual checks and discard pending writes
+PASS Python exposes neither parent-window access, direct fetch nor the host filesystem
+PASS Stop terminates a genuinely running infinite CPython loop and retains completed logs
+PASS Configured timeout kills a genuinely running infinite CPython loop
+PASS A new Python run succeeds after cancellation/timeout and sandbox frames are cleaned up
+PASS Browser network log contains no runtime CDN or external package downloads

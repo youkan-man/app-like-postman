@@ -1,0 +1,14 @@
+PASS the GUI creates a saved JavaScript function and maps both positional and named JSON arguments
+PASS invalid visible function metadata blocks execution until corrected instead of executing the stale definition
+PASS module imports reuse their instance and closures while saved functions preserve typed return values
+PASS a GUI-created Python function executes CPython standard-library code with typed arguments and return values
+PASS JavaScript calls a Python module and Python calls the saved JavaScript function within the same transaction
+PASS a Python module sends the actual saved HTTP request, checks its status and commits its parsed JSON result
+PASS Python source downloads as .py and imports through the native file picker with its module kind and entry point preserved
+PASS form-built no-code calls compose JavaScript and Python with typed arguments, result variables and an assertion
+PASS desktop, 390px and 320px layouts retain visible execution controls without document overflow
+PASS the same no-code library calls run as an embedded relation step and propagate their assertion result
+PASS a failed Python test shows expected and actual values and rolls back pending variable/shared-data writes
+PASS the Stop button terminates a CPU-bound Python loop while leaving the page responsive and discarding its writes
+PASS reload and full backup retain function parameters, both module languages, no-code calls and relation reuse
+ARTIFACTS .local_relay/output/script-libraries

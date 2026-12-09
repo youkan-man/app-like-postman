@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Retry acceptance · MiniPost 試験結果</title>
+<style>body{font:14px/1.6 system-ui,sans-serif;color:#26303c;background:#fff;margin:0;padding:28px;max-width:1180px;margin-inline:auto}h1{font-size:23px}h2{font-size:18px;margin-top:26px}h5{font-size:13px;margin:12px 0 5px}p{overflow-wrap:anywhere}.meta{color:#596472}.counts{padding:10px 14px;background:#f4f6f8;border:1px solid #dfe4e9}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;border-bottom:1px solid #dfe4e9;padding:7px;vertical-align:top;overflow-wrap:anywhere}th{background:#f4f6f8}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace;margin:5px 0;max-height:400px;overflow:auto;background:#f7f8fa;padding:8px;border-radius:3px}.entry{border:1px solid #dfe4e9;margin:9px 0;padding:9px 12px}.attempt{margin:8px 0;padding-left:10px;border-left:2px solid #dfe4e9}summary{cursor:pointer;overflow-wrap:anywhere;font-weight:500}.failure>summary,.failure>td:nth-last-child(2),.notice{color:#aa2935}.entry>table{margin:9px 0}@media(max-width:600px){body{padding:12px}th,td{padding:5px}table{table-layout:fixed}.entry{padding:7px}}@media print{pre{max-height:none}.entry{break-inside:avoid}}</style></head>
+<body><h1>Retry acceptance</h1><p class="meta">MiniPost 試験結果 · 成功<br>開始 2026-12-09T07:09:12.678Z / 終了 2026-12-09T07:09:12.739Z<br>実行ID mp-1796800152678-qfskenagnk</p><p class="counts">検証・実行結果 1件 · 成功 1 · 失敗 0 · 未完了 0</p><h2>試験ケース</h2><table><thead><tr><th>環境</th><th>ケース</th><th>回</th><th>結果</th><th>時間 ms</th></tr></thead><tbody><tr class="normal"><td>Staging</td><td>既定ケース</td><td>1</td><td>成功</td><td>61</td></tr></tbody></table><h2>送受信・検証・試行の詳細</h2><p class="meta">実行時に保存した内容です。各項目を開いて確認できます。</p><details class="entry normal"><summary>成功 · Staging / 既定ケース / 1 / Flaky status · 38 ms</summary><table><thead><tr><th>検証</th><th>結果</th><th>期待値</th><th>実測値</th></tr></thead><tbody><tr class="normal"><td>HTTPステータス</td><td>成功</td><td><pre>200</pre></td><td><pre>200</pre></td></tr></tbody></table><details class="attempt"><summary>試行 1 · 失敗 · 17 ms</summary><p>検証に失敗しました: HTTPステータス</p><table><thead><tr><th>検証</th><th>結果</th><th>期待値</th><th>実測値</th></tr></thead><tbody><tr class="failure"><td>HTTPステータス</td><td>失敗</td><td><pre>200</pre></td><td><pre>503</pre></td></tr></tbody></table><h5>送信内容</h5><pre>[
+  {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;url&quot;: &quot;http://10.240.0.103:18081/flaky&quot;,
+    &quot;request_target&quot;: &quot;/flaky&quot;,
+    &quot;headers&quot;: [
+      {
+        &quot;key&quot;: &quot;Host&quot;,
+        &quot;value&quot;: &quot;10.240.0.103:18081&quot;
+      },
+      {
+        &quot;key&quot;: &quot;Content-Type&quot;,
+        &quot;value&quot;: &quot;application/json&quot;
+      },
+      {
+        &quot;key&quot;: &quot;X-Scenario&quot;,
+        &quot;value&quot;: &quot;diagnostic&quot;
+      },
+      {
+        &quot;key&quot;: &quot;Connection&quot;,
+        &quot;value&quot;: &quot;close&quot;
+      }
+    ],
+    &quot;body_mode&quot;: &quot;none&quot;,
+    &quot;body_size&quot;: 0,
+    &quot;transmission&quot;: &quot;sent&quot;,
+    &quot;response_status&quot;: 503
+  }
+]</pre><h5>受信内容</h5><pre>{
+  &quot;status&quot;: 503,
+  &quot;status_text&quot;: &quot;Service Unavailable&quot;,
+  &quot;url&quot;: &quot;http://10.240.0.103:18081/flaky&quot;,
+  &quot;headers&quot;: [
+    {
+      &quot;key&quot;: &quot;Server&quot;,
+      &quot;value&quot;: &quot;BaseHTTP/0.6 Python/3.12.3&quot;
+    },
+    {
+      &quot;key&quot;: &quot;Date&quot;,
+      &quot;value&quot;: &quot;Wed, 09 Dec 2026 07:09:12 GMT&quot;
+    },
+    {
+      &quot;key&quot;: &quot;Content-Type&quot;,
+      &quot;value&quot;: &quot;application/json; charset=utf-8&quot;
+    },
+    {
+      &quot;key&quot;: &quot;X-Case-Evidence&quot;,
+      &quot;value&quot;: &quot;/flaky:1&quot;
+    },
+    {
+      &quot;key&quot;: &quot;Content-Length&quot;,
+      &quot;value&quot;: &quot;157&quot;
+    }
+  ],
+  &quot;body&quot;: &quot;{\n  \&quot;attempt\&quot;: 1,\n  \&quot;ok\&quot;: false,\n  \&quot;detail\&quot;: \&quot;retry-1\&quot;,\n  \&quot;markup\&quot;: \&quot;&lt;img src=\\\&quot;http://127.0.0.1/report-leak\\\&quot;&gt;&lt;script&gt;window.reportExecuted=true&lt;/script&gt;\&quot;\n}&quot;,
+  &quot;body_encoding&quot;: &quot;text&quot;,
+  &quot;content_type&quot;: &quot;application/json; charset=utf-8&quot;,
+  &quot;size&quot;: 157,
+  &quot;wire_size&quot;: 157,
+  &quot;elapsed_ms&quot;: 2,
+  &quot;received_at&quot;: &quot;2026-12-09T07:09:12.708Z&quot;,
+  &quot;network&quot;: {
+    &quot;scheme&quot;: &quot;http&quot;,
+    &quot;url_host&quot;: &quot;10.240.0.103&quot;,
+    &quot;connect_host&quot;: &quot;10.240.0.103&quot;,
+    &quot;port&quot;: 18081,
+    &quot;host_routing_applied&quot;: false,
+    &quot;runtime&quot;: {
+      &quot;container&quot;: false,
+      &quot;network_mode&quot;: &quot;native&quot;
+    },
+    &quot;peer_ip&quot;: &quot;10.240.0.103&quot;
+  },
+  &quot;redirects&quot;: []
+}</pre></details><details class="attempt"><summary>試行 2 · 成功 · 19 ms</summary><table><thead><tr><th>検証</th><th>結果</th><th>期待値</th><th>実測値</th></tr></thead><tbody><tr class="normal"><td>HTTPステータス</td><td>成功</td><td><pre>200</pre></td><td><pre>200</pre></td></tr></tbody></table><h5>送信内容</h5><pre>[
+  {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;url&quot;: &quot;http://10.240.0.103:18081/flaky&quot;,
+    &quot;request_target&quot;: &quot;/flaky&quot;,
+    &quot;headers&quot;: [
+      {
+        &quot;key&quot;: &quot;Host&quot;,
+        &quot;value&quot;: &quot;10.240.0.103:18081&quot;
+      },
+      {
+        &quot;key&quot;: &quot;Content-Type&quot;,
+        &quot;value&quot;: &quot;application/json&quot;
+      },
+      {
+        &quot;key&quot;: &quot;X-Scenario&quot;,
+        &quot;value&quot;: &quot;diagnostic&quot;
+      },
+      {
+        &quot;key&quot;: &quot;Connection&quot;,
+        &quot;value&quot;: &quot;close&quot;
+      }
+    ],
+    &quot;body_mode&quot;: &quot;none&quot;,
+    &quot;body_size&quot;: 0,
+    &quot;transmission&quot;: &quot;sent&quot;,
+    &quot;response_status&quot;: 200
+  }
+]</pre><h5>受信内容</h5><pre>{
+  &quot;status&quot;: 200,
+  &quot;status_text&quot;: &quot;OK&quot;,
+  &quot;url&quot;: &quot;http://10.240.0.103:18081/flaky&quot;,
+  &quot;headers&quot;: [
+    {
+      &quot;key&quot;: &quot;Server&quot;,
+      &quot;value&quot;: &quot;BaseHTTP/0.6 Python/3.12.3&quot;
+    },
+    {
+      &quot;key&quot;: &quot;Date&quot;,
+      &quot;value&quot;: &quot;Wed, 09 Dec 2026 07:09:12 GMT&quot;
+    },
+    {
+      &quot;key&quot;: &quot;Content-Type&quot;,
+      &quot;value&quot;: &quot;application/json; charset=utf-8&quot;
+    },
+    {
+      &quot;key&quot;: &quot;X-Case-Evidence&quot;,
+      &quot;value&quot;: &quot;/flaky:2&quot;
+    },
+    {
+      &quot;key&quot;: &quot;Content-Length&quot;,
+      &quot;value&quot;: &quot;156&quot;
+    }
+  ],
+  &quot;body&quot;: &quot;{\n  \&quot;attempt\&quot;: 2,\n  \&quot;ok\&quot;: true,\n  \&quot;detail\&quot;: \&quot;retry-2\&quot;,\n  \&quot;markup\&quot;: \&quot;&lt;img src=\\\&quot;http://127.0.0.1/report-leak\\\&quot;&gt;&lt;script&gt;window.reportExecuted=true&lt;/script&gt;\&quot;\n}&quot;,
+  &quot;body_encoding&quot;: &quot;text&quot;,
+  &quot;content_type&quot;: &quot;application/json; charset=utf-8&quot;,
+  &quot;size&quot;: 156,
+  &quot;wire_size&quot;: 156,
+  &quot;elapsed_ms&quot;: 3,
+  &quot;received_at&quot;: &quot;2026-12-09T07:09:12.726Z&quot;,
+  &quot;network&quot;: {
+    &quot;scheme&quot;: &quot;http&quot;,
+    &quot;url_host&quot;: &quot;10.240.0.103&quot;,
+    &quot;connect_host&quot;: &quot;10.240.0.103&quot;,
+    &quot;port&quot;: 18081,
+    &quot;host_routing_applied&quot;: false,
+    &quot;runtime&quot;: {
+      &quot;container&quot;: false,
+      &quot;network_mode&quot;: &quot;native&quot;
+    },
+    &quot;peer_ip&quot;: &quot;10.240.0.103&quot;
+  },
+  &quot;redirects&quot;: []
+}</pre></details></details><h2>検証一覧</h2><table><thead><tr><th>対象 / 検証</th><th>結果</th><th>詳細</th></tr></thead><tbody><tr class="normal"><td>Staging / 既定ケース / 1 / Flaky status / HTTPステータス</td><td>成功</td><td><pre>/status status
+期待値: 200
+実測値: 200</pre></td></tr></tbody></table></body></html>
