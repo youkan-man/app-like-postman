@@ -1,3 +1,4 @@
+import {bindRowKeys} from './workbench.mjs';
 import {confirmAction} from './confirm-dialog.mjs';
 /** Workspace pages own editing state; runtime, scripts and relation execution are separate. */
 import {SCHEMA,clone,uid,rows,enabled,findItem,walkItems,contextFor,newRequest,isRelationRequest} from './core.mjs';
@@ -224,11 +225,14 @@ export function initStudio(api) {
     $('search').placeholder='環境を検索';$('sidebarAdd').setAttribute('aria-label','環境を追加');
     function row(title,selected,open,menu,attributes={}){
       const line=el('div',`tree-row${selected?' selected':''}`),button=btn(title,open,'tree-open'),more=btn('⋯',()=>{},'icon-button');more.setAttribute('aria-label',`${title}の操作`);
-      Object.assign(line.dataset,attributes);if(attributes.scope==='globals')button.id='globalVariables';line.append(button,more);bindContext(line,more,menu);root.append(line);
+      Object.assign(line.dataset,attributes);
+      line.dataset.selectId=attributes.environmentId?'environments:'+attributes.environmentId:'scope:'+attributes.scope;
+      if(attributes.scope)line.dataset.selectGroup='scope';
+      if(attributes.scope==='globals')button.id='globalVariables';line.append(button,more);bindContext(line,more,menu);root.append(line);
     }
     row('一次変数',envSelection==='primary',()=>{envSelection='primary';surfaceKey='';api.renderSidebar();syncView(side);api.closeNavigation();},(a,e)=>openItemMenu(a,[{label:'変数を追加',run:()=>addVariable('primary')},{label:'すべて消去',danger:true,run:async()=>{if(await confirmAction('一次変数をすべて消去しますか？')){primary.clear();surfaceKey='';syncView(side);}}}],e),{scope:'primary'});
     row('Globals',envSelection==='globals',()=>editEnvironment(null,true),(a,e)=>api.environmentMenu(null,true,a,e),{scope:'globals'});
-    for(const env of w().environments.filter(e=>e.name.toLowerCase().includes(query)))row(env.name,envSelection===env.id,()=>{api.chooseEnvironment(env.id);editEnvironment(env);},(a,e)=>openItemMenu(a,[{label:'変数を追加',run:()=>addVariable(env.id)},{label:'環境を追加',run:()=>createEnvironment(env.id)},...api.environmentActions(env,false)],e),{environmentId:env.id});
+    for(const env of w().environments.filter(e=>e.name.toLowerCase().includes(query)))row(env.name,envSelection===env.id,()=>{api.chooseEnvironment(env.id);editEnvironment(env);},(a,e)=>api.sidebarMenu(a,[{label:'変数を追加',run:()=>addVariable(env.id)},{label:'環境を追加',run:()=>createEnvironment(env.id)},...api.environmentActions(env,false)],e),{environmentId:env.id});
     return true;
   }
   function syncView(side,force=false){
@@ -277,7 +281,7 @@ export function initStudio(api) {
         {label:'フォルダーを追加',disabled:!context,run:()=>createItem('folder',context)},
         {label:'コレクションを作成',run:api.newCollection}];
     }
-    openItemMenu(anchor,actions,event);
+    (root?api.sidebarMenu:openItemMenu)(root?$('sidebarContent'):anchor,actions,event);
   }
   function extractEnvironment(tab){
     const names=extractVariableNames(tab.request),ctx=contextFor(w(),tab);if(!names.length){toast('このリクエストには {{変数名}} がありません。');return;}
@@ -510,6 +514,19 @@ export function initStudio(api) {
     if(!owner)throw new Error('追加先のブロックがありません。');
     return {parentId:owner.step.id,branch:owner.step.steps===siblings?'steps':'elseSteps',index};
   }
+  let stepClipboard = null;
+  function pasteStep(source, relation, siblings, index) {
+    try {
+      const copy = cloneRelationSteps([source])[0];
+      insertRelationStep(relation,copy,relationDestination(relation,siblings,index));
+      commitRelation(relation);api.renderEditor();
+      const row = [...$('editorContent').querySelectorAll('.relation-step')].find(node => node.dataset.stepId === copy.id);
+      row?.querySelector('.step-drag')?.focus();row?.scrollIntoView({block:'nearest'});
+    } catch (error) {toast(error.message);}
+  }
+  function stepPasteAction(relation, siblings=relation.steps, index=siblings.length) {
+    return {label:'貼り付け',shortcut:'Ctrl+V',disabled:!stepClipboard,run:()=>pasteStep(stepClipboard,relation,siblings,index)};
+  }
   function chooseStep(anchor,relation,siblings=relation.steps,index=siblings.length,onChoose=()=>{}){
     const loopDepth=(list,depth=0)=>{
       if(list===siblings)return depth;
@@ -519,7 +536,9 @@ export function initStudio(api) {
       }
     };
     const insideLoop=loopDepth(relation.steps)>0;
-    openItemMenu(anchor,RELATION_STEP_TYPES.map(([type,label])=>({label,disabled:['break','continue'].includes(type)&&!insideLoop,run:()=>{onChoose();addStep(relation,index,siblings,type);}})));
+    const actions=RELATION_STEP_TYPES.map(([type,label])=>({label,disabled:['break','continue'].includes(type)&&!insideLoop,run:()=>{onChoose();addStep(relation,index,siblings,type);}}));
+    if(stepClipboard)actions.unshift(stepPasteAction(relation,siblings,index),null);
+    openItemMenu(anchor,actions);
   }
   function addStep(relation,index=relation.steps.length,siblings=relation.steps,type='request'){
     const step=newRelationStep(type);try{insertRelationStep(relation,step,relationDestination(relation,siblings,index));}catch(error){toast(error.message);return;}
@@ -548,6 +567,7 @@ export function initStudio(api) {
     if(relationStepLocations(relation).some(({step})=>step.scriptId&&w().scripts.some(script=>script.id===step.scriptId&&script.mode==='python')))preparePython();
     const tools=$('relationTools');tools.replaceChildren();
     const add=btn('追加 ▾',event=>chooseStep(event.currentTarget,relation),'button');add.id='addRelationStep';add.setAttribute('aria-label','ステップを追加');
+    bindRowKeys(add,()=>[stepPasteAction(relation)]);
     const dataset=btn('試験データ',()=>openTestDataset({dataset:relation.dataset,api,onSave:value=>{relation.dataset=value;commitRelation(relation);dataset.textContent=value.enabled?'試験データ · '+value.rows.filter(row=>row.enabled!==false).length+'件':'試験データ';}}),'button');dataset.id='relationTestData';
     if(relation.dataset?.enabled)dataset.textContent='試験データ · '+relation.dataset.rows.filter(row=>row.enabled!==false).length+'件';
     const plan=btn(relation.testPlan?.enabled?'実行計画 · 有効':'実行計画',()=>openTestPlan({relation,workspace:w,api,onSave:value=>{relation.testPlan=value;commitRelation(relation);api.renderEditor();}}),'button');plan.id='relationTestPlan';
@@ -697,6 +717,21 @@ export function initStudio(api) {
           walkRelationSteps(relation.steps,child=>{for(const key of ['onTrue','onFalse'])if(removed.has(child[key]))child[key]=NEXT;});
           repaint(siblings[Math.min(at,siblings.length-1)]?.id);
         };
+        const stepActions=()=>[
+          {label:'コピー',shortcut:'Ctrl+C',run:()=>{stepClipboard=clone(step);toast('ステップをコピーしました。');}},
+          stepPasteAction(relation,siblings,siblings.indexOf(step)+1),
+          {label:'複製',shortcut:'Ctrl+D',run:()=>{
+            try {
+              const copy=cloneRelationSteps([step])[0];
+              insertRelationStep(relation,copy,relationDestination(relation,siblings,siblings.indexOf(step)+1));
+              repaint(copy.id);
+            }catch(error){toast(error.message);}
+          }}
+        ];
+        bindRowKeys(row,stepActions,{navigate:delta=>{
+          const handles=[...editor.querySelectorAll('.step-drag')].filter(node=>node.getClientRects().length);
+          handles[handles.indexOf(drag)+delta]?.focus();
+        }});
         bindContext(row,more,(a,e)=>{
           const outside=outerDestination(step);
           openItemMenu(a,[
@@ -706,7 +741,7 @@ export function initStudio(api) {
             {label:'外へ移動',disabled:!outside||!canMoveRelationStep(relation,step.id,outside),run:()=>moveStep(step,outside)},
             {label:'上へ',disabled:siblings.indexOf(step)===0,run:()=>move(-1)},
             {label:'下へ',disabled:siblings.indexOf(step)===siblings.length-1,run:()=>move(1)},
-            {label:'複製',run:()=>{try{const copied=cloneRelationSteps([step])[0];insertRelationStep(relation,copied,relationDestination(relation,siblings,siblings.indexOf(step)+1));repaint(copied.id);}catch(error){toast(error.message);}}},
+            ...stepActions(),
             {label:'削除',danger:true,run:remove}
           ],e);
         });row.append(top,body);
@@ -774,6 +809,7 @@ export function initStudio(api) {
           for(const [key,title,suffix] of type==='if'?[['steps','成立','T.'],['elseSteps','不成立','F.']]:[['steps','処理','']]){
             const block=el('div','relation-block');block.dataset.branch=key;block.dataset.parentStepId=step.id;block.dataset.empty=String(!step[key].length);block.setAttribute('role','group');block.setAttribute('aria-label','ステップ '+label+' の'+title);
             const addChild=btn('追加 ▾',event=>chooseStep(event.currentTarget,relation,step[key],step[key].length,()=>collapsedSteps.delete(step.id)),'text-button');addChild.setAttribute('aria-label','ステップ '+label+' の'+title+'に追加');
+            bindRowKeys(addChild,()=>[stepPasteAction(relation,step[key])]);
             const heading=el('div','relation-block-heading');heading.append(el('strong','',type==='if'?title:'繰り返す処理'),addChild);block.append(heading);
             dropArea(block,()=>({parentId:step.id,branch:key}));renderSteps(step[key],block,label+'.'+suffix);body.append(block);
           }
@@ -783,7 +819,7 @@ export function initStudio(api) {
     }
     renderSteps(relation.steps,editor);
     dropArea(editor,()=>({}));
-    editor.oncontextmenu=event=>{if(event.defaultPrevented||event.target.closest('.relation-step,input,select'))return;event.preventDefault();openItemMenu(editor,[{label:'ステップを追加',run:()=>chooseStep(editor,relation)}],event);};
+    editor.oncontextmenu=event=>{if(event.defaultPrevented||event.target.closest('.relation-step,input,select'))return;event.preventDefault();openItemMenu(editor,[{label:'ステップを追加',run:()=>chooseStep(editor,relation)},stepPasteAction(relation)],event);};
     if(!relation.steps.length)editor.append(el('div','relation-empty','ステップを追加してください'));
     page.append(editor);
   }
@@ -856,7 +892,9 @@ export function initStudio(api) {
   $('sidebarContent').addEventListener('contextmenu',event=>{if(event.defaultPrevented||event.target.closest('.tree-row,.history-entry,input'))return;event.preventDefault();creationMenu($('sidebarContent'),event,true);});
   return {primary,execute,rememberResponse,responseFor,relationResponseFor,transferResponse,forgetResponse,syncView,renderSidebarSection,editEnvironment,environmentChosen,refreshForChanges,renderRelationRequest,renderRelationResult,refreshRunningState:refreshStop,
     createEnvironment,creationMenu,createItem,createTest,captureContext,requestActions,draftActions,renderScripts,responseExtraction,runResponseScript,addRequestToRelation,
-    scriptKeydown:scriptWorkspace.keydown,
+    scriptKeydown:scriptWorkspace.keydown,removeScripts:scriptWorkspace.removeScripts,
+    runScriptItem(id){const script=w().scripts.find(item=>item.id===id);if(script){scriptWorkspace.open(id);scriptWorkspace.run(script);}},
+    pasteRibbons:ribbonWorkspace.pasteRibbons,removeRibbons:ribbonWorkspace.removeRibbons,ribbonItems:ribbonWorkspace.items,
     refreshRibbon:()=>ribbonWorkspace.refresh(),
     isRunning:()=>Boolean(api.hasRunningRequests()||manualControllers.size||scriptWorkspace.isRunning()||ribbonWorkspace.isRunning()),
     reset(){surfaceKey='';envSelection=w().environmentId||'';w().relationRuns||=[];scriptPhases.clear();scriptWorkspace.reset();ribbonWorkspace.reset();},refresh(){surfaceKey='';scriptWorkspace.invalidate();syncView(api.side());ribbonWorkspace.refresh();}};

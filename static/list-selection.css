@@ -1,11 +1,11 @@
 /* Selection uses the existing row without adding controls or changing height. */
-[data-select-id][aria-selected="false"] {
+#sidebarContent:has([aria-selected="true"]) [data-select-id][aria-selected="false"] {
   background:transparent;
   box-shadow:none;
 }
-[data-select-id][aria-selected="false"]:hover {background:var(--hover);}
-[data-select-id].list-selected,
-[data-select-id].list-selected:hover {
+#sidebarContent:has([aria-selected="true"]) [data-select-id][aria-selected="false"]:hover {background:var(--hover);}
+[data-select-id][aria-selected="true"],
+[data-select-id][aria-selected="true"]:hover {
   background:var(--accent-bg);
   box-shadow:inset 2px 0 var(--accent);
 }
@@ -43,4 +43,31 @@
 .history-open .history-detail {font-size:11px;}
 @media (pointer:coarse) {
   .history-open {min-height:40px;}
+}
+
+[data-select-id].list-cut .tree-open { opacity:.55; }
+[data-select-id] .tree-open:focus-visible,
+[data-select-id] .history-open:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:-2px;
+}
+.item-menu button[aria-keyshortcuts] {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+.item-menu button kbd {
+  color:var(--muted);
+  background:none;
+  border:0;
+  padding:0;
+  font:inherit;
+  font-size:11px;
+}
+@media (pointer:fine) {
+  .item-menu:has([aria-keyshortcuts]) button {
+    min-height:29px;
+    padding-block:5px;
+  }
 }

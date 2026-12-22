@@ -269,11 +269,19 @@ export function openItemMenu(anchor, actions, event) {
   for (const action of actions) {
     if (!action) { const line = document.createElement('hr'); line.setAttribute('role', 'separator'); menu.append(line); continue; }
     const item = document.createElement('button'); item.type = 'button'; item.setAttribute('role', 'menuitem'); item.textContent = action.label;
+    if (action.shortcut) {
+      const mac = /Mac/.test(navigator.platform);
+      item.setAttribute('aria-keyshortcuts', action.shortcut.replace('Ctrl', mac ? 'Meta' : 'Control').replace('Del','Delete'));
+      const hint = document.createElement('kbd');
+      hint.setAttribute('aria-hidden', 'true');
+      hint.textContent = mac ? action.shortcut.replace('Ctrl+', '⌘') : action.shortcut;
+      item.append(hint);
+    }
     if (action.danger) item.className = 'danger';
     item.disabled = Boolean(action.disabled);
     item.onclick = () => { closeItemMenu(); action.run(); }; menu.append(item);
   }
-  menu.hidden = false;
+  menu.hidden = false; menu.scrollTop = 0;
   const box = anchor.getBoundingClientRect(); menuAnchorRect = box;
   const pointer = event?.type === 'contextmenu' && (event.clientX || event.clientY);
   menu.style.left = `${clamp(pointer ? event.clientX : box.right - menu.offsetWidth, 8, innerWidth - menu.offsetWidth - 8)}px`;
@@ -341,5 +349,31 @@ export function bindSurface() {
       const focused = document.activeElement; openSurface('drawer');
       if (modal.contains(focused)) focused.focus();
     }
+  });
+}
+
+/** Use the same row actions from the menu and from a focused row or button. */
+export function bindRowKeys(row, actions, {menu, navigate} = {}) {
+  row.dataset.editRow = '';
+  row.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.altKey || event.isComposing || event.keyCode === 229
+        || event.target.closest('input,textarea,select,[contenteditable],[role="textbox"]')
+        || event.target.closest('[data-edit-row]') !== row) return;
+    const modifier = event.ctrlKey || event.metaKey;
+    const key = modifier && !event.shiftKey ? 'Ctrl+' + event.key.toUpperCase() : event.key;
+    const context = menu && (key === 'ContextMenu' || (event.shiftKey && key === 'F10'));
+    const direction = !modifier && !event.shiftKey && navigate && ['ArrowUp','ArrowDown'].includes(key);
+    if (!context && !direction && (!modifier || event.shiftKey)) return;
+    const action = actions().find(item => item.shortcut === key);
+    if (!context && !direction && !action) return;
+    event.preventDefault(); event.stopPropagation();
+    if (direction) navigate(key === 'ArrowUp' ? -1 : 1);
+    else if (!event.repeat && context) menu();
+    else if (!event.repeat && !action.disabled) action.run();
+  });
+  if (menu) row.addEventListener('contextmenu', event => {
+    if (event.defaultPrevented || event.target.closest('input,textarea,select,[contenteditable],[role="textbox"]')
+        || event.target.closest('[data-edit-row]') !== row) return;
+    event.preventDefault(); event.stopPropagation(); menu(event);
   });
 }

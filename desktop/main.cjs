@@ -272,6 +272,32 @@ function installMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
+// Use Chromium's editing commands so that paste, undo, and selection remain native.
+// A preview frame must never invoke a command on the main editor.
+async function textMenu(window, params) {
+  const contents = window.webContents;
+  const {frame, isEditable, editFlags:flags} = params;
+  if (!frame || frame !== contents.mainFrame || !isAppURL(frame.url) || (!isEditable && !flags.canCopy)) return;
+  const entries = [];
+  if (isEditable) entries.push(
+    {role:'undo', label:'元に戻す', enabled:flags.canUndo},
+    {role:'redo', label:'やり直す', enabled:flags.canRedo}, {type:'separator'},
+    {role:'cut', label:'切り取り', enabled:flags.canCut});
+  entries.push({role:'copy', label:'コピー', enabled:flags.canCopy});
+  if (isEditable) entries.push({role:'paste', label:'貼り付け', enabled:flags.canPaste});
+  entries.push({role:'selectAll', label:'すべて選択', enabled:flags.canSelectAll});
+  if (isEditable && await frame.executeJavaScript("document.activeElement?.id === 'url'")) {
+    const convert = operation => {
+      if (!window.isDestroyed() && frame === contents.mainFrame && isAppURL(frame.url))
+        void frame.executeJavaScript(`if(document.activeElement?.id === 'url') document.activeElement.dispatchEvent(new Event('minipost-url-${operation}'))`).catch(() => {});
+    };
+    entries.push({type:'separator'},
+      {label:params.selectionText ? '選択範囲をURLエンコード' : 'URLエンコード', click:()=>convert('encode')},
+      {label:params.selectionText ? '選択範囲をURLデコード' : 'URLデコード', click:()=>convert('decode')});
+  }
+  if (!window.isDestroyed() && frame === contents.mainFrame) Menu.buildFromTemplate(entries).popup({window});
+}
+
 async function createWindow() {
   desktopSession = session.defaultSession;
   desktopSession.protocol.handle('minipost', serveApp);
@@ -285,6 +311,9 @@ async function createWindow() {
     webPreferences: {nodeIntegration: false, nodeIntegrationInWorker: false, nodeIntegrationInSubFrames: false,
       contextIsolation: true, sandbox: true, webSecurity: true, allowRunningInsecureContent: false,
       webviewTag: false, spellcheck: false},
+  });
+  mainWindow.webContents.on('context-menu', (_event, params) => {
+    void textMenu(mainWindow, params).catch(error => log('Text menu: ' + error.message));
   });
   mainWindow.webContents.setWindowOpenHandler(() => ({action: 'deny'}));
   mainWindow.webContents.on('will-navigate', (event, url) => { if (!isAppURL(url)) event.preventDefault(); });

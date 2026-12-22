@@ -1,7 +1,6 @@
 /** Move existing objects; never duplicate IDs, drafts, files or relation targets. */
 import {findItem, walkItems} from './core.mjs';
 import {remapRequestRelationReferences} from './relation-requests.mjs';
-import {walkRelationSteps} from './relations.mjs';
 
 export function planCollectionMove(workspace, intent) {
   const {collectionId, itemId, targetCollectionId, targetId, position = 'inside'} = intent;
@@ -58,12 +57,11 @@ export function moveCollectionItem(workspace, intent, {transfer, editors = works
     const updateReference = ref => {
       if (ref?.collectionId === source._mpId && (ids.has(ref.itemId) || ids.has(ref.pendingFolderId))) ref.collectionId = target._mpId;
     };
-    for (const tab of editors) {
-      updateReference(tab);
-      if(tab.request?.relation)walkRelationSteps(tab.request.relation.steps,updateReference);
-    }
+    // Include unsaved editor caches so an open hook cannot write back old targets.
+    const tabs = [...new Set([...(workspace.tabs || []), ...editors])];
+    for (const tab of tabs) updateReference(tab);
     updateReference(workspace.activeRequest);
-    remapRequestRelationReferences(workspace,updateReference);
+    remapRequestRelationReferences({...workspace,tabs},updateReference);
     // History contains a snapshot, but its request identity should follow a move.
     for (const entry of workspace.history || []) updateReference(entry.tab);
     for (const pair of transfers) {

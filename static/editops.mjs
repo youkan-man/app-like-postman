@@ -10,18 +10,24 @@ export function copyName(name, names) {
   while (used.has(candidate)) candidate = `${base} ${n++}`;
   return candidate;
 }
-export function duplicateItem(item) {
+export function duplicateItem(item, {onRekey} = {}) {
   const copy = clone(item);
   const ids=new Map(),requests=[];
   const rekey = node => {
-    const previous=node._mpId;node._mpId = uid();if(previous)ids.set(previous,node._mpId);
+    const previous = node._mpId;
+    node._mpId = uid();
+    if (onRekey) onRekey(previous, node);
+    else if (previous) ids.set(previous, node._mpId);
     if (Array.isArray(node.item)) node.item.forEach(rekey);
     else if(node.request) {
-      node.request=duplicateRequest(node.request,{name:node.name});requests.push(node.request);
+      node.request=duplicateRequest(node.request,{name:node.name});
+      if (!onRekey) requests.push(node.request);
       if(node.ribbonState!==undefined)node.ribbonState=cloneRibbonState(node.ribbonState);
     }
   };
   rekey(copy);
+  // A batch paste resolves references across roots after all IDs are allocated.
+  if(onRekey)return copy;
   for(const request of requests)if(request.relation)walkRelationSteps(request.relation.steps,step=>{
     for(const key of ['collectionId','itemId'])if(ids.has(step[key]))step[key]=ids.get(step[key]);
   });

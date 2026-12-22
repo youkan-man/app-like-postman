@@ -69,7 +69,7 @@ function textEntry(target) {
  * refresh() after replacing list contents. onChange must not rebuild the list.
  * onDelete owns confirmation, persistence and reporting any deletion error.
  */
-export function bindListSelection(root, {onDelete = () => {}, onChange = () => {}} = {}) {
+export function bindListSelection(root, {onDelete = () => {}, onChange = () => {}, onCommand = () => false} = {}) {
   const state = new SelectionState(), doc = root.ownerDocument;
   let rows = [], lastFocus = null, deleting = false, destroyed = false;
 
@@ -92,7 +92,7 @@ export function bindListSelection(root, {onDelete = () => {}, onChange = () => {
   function paint() {
     for (const row of root.querySelectorAll(rowSelector)) {
       const selected = state.has(row.dataset.selectId);
-      row.classList.toggle('list-selected', selected);
+      if (row.dataset.draftId || row.dataset.historyId) row.classList.toggle('list-selected', selected);
       row.setAttribute('aria-selected', String(selected));
     }
   }
@@ -131,6 +131,14 @@ export function bindListSelection(root, {onDelete = () => {}, onChange = () => {
     restoreDetachedFocus();
   }
 
+  function group(row) { return row?.dataset.selectGroup || ''; }
+  function select(row, options) {
+    const anchor = rows.find(r => r.dataset.selectId === state.anchor);
+    if (anchor && group(anchor) !== group(row)) state.clear();
+    const scope = options?.range ? rows.filter(item => group(item) === group(row)) : rows;
+    state.select(row.dataset.selectId, scope.map(item => item.dataset.selectId), options);
+  }
+
   function click(event) {
     if (event.defaultPrevented || event.button > 0 || textEntry(event.target)) return;
     const row = rowOf(event.target);
@@ -140,7 +148,7 @@ export function bindListSelection(root, {onDelete = () => {}, onChange = () => {
     // Opening an item replaces selection. Its menu keeps an existing group.
     if (!modifier && !event.shiftKey && action
       && !action.matches(openSelector) && state.has(id)) return;
-    update(() => state.select(id, order(), {
+    update(() => select(row, {
       toggle: modifier, range: event.shiftKey, additive: modifier,
     }));
     if (modifier || event.shiftKey) {
@@ -179,19 +187,44 @@ export function bindListSelection(root, {onDelete = () => {}, onChange = () => {
   function keydown(event) {
     if (event.defaultPrevented || event.isComposing || event.altKey || textEntry(event.target)) return;
     const modifier = event.ctrlKey || event.metaKey;
+    if (event.target.closest?.('.tree-drag-handle') || event.keyCode === 229) return;
     const current = rowOf(event.target);
+    if (!current && event.target !== root) return;
+    const key = event.key.toLowerCase();
+    const cmd = modifier && !event.shiftKey ? {c:'copy', x:'cut', v:'paste', d:'duplicate', f:'find', enter:'run'}[key]
+      : !modifier && !event.shiftKey ? {f2:'rename', escape:'cancel', insert:'insert'}[key] : null;
+    if (cmd && (event.repeat || onCommand(cmd, current))) {consume(event); return;}
+    if (current && current.dataset.scope && ['Delete','Backspace'].includes(event.key)) return;
     if (modifier && !event.shiftKey && event.key.toLowerCase() === 'a') {
       if (!rows.length) return;
-      consume(event); update(() => state.selectAll(order())); return;
+      const scope = current || rows[0];
+      const groupRows = rows.filter(row => group(row) === group(scope) && row.dataset.parentId === scope.dataset.parentId);
+      consume(event); update(() => state.selectAll(groupRows.map(row => row.dataset.selectId))); return;
     }
     if (event.key === ' ' && current && event.target.closest?.(openSelector)) {
       consume(event);
-      if (!event.repeat) update(() => state.select(current.dataset.selectId, order(), {
+      if (!event.repeat) update(() => select(current, {
         toggle: true, range: event.shiftKey, additive: modifier,
       }));
       return;
     }
-    if (modifier) return;
+    if (modifier && !['ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
+    if (current && ['ArrowLeft','ArrowRight'].includes(event.key)) {
+      const open = current.querySelector(openSelector), expanded = open?.getAttribute('aria-expanded');
+      const right = event.key === 'ArrowRight';
+      consume(event);
+      if (expanded === String(!right) && !doc.getElementById('search')?.value.trim()) {
+        open.click();
+        return;
+      }
+      const next = right ? rows[rows.indexOf(current) + 1]
+        : rows.find(row => row.dataset.selectId === current.dataset.parentId);
+      if (next && (!right || next.dataset.parentId === current.dataset.selectId)) {
+        update(() => select(next, {range:event.shiftKey}));
+        focusRow(next);
+      }
+      return;
+    }
     if (current && (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) {
       if (!state.has(current.dataset.selectId)) update(() => state.select(current.dataset.selectId, order()));
       return; // Let the existing row handler open its menu.
@@ -201,6 +234,7 @@ export function bindListSelection(root, {onDelete = () => {}, onChange = () => {
       consume(event); update(() => state.clear()); return;
     }
     if (event.key === 'Delete' || event.key === 'Backspace') {
+      if (!state.ids.length && current) update(() => select(current));
       if (!state.ids.length) return;
       consume(event);
       if (deleting || event.repeat) return;
@@ -217,7 +251,6 @@ export function bindListSelection(root, {onDelete = () => {}, onChange = () => {
       return;
     }
     if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key) || !rows.length) return;
-    if (!current && event.target !== root) return;
     const ids = order(), currentId = current?.dataset.selectId ?? state.focused;
     const index = ids.indexOf(currentId);
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1
@@ -225,11 +258,19 @@ export function bindListSelection(root, {onDelete = () => {}, onChange = () => {
     consume(event);
     update(() => {
       if (event.shiftKey && !ids.includes(state.anchor) && ids.includes(currentId)) state.select(currentId, ids);
-      state.select(ids[next], ids, {range: event.shiftKey});
+      if (!modifier || event.shiftKey) select(rows[next], {range:event.shiftKey, additive:modifier});
     });
     focusRow(rows[next]);
   }
 
+  // Desktop Edit menu actions may arrive without a keyboard event.
+  function clipboard(event) {
+    if (event.defaultPrevented || textEntry(event.target)) return;
+    const row = rowOf(event.target);
+    if ((row || event.target === root) && onCommand(event.type, row)) consume(event);
+  }
+  const commands = ['copy','cut','paste'];
+  for (const name of commands) root.addEventListener(name, clipboard);
   root.addEventListener('click', click, true);
   root.addEventListener('contextmenu', contextmenu, true);
   root.addEventListener('keydown', keydown, true);
@@ -241,6 +282,12 @@ export function bindListSelection(root, {onDelete = () => {}, onChange = () => {
 
   return {
     get ids() { return state.ids; },
+    focus(id) {
+      const row = rows.find(row => row.dataset.selectId === id) || rows.find(row => state.has(row.dataset.selectId))
+        || rows.find(row => row.classList.contains('selected')) || rows[0];
+      if (row) focusRow(row);
+      else root.focus();
+    },
     has(id) { return state.has(id); },
     set(ids) { update(() => {state.set(ids); state.reconcile(order());}); },
     clear() { update(() => state.clear()); },
@@ -249,6 +296,7 @@ export function bindListSelection(root, {onDelete = () => {}, onChange = () => {
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      for (const name of commands) root.removeEventListener(name, clipboard);
       root.removeEventListener('click', click, true);
       root.removeEventListener('contextmenu', contextmenu, true);
       root.removeEventListener('keydown', keydown, true);

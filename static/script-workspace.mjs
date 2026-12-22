@@ -77,8 +77,15 @@ export function initScriptWorkspace(api) {
   function duplicate(script){const copy={...clone(script),id:newScript().id,name:`${script.name} copy`};w().scripts.splice(w().scripts.indexOf(script)+1,0,copy);changed();open(copy.id);}
   async function remove(script){
     if(!await confirmAction(`「${script.name}」を削除しますか？`))return;
-    controllers.get(script.id)?.abort();w().scripts=w().scripts.filter(item=>item.id!==script.id);
-    delete w().revisions?.[`script:${script.id}`];results.delete(script.id);inputStates.delete(script.id);inputViews.delete(script.id);changed();paintedId='';api.renderSidebar();render(true);
+    removeScripts([script]);
+  }
+  function removeScripts(entries){
+    for(const script of entries){
+      controllers.get(script.id)?.abort();delete w().revisions?.[`script:${script.id}`];
+      results.delete(script.id);inputStates.delete(script.id);inputViews.delete(script.id);
+    }
+    w().scripts=w().scripts.filter(item=>!entries.includes(item));
+    changed();paintedId='';api.renderSidebar();render(true);
   }
   function settings(script){
     let timeout=script.timeoutMs;
@@ -120,10 +127,10 @@ export function initScriptWorkspace(api) {
     selected();const root=$('sidebarContent'),query=$('search').value.toLowerCase();root.replaceChildren();
     $('sidebarAdd').hidden=false;$('clearHistory').hidden=true;$('search').placeholder='スクリプトを検索';$('sidebarAdd').setAttribute('aria-label','スクリプトを追加');
     for(const script of w().scripts.filter(item=>item.name.toLowerCase().includes(query))){
-      const row=el('div',`tree-row${script.id===selectedId?' selected':''}`);row.dataset.scriptId=script.id;
+      const row=el('div',`tree-row${script.id===selectedId?' selected':''}`);row.dataset.scriptId=script.id;row.dataset.selectId='scripts:'+script.id;
       const name=btn(script.name,()=>open(script.id),'tree-open'),more=btn('⋯',()=>{},'icon-button');name.title=script.name;more.setAttribute('aria-label',`${script.name}の操作`);
       const type=el('span','script-definition-badge',script.kind==='function'?'ƒ':script.kind==='module'?'M':script.mode==='python'?'Py':'');type.title=`${SCRIPT_KINDS.find(([id])=>id===(script.kind||'script'))?.[1]||'スクリプト'} · ${script.mode==='python'?'Python':script.mode==='actions'?'操作':'JavaScript'}`;type.hidden=!type.textContent;
-      row.append(type,name,more);bindContext(row,more,(anchor,event)=>openItemMenu(anchor,menu(script),event));root.append(row);
+      row.append(type,name,more);bindContext(row,more,(anchor,event)=>api.sidebarMenu(anchor,menu(script),event));root.append(row);
     }
     if(!root.children.length)root.append(el('p','sidebar-empty',query?'一致する項目なし':'スクリプトはありません'));
   }
@@ -334,7 +341,7 @@ export function initScriptWorkspace(api) {
     if(changed){paintedId='';render(true);}else paintResult();
   }
   ensureScripts(w());
-  return {open,create,sidebar,render,run,keydown,reference,sharedData,refreshForChanges,isRunning:()=>controllers.size>0,
+  return {open,create,sidebar,render,run,removeScripts,keydown,reference,sharedData,refreshForChanges,isRunning:()=>controllers.size>0,
     stop(){for(const control of controllers.values())control.abort();},
     reset(){selectedId='';paintedId='';returnTarget=null;results.clear();inputStates.clear();ensureScripts(w());},invalidate(){paintedId='';}};
 }

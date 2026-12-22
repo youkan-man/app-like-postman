@@ -1,4 +1,5 @@
 /** Form editors shared by scripts, request hooks and relation test steps. */
+import {bindRowKeys, openItemMenu} from './workbench.mjs';
 import {ASSERTION_OPERATORS,VALUE_SOURCES,VALUE_TYPES,resolveValue} from './test-assertions.mjs';
 import {callableMembers,callableSignature,prepareCallArguments,argumentValue,loadCallableCatalog} from './script-callables.mjs';
 import {validateScriptLibraryFields} from './script-libraries.mjs';
@@ -116,6 +117,36 @@ export function newAssertion(preset='status') {
   return Object.assign(rule,variants[preset]||{});
 }
 
+// A copied operation can be reused in a different hook, script or test.
+const clipboard = new Map();
+function rowEditor(kind, items, parent, toolbar, changed, draw) {
+  function insert(value, index) {
+    const copy = structuredClone(value);
+    copy.id = uid();
+    for (const assertion of copy.assertions || []) assertion.id = uid();
+    items.splice(index, 0, copy); changed(); draw();
+    parent.children[index]?.focus();
+  }
+  const paste = index => ({label:'貼り付け',shortcut:'Ctrl+V',disabled:!clipboard.has(kind),
+    run:()=>insert(clipboard.get(kind), index)});
+  const end = () => [paste(items.length)];
+  bindRowKeys(toolbar, end, {menu:event=>openItemMenu(toolbar.querySelector('button'), end(), event)});
+  return (row, index) => {
+    row.tabIndex = 0;
+    row.setAttribute('aria-label', kind + ' ' + (index + 1) + ' の行');
+    const actions = () => [
+      {label:'コピー', shortcut:'Ctrl+C', run:()=>{
+        clipboard.set(kind, structuredClone(items[index]));
+        row.focus({preventScroll:true});
+      }},
+      paste(index + 1),
+      {label:'複製', shortcut:'Ctrl+D', run:()=>insert(items[index], index + 1)}
+    ];
+    bindRowKeys(row, actions, {menu:event=>openItemMenu(row, actions(), event),
+      navigate:delta=>parent.children[index+delta]?.focus()});
+  };
+}
+
 export function createAssertionEditor({rules,onChange=()=>{},context,api}={}) {
   const root=node('div','nc-assertion-editor'),toolbar=node('div','nc-toolbar'),container=node('div','nc-table-scroll'),table=node('table','nc-assertion-table');
   const head=node('thead'),header=node('tr');for(const title of ['','検証名','参照元','項目','比較','期待値',''])header.append(node('th','',title));head.append(header);table.append(head);
@@ -123,10 +154,11 @@ export function createAssertionEditor({rules,onChange=()=>{},context,api}={}) {
   let preset='status';
   const presets=select([['status','ステータス'],['body','JSONの値'],['header','ヘッダー'],['time','応答時間'],['size','サイズ'],['count','配列の件数'],['type','値の型'],['variable','変数']],preset,'追加する検証',value=>preset=value);
   toolbar.append(presets,button('検証を追加','検証条件を追加',()=>{rules.push(newAssertion(preset));onChange(rules);draw();}));
+  const bindRule=rowEditor('検証',rules,body,toolbar,()=>onChange(rules),draw);
   function draw(){
     body.replaceChildren();table.hidden=!rules.length;
     for(const [index,rule]of rules.entries()){
-      const row=node('tr');row.dataset.ruleId=rule.id||String(index);row.dataset.enabled=String(rule.enabled!==false);
+      const row=node('tr');bindRule(row,index);row.dataset.ruleId=rule.id||String(index);row.dataset.enabled=String(rule.enabled!==false);
       const changed=()=>onChange(rules),cell=control=>{const td=node('td');td.append(control);row.append(td);return td;};
       cell(checkbox(rule.enabled!==false,`検証 ${index+1} を有効にする`,value=>{rule.enabled=value;row.dataset.enabled=String(value);changed();}));
       const name=input(rule.name||'',`検証 ${index+1} の名前`,value=>{rule.name=value;changed();});name.placeholder='検証名';cell(name);
@@ -251,11 +283,12 @@ export function createActionEditor({actions,onChange=()=>{},context,api}={}) {
   const root=node('div','nc-action-editor'),toolbar=node('div','nc-toolbar'),list=node('div','nc-action-list');let addType='assert';
   toolbar.append(select(ACTION_TYPES,addType,'追加する操作',value=>addType=value),button('操作を追加','操作を追加',()=>{actions.push(newAction(addType));onChange(actions);draw();}));root.append(toolbar,list);
   const changed=()=>onChange(actions);
+  const bindAction=rowEditor('操作',actions,list,toolbar,changed,draw);
   function draw(){
     list.replaceChildren();
     if(!actions.length){list.append(node('p','nc-empty','操作がありません'));return;}
     for(const [index,action]of actions.entries()){
-      const row=node('section','nc-action');row.dataset.actionId=action.id||String(index);row.dataset.actionType=action.type;row.dataset.enabled=String(action.enabled!==false);
+      const row=node('section','nc-action');bindAction(row,index);row.dataset.actionId=action.id||String(index);row.dataset.actionType=action.type;row.dataset.enabled=String(action.enabled!==false);
       const heading=node('div','nc-action-heading');
       heading.append(node('span','nc-order',String(index+1)),checkbox(action.enabled!==false,`操作 ${index+1} を有効にする`,value=>{action.enabled=value;row.dataset.enabled=String(value);changed();}),
         select(ACTION_TYPES,action.type,`操作 ${index+1} の種類`,value=>{actions[index]={...newAction(value),id:action.id,name:action.name,enabled:action.enabled};changed();draw();}));

@@ -84,22 +84,48 @@ export function initRibbonWorkspace(api){
       }
     }
   }
-  function duplicate(ribbon){
-    const copy=clone(ribbon),ids=new Map();copy.id=uid();copy.name+=' のコピー';copy.key=freshKey(ribbon.key+'_',state().ribbons.map(item=>item.key));ids.set(ribbon.id,copy.id);
-    for(const group of copy.groups){const old=group.id;group.id=uid();ids.set(old,group.id);for(const control of group.controls){const old=control.id;control.id=uid();ids.set(old,control.id);}}
-    const remap=ref=>ids.get(ref)||(typeof ref==='string'&&ref.startsWith(ribbon.key+'.')?copy.key+ref.slice(ribbon.key.length):ref);
-    for(const group of copy.groups)for(const control of group.controls){
-      for(const condition of [control.visibleWhen,control.enabledWhen,...control.actions.map(action=>action.when)])for(const rule of condition?.rules||[])if(rule.source==='ribbon')rule.key=remap(rule.key);
+  function pasteRibbons(entries,index){
+    const scope=ensureRequestRibbonState(w(),api.ensureRibbonOwner());
+    const ids=new Map(),keys=new Map(),used=scope.ribbons.map(item=>item.key);
+    const nextId=id=>{const next=uid();ids.set(id,next);return next;};
+    const copies=clone(entries);
+    for(const copy of copies){
+      const key=used.includes(copy.key)?freshKey(copy.key+'_',used):copy.key;
+      if(key!==copy.key)copy.name+=' のコピー';
+      used.push(key);keys.set(copy.key,key);copy.key=key;copy.id=nextId(copy.id);
+      for(const group of copy.groups){
+        group.id=nextId(group.id);
+        for(const control of group.controls)control.id=nextId(control.id);
+      }
+    }
+    function remap(ref){
+      if(ids.has(ref))return ids.get(ref);
+      const split=typeof ref==='string'?ref.indexOf('.'):-1;
+      if(split<0)return ref;
+      const key=ref.slice(0,split);
+      return keys.has(key)?keys.get(key)+ref.slice(split):ref;
+    }
+    for(const copy of copies)for(const group of copy.groups)for(const control of group.controls){
+      for(const condition of [control.visibleWhen,control.enabledWhen,...control.actions.map(action=>action.when)])
+        for(const rule of condition?.rules||[])if(rule.source==='ribbon')rule.key=remap(rule.key);
       for(const action of control.actions){action.id=uid();if(action.target)action.target=remap(action.target);}
     }
-    state().ribbons.splice(state().ribbons.indexOf(ribbon)+1,0,copy);changed();open(copy.id);
+    scope.ribbons.splice(index,0,...copies);
+    return copies;
+  }
+  function duplicate(ribbon){
+    const [copy]=pasteRibbons([ribbon],state().ribbons.indexOf(ribbon)+1);
+    changed();open(copy.id);
   }
   async function removeRibbon(ribbon){
     if(!await confirmAction(`「${ribbon.name}」を削除しますか？`))return;
+    removeRibbons([ribbon]);
+  }
+  function removeRibbons(entries){
     const scope=state();
-    for(const group of ribbon.groups)for(const control of group.controls)controllers.get(operationKey(control.id))?.abort();
-    scope.ribbons=scope.ribbons.filter(item=>item!==ribbon);
-    if(scope.activeRibbonId===ribbon.id)scope.activeRibbonId=scope.ribbons[0]?.id||'';
+    for(const ribbon of entries)for(const group of ribbon.groups)for(const control of group.controls)controllers.get(operationKey(control.id))?.abort();
+    scope.ribbons=scope.ribbons.filter(item=>!entries.includes(item));
+    if(entries.some(item=>scope.activeRibbonId===item.id))scope.activeRibbonId=scope.ribbons[0]?.id||'';
     changed();paintedId='';api.renderSidebar();render(true);
   }
   function editRibbon(ribbon){
@@ -126,9 +152,9 @@ export function initRibbonWorkspace(api){
     $('sidebarAdd').hidden=false;$('clearHistory').hidden=true;$('search').placeholder='リボンを検索';$('sidebarAdd').setAttribute('aria-label','リボンを追加');
     let count=0;
     for(const ribbon of state().ribbons.filter(item=>(item.name+' '+item.key).toLowerCase().includes(query))){
-      const row=el('div',`tree-row${ribbon.id===selectedId?' selected':''}`);row.dataset.ribbonId=ribbon.id;
+      const row=el('div',`tree-row${ribbon.id===selectedId?' selected':''}`);row.dataset.ribbonId=ribbon.id;row.dataset.selectId='ribbons:'+ribbon.id;
       const name=btn(ribbon.name,()=>open(ribbon.id),'tree-open'),more=btn('⋯',()=>{},'icon-button');name.title=ribbon.name;more.setAttribute('aria-label',`${ribbon.name}の操作`);
-      row.append(name,more);bindContext(row,more,(anchor,event)=>openItemMenu(anchor,ribbonMenu(ribbon),event));root.append(row);count++;
+      row.append(name,more);bindContext(row,more,(anchor,event)=>api.sidebarMenu(anchor,ribbonMenu(ribbon),event));root.append(row);count++;
     }
     if(!count)root.append(el('p','sidebar-empty',query?'一致する項目なし':'このリクエストにリボンはありません'));
   }
@@ -583,6 +609,6 @@ export function initRibbonWorkspace(api){
     finally{controllers.delete(key);api.runningChanged();refresh();}
   }
   ensureRibbons(w());refresh();
-  return {open,create,sidebar,render,refresh,addGroup,isRunning:()=>controllers.size>0,
+  return {open,create,sidebar,render,refresh,addGroup,pasteRibbons,removeRibbons,items:()=>state().ribbons,isRunning:()=>controllers.size>0,
     stop(){for(const abort of controllers.values())abort.abort();},reset(){ownerKey='';selectedId='';groupId='';controlId='';paintedId='';barSignature='';canvasSignature='';results.clear();lastResults.clear();ensureRibbons(w());refresh();}};
 }

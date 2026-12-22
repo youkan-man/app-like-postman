@@ -1,5 +1,5 @@
 import {SCHEMA, clone, uid, rows, enabled, urlParts, displayUrl, setUrlText, setQuery, newRequest, normalizeRequest, requestType, isRelationRequest, walkItems, findItem, importPostman, exportCollection, contextFor, compileRequest} from './core.mjs';
-import {initWorkbench, bindTabStrip, bindItemMenu, openItemMenu, closeItemMenu, openSurface, bindSurface} from './workbench.mjs';
+import {initWorkbench, bindRowKeys, bindTabStrip, bindItemMenu, openItemMenu, closeItemMenu, openSurface, bindSurface} from './workbench.mjs';
 import {exportWorkspace, isWorkspaceBundle, readWorkspaceBundle, mergeWorkspace} from './workspace-data.mjs';
 import {MAX_WORKSPACE_BYTES} from './workspace-codec.mjs';
 import {prepareWorkspaceUpload, WORKSPACE_ACCEPT} from './workspace-transfer.mjs';
@@ -19,6 +19,7 @@ import {bindVariableHover} from './variable-hover.mjs';
 import {historyEntry, historyUrl, sentRequests, createHistoryView, relationStatusLabel, isRelationHistory} from './sent-history.mjs';
 import {ensureRelationRequests, relationForRequest, duplicateRequest} from './relation-requests.mjs';
 import {RequestSession} from './request-session.mjs';
+import {copyTree, pasteTree, treeSelection} from './tree-clipboard.mjs';
 import {bindListSelection} from './list-selection.mjs';
 import {ensureScripts} from './scripts.mjs';
 import {ensureRibbons} from './ribbons.mjs';
@@ -281,13 +282,17 @@ function kvEditor(list, changed, options = {}) {
         else wrap.querySelector('.table-add')?.focus({preventScroll:true});
       }
       const more = button('⋯', () => {}, 'icon-button row-menu'); more.setAttribute('aria-label', `行 ${index + 1} の操作`);
+      const rowActions = () => [
+        {label:'行をコピー', shortcut:'Ctrl+C', run:() => {rowClipboard = clone(row); toast('行をコピーしました。');}},
+        {label:'行を複製', shortcut:'Ctrl+D', run:() => editRows(index + 1, 0, [clone(row)])},
+        {label:'行を貼り付け', shortcut:'Ctrl+V', disabled:!rowClipboard, run:() => editRows(index + 1, 0, [clone(rowClipboard)])}
+      ];
+      bindRowKeys(tr, rowActions, {navigate:delta => tbody.children[index + delta]?.querySelector('.row-menu')?.focus()});
       bindContext(tr, more, (anchor, event) => openItemMenu(anchor, [
         {label: '行を挿入', run: () => editRows(index, 0, [{key:'', value:'', disabled:false}])},
         {label: '行を追加', run: () => editRows(index + 1, 0, [{key:'', value:'', disabled:false}])},
         {label: '値をコピー', run: () => copyText(row.value)},
-        {label: '行をコピー', run: () => {rowClipboard = clone(row); toast('行をコピーしました。');}},
-        {label: '行を複製', run: () => editRows(index + 1, 0, [clone(row)])},
-        {label: '行を貼り付け', disabled: !rowClipboard, run: () => editRows(index + 1, 0, [clone(rowClipboard)])},
+        ...rowActions(),
         {label: enabled(row) ? '無効にする' : '有効にする', run: () => {row.disabled = enabled(row); delete row.enabled; changed(); paint(); tbody.children[index]?.querySelector('.kv-enabled input')?.focus({preventScroll:true});}},
         {label: '削除', danger: true, run: () => editRows(index, 1)}
       ], event));
@@ -297,7 +302,9 @@ function kvEditor(list, changed, options = {}) {
   }
   paint(); wrap.append(table, button('＋ 行を追加', () => {list.push({key: '', value: '', disabled: false, ...(options.files ? {type: 'text'} : {})}); changed(); paint(); tbody.lastElementChild?.querySelector('input[type=text]')?.focus();}, 'table-add'));
   const paste = button('貼り付け', () => {if (!rowClipboard) {toast('先に行のメニューからコピーしてください。'); return;} list.push(clone(rowClipboard)); changed(); paint();}, 'text-button table-paste');
-  paste.setAttribute('aria-label', '行を貼り付け'); wrap.append(paste); return wrap;
+  paste.setAttribute('aria-label', '行を貼り付け'); wrap.append(paste);
+  bindRowKeys(wrap, () => [{shortcut:'Ctrl+V', run:() => paste.click()}]);
+  return wrap;
 }
 function caption(title, parent) {const line = element('div', 'section-caption', title); parent.append(line); return line;}
 function updateCounts() {
@@ -597,6 +604,197 @@ function renderEnvironments() {
   for (const env of workspace.environments) $('environment').append(new Option(env.name || '名前なしの環境', env.id));
   $('environment').value = workspace.environmentId || '';
 }
+// A row command always targets the focused list, never the request behind it.
+let itemClipboard = null;
+function paintCut() {
+  const ids = new Set(itemClipboard?.cut ? itemClipboard.entries.map(entry => entry.id) : []);
+  for (const row of $('sidebarContent').querySelectorAll('[data-select-id]'))
+    row.classList.toggle('list-cut', ids.has(row.dataset.selectId));
+}
+function moveOptions() {
+  return {editors:requestSession.all(), transfer(from,to) {
+    revisionStore.transfer(from,to); studio.transferResponse(from,to);
+  }};
+}
+function catalog() {
+  if (side === 'environments') return workspace.environments;
+  if (side === 'scripts') return workspace.scripts;
+  if (side === 'ribbons') return studio.ribbonItems();
+  return null;
+}
+function catalogSelection(ids) {
+  const wanted = new Set(ids);
+  return catalog().filter(item => wanted.has(side + ':' + item.id));
+}
+function snapshotItems(ids, cut = false) {
+  if (!catalog()) return {...copyTree(workspace, ids, cut), side:'collections'};
+  const entries = clone(catalogSelection(ids));
+  if (!entries.length) throw new Error('コピーする項目を選択してください。');
+  return {side, entries};
+}
+function pasteItems(clipboard, target, duplicate = false) {
+  if (!clipboard || clipboard.side !== side) throw new Error('この一覧に貼り付けられる項目をコピーしてください。');
+  let ids;
+  if (side === 'collections') {
+    if (clipboard.cut) revisionStore.capture();
+    ids = pasteTree(workspace, clipboard, target, {...moveOptions(), duplicate});
+    if (clipboard.cut) {
+      itemClipboard = null;
+      requestSession.rememberSelection();
+    }
+  } else {
+    const list = catalog(), after = list.findIndex(item => side + ':' + item.id === target);
+    const index = after < 0 ? list.length : after + 1;
+    let copies;
+    if (side === 'ribbons') copies = studio.pasteRibbons(clipboard.entries, index);
+    else {
+      const names = new Set(list.map(item => item.name));
+      copies = clipboard.entries.map(source => {
+        const item = {...clone(source), id:uid()};
+        if (duplicate || names.has(item.name)) item.name = copyName(item.name, names);
+        names.add(item.name);
+        return item;
+      });
+      if (side === 'scripts') {
+        const references = new Map(clipboard.entries.map((source, i) => [source.id, copies[i].id]));
+        for (const copy of copies) for (const action of copy.actions || [])
+          if (action.type === 'call' && references.has(action.moduleRef)) action.moduleRef = references.get(action.moduleRef);
+      }
+      list.splice(index, 0, ...copies);
+    }
+    ids = copies.map(item => side + ':' + item.id);
+  }
+  persist(true); renderEnvironments();
+  if (clipboard.cut) {renderEditor(); renderResponse();}
+  renderSidebar();
+  const visible = new Set([...$('sidebarContent').querySelectorAll('[data-select-id]')].map(row => row.dataset.selectId));
+  if (ids.some(id => !visible.has(id))) {
+    $('search').value = ''; renderSidebar();
+  }
+  listSelection.set(ids); listSelection.focus(ids.at(-1));
+  toast(ids.length + (clipboard.cut ? '件を移動しました。' : duplicate ? '件を複製しました。' : '件を貼り付けました。'));
+}
+async function deleteSelection(ids) {
+  if (side === 'history' || ids[0]?.startsWith('draft:')) return discardEntries(ids);
+  const entries = catalog() ? catalogSelection(ids) : treeSelection(workspace, ids);
+  if (!entries.length) return;
+  const first = entries[0].node || entries[0];
+  const label = entries.length === 1 ? '「' + (first.info?.name || first.name) + '」' : '選択した' + entries.length + '件';
+  const children = entries.some(entry => entry.node?.item) ? 'とその配下の項目' : '';
+  if (!await confirmAction(label + children + 'を削除しますか？')) return;
+  if (side === 'scripts') return studio.removeScripts(entries);
+  if (side === 'ribbons') return studio.removeRibbons(entries);
+  if (side === 'environments') {
+    workspace.environments = workspace.environments.filter(env => !entries.includes(env));
+    chooseEnvironment(entries.some(env => env.id === workspace.environmentId) ? '' : workspace.environmentId);
+    return;
+  }
+  for (const {list,node} of entries) {
+    const index = list.indexOf(node);
+    if (index >= 0) list.splice(index, 1);
+  }
+  requestSession.syncSaved(); persist(); renderAll(); refreshSettingsDrawer();
+}
+function renameEntry(id) {
+  const entry = catalog() ? catalogSelection([id])[0] : treeSelection(workspace, [id])[0]?.node;
+  if (!entry) return;
+  const owner = id.startsWith('collection:') ? entry.info : entry;
+  let value = owner.name;
+  const control = input(value, 'Name', text => value = text);
+  showModal(entry.request ? 'リクエスト名' : '名前を変更', field('Name', control), () => {
+    if (!value.trim()) throw new Error('名前を入力してください。');
+    owner.name = value.trim();
+    if (entry.request) relationForRequest(entry.request, owner.name);
+    if (id.startsWith('item:') && entry.request) {
+      for (const tab of requestSession.all()) {
+        if (requestSession.savedItem(tab) !== entry) continue;
+        tab.name = owner.name; relationForRequest(tab.request, owner.name);
+      }
+    }
+    closeModal(); persist(); renderAll(); studio.refresh();
+    listSelection.focus(id);
+  });
+  control.focus(); control.select();
+}
+function sidebarCommand(command, row) {
+  const id = row?.dataset.selectId || '';
+  const ids = id ? selectionFor(id) : listSelection.ids;
+  if (command === 'cancel') {
+    if (!itemClipboard?.cut) return false;
+    itemClipboard = null; paintCut(); toast('切り取りを取り消しました。'); return true;
+  }
+  if (command === 'find') { $('search').focus(); $('search').select(); return true; }
+  if (command === 'insert') {
+    if (side === 'collections' && row?.dataset.collectionId) {
+      const {collectionId,itemId} = row.dataset;
+      const item = findItem(workspace.collections.find(c => c._mpId === collectionId), itemId);
+      studio.createItem('request', {collectionId, parentId:item?.item.item ? itemId : item?.parents.at(-1)?._mpId,
+        siblingId:item?.item.request ? itemId : undefined});
+    } else if (side !== 'history') studio.creationMenu(row?.querySelector('.tree-open') || $('sidebarAdd'), null, true);
+    return true;
+  }
+  if (command === 'run') {
+    if (side === 'scripts' && row) studio.runScriptItem(row.dataset.scriptId);
+    else if (side === 'collections' && row && !row.querySelector('.tree-arrow')) {
+      row.querySelector('.tree-open').click(); sendRequest();
+    }
+    return true;
+  }
+  if (command === 'rename') {
+    if (id && side !== 'history') renameEntry(id);
+    return true;
+  }
+  try {
+    if (command === 'paste') pasteItems(itemClipboard, id);
+    else if (command === 'duplicate') {
+      if (side === 'history' || !ids.length) return false;
+      pasteItems(snapshotItems(ids), id, true);
+    } else if (command === 'copy' || command === 'cut') {
+      if (!ids.length || (command === 'cut' && !row?.dataset.collectionId)) return false;
+      itemClipboard = snapshotItems(ids, command === 'cut'); paintCut();
+      toast(itemClipboard.entries.length + (itemClipboard.cut ? '件を切り取りました。' : '件をコピーしました。'));
+    } else return false;
+  } catch (error) {toast(error.message);}
+  return true;
+}
+function sidebarMenu(anchor, actions, event) {
+  const row = anchor.closest('[data-select-id]');
+  if (!row && anchor !== $('sidebarContent')) return openItemMenu(anchor, actions, event);
+  const ids = row ? selectionFor(row.dataset.selectId) : [];
+  const command = (label, key, shortcut, disabled = false) =>
+    ({label, shortcut, disabled, run:() => sidebarCommand(key, row)});
+  const edits = [];
+  if (row?.dataset.collectionId) edits.push(command('切り取り','cut','Ctrl+X'));
+  if (row) edits.push(command('コピー','copy','Ctrl+C'));
+  if (side !== 'history') {
+    let canPaste = itemClipboard?.side === side;
+    if (canPaste && side === 'collections' && !row?.dataset.collectionId) {
+      canPaste = itemClipboard.collections ? !row && !itemClipboard.cut
+        : !itemClipboard.cut && itemClipboard.entries.every(entry => entry.node.request);
+    }
+    edits.push(command('貼り付け','paste','Ctrl+V',!canPaste));
+    if (row && ids.length === 1 && !actions.some(item => item?.label === '名前を変更'))
+      edits.push(command('名前を変更','rename','F2'));
+  }
+  if (ids.length > 1) {
+    if (side !== 'history') edits.push(command('複製','duplicate','Ctrl+D'));
+    const test = actions.find(item => item?.label === '選択した対象から一括試験を作成');
+    if (test) edits.push(test);
+    edits.push(null, {label:'選択した' + ids.length + '件を削除', shortcut:'Del', danger:true, run:() => deleteSelection(ids)});
+    return openItemMenu(anchor, edits, event);
+  }
+  for (const action of actions) {
+    if (action?.label === '名前を変更') action.shortcut = 'F2';
+    if (['送信','停止','実行'].includes(action?.label)) action.shortcut = 'Ctrl+Enter';
+    if (action?.label === '複製') action.shortcut = 'Ctrl+D';
+    if (action?.danger && action.label.includes('削除')) action.shortcut = 'Del';
+  }
+  // Keep run/open as the first keyboard action. Clipboard commands stay above the fold.
+  const at = row && ['送信','停止','実行','編集用に開く'].includes(actions[0]?.label) ? 1 : 0;
+  actions.splice(at, 0, ...edits, null);
+  openItemMenu(anchor, actions, event);
+}
+
 function selectionFor(id) {return listSelection?.has(id) ? listSelection.ids : [id];}
 function announceSelection(ids = listSelection?.ids || []) {$('selectionCount').textContent = ids.length ? `${ids.length}件選択` : '';}
 function renderSidebarSection() {
@@ -638,7 +836,7 @@ function renderSidebarSection() {
       const method = sentRequests(entry)?.[0]?.method || entry.tab.request.method;
       open.append(requestBadge(relation ? {type:'relation'} : {method}), label, element('span', 'history-code', relation ? relationStatusLabel(entry.status) : entry.status || 'ERR'));
       row.append(open);
-      const menu = event => {event?.preventDefault(); openItemMenu(open, [
+      const menu = event => {event?.preventDefault(); sidebarMenu(open, [
         {label:'編集用に開く',run:()=>openHistoryForEdit(entry)},
         {label:relation ? '再実行' : '現在の値で再送信',run:()=>{openHistoryForEdit(entry); sendRequest();}},
         {label:selectionFor(row.dataset.selectId).length > 1 ? `選択した${selectionFor(row.dataset.selectId).length}件を削除` : '実行履歴を削除', danger:true, run:()=>discardEntries(selectionFor(row.dataset.selectId))}
@@ -651,10 +849,12 @@ function renderSidebarSection() {
     }
   } else {
     function matches(item) {return item.name?.toLowerCase().includes(search) || (item.request && displayUrl(item.request.url).toLowerCase().includes(search)) || item.item?.some(matches);}
-    function paintItem(collection, item, level, force = false) {
+    function paintItem(collection, item, level, force = false, parentId = `collection:${collection._mpId}`) {
       if (search && !force && !matches(item)) return;
       const isFolder = Array.isArray(item.item), expanded = search || !(workspace.collapsed || []).includes(item._mpId);
       const row = element('div', `tree-row${active().itemId === item._mpId ? ' selected' : ''}`); row.dataset.collectionId = collection._mpId; row.dataset.itemId = item._mpId; row.style.paddingLeft = `${level * 13 + 4}px`;
+      row.dataset.selectId = `item:${collection._mpId}:${item._mpId}`;
+      row.dataset.parentId = parentId; row.dataset.selectGroup = 'tree';
       if (isRelationRequest(item.request)) row.dataset.relationId = item.request.relation.id;
       const open = button('', () => {selectedCollectionId = collection._mpId; studio?.captureContext({collectionId:collection._mpId,parentId:isFolder?item._mpId:findItem(collection,item._mpId)?.parents.at(-1)?._mpId}); if (isFolder) {toggleCollapse(item._mpId); renderSidebar(); focusTreeItem(collection._mpId, item._mpId);} else openRequest(collection, item);}, 'tree-open');
       if (isFolder) open.append(element('span', 'tree-arrow', expanded ? '▾' : '▸'), element('span', 'tree-folder', '▱'));
@@ -662,7 +862,7 @@ function renderSidebarSection() {
       if (isFolder) open.setAttribute('aria-expanded', String(Boolean(expanded)));
       open.append(element('span', 'tree-label', item.name)); open.title = item.request && !isRelationRequest(item.request) ? displayUrl(item.request.url) : item.name; row.append(open);
       const more = button('⋯', () => {}, 'icon-button'); bindContext(row, more, (anchor, event) => isFolder ? collectionMenu(collection, item, anchor, event) : editRequestItem(collection, item, anchor, event)); more.title = `${item.name}の操作`; more.setAttribute('aria-label', `${item.name}の操作`); row.append(more); root.append(row);
-      if (isFolder && expanded) item.item.forEach(child => paintItem(collection, child, level + 1, force || item.name.toLowerCase().includes(search)));
+      if (isFolder && expanded) item.item.forEach(child => paintItem(collection, child, level + 1, force || item.name.toLowerCase().includes(search), row.dataset.selectId));
     }
     const drafts = workspace.tabs.filter(isDraft);
     if (drafts.length) {
@@ -673,7 +873,7 @@ function renderSidebarSection() {
         const open = button('', () => selectRequest(draft.id), 'tree-open'); open.dataset.selectOpen = '';
         open.append(requestBadge(draft.request), element('span', 'tree-label', draft.name)); open.title = draft.name;
         const more = button('⋯', () => {}, 'icon-button'); more.setAttribute('aria-label', `${draft.name}の下書き操作`);
-        bindContext(row, more, (anchor, event) => openItemMenu(anchor, [
+        bindContext(row, more, (anchor, event) => sidebarMenu(anchor, [
           {label: requests.has(draft.id) ? '停止' : isRelationRequest(draft.request) ? '実行' : '送信', run: () => {selectRequest(draft.id); sendRequest();}},
           ...(studio?.draftActions(draft) || []),
           {label:'選択した対象から一括試験を作成',run:()=>studio.createTest({},selectionFor(row.dataset.selectId).filter(id=>id.startsWith('draft:')))},
@@ -688,7 +888,7 @@ function renderSidebarSection() {
     for (const c of workspace.collections) {
       const match = c.info.name.toLowerCase().includes(search);
       if (search && !match && !c.item.some(matches)) continue;
-      const row = element('div', 'tree-row'); row.dataset.collectionId = c._mpId; row.style.marginTop = '4px';
+      const row = element('div', 'tree-row'); row.dataset.collectionId = c._mpId; row.dataset.selectId = 'collection:' + c._mpId; row.dataset.selectGroup = 'tree'; row.style.marginTop = '4px';
       const expanded = search || !(workspace.collapsed || []).includes(c._mpId);
       const open = button('', () => {selectedCollectionId = c._mpId; studio?.captureContext({collectionId:c._mpId}); toggleCollapse(c._mpId); renderSidebar(); focusTreeItem(c._mpId);}, 'tree-open');
       open.append(element('span', 'tree-arrow', expanded ? '▾' : '▸'), element('span', 'tree-folder', '▤'), element('strong', 'tree-label', c.info.name)); open.setAttribute('aria-expanded', String(Boolean(expanded)));
@@ -708,7 +908,7 @@ function renderSidebar() {
   const scrollTop = previous === side ? root.scrollTop : sidebarScroll[side];
   renderSidebarSection();
   root.dataset.side = side;
-  listSelection?.refresh(); announceSelection();
+  listSelection?.refresh(); announceSelection(); paintCut();
   root.scrollTop = scrollTop;
   selectPageTab('sidebarTabs', 'data-sidebar', side, 'sidebarContent');
   $('sidebarTitle').textContent = {collections:'コレクション', environments:'環境', history:'実行履歴', scripts:'スクリプト', ribbons:'リボン'}[side];
@@ -823,9 +1023,7 @@ function workspaceChanged(output) {
 
 function moveTreeItem(intent) {
   revisionStore.capture();
-  const result = moveCollectionItem(workspace, intent, {editors:requestSession.all(), transfer:(from,to)=>{
-    revisionStore.transfer(from,to); studio.transferResponse(from,to);
-  }});
+  const result = moveCollectionItem(workspace, intent, moveOptions());
   if (!result.changed) return;
   selectedCollectionId = result.target._mpId;
   if (!result.collection) {
@@ -907,7 +1105,7 @@ function collectionMenu(collection, folder, anchor, event) {
     if (folder) {const parent = findItem(collection, folder._mpId)?.parents.at(-1) || collection; parent.item = parent.item.filter(item => item._mpId !== folder._mpId);}
     else workspace.collections = workspace.collections.filter(c => c !== collection);
     requestSession.syncSaved(); persist(); renderAll(); refreshSettingsDrawer();
-  }}); openItemMenu(anchor, actions, event);
+  }}); sidebarMenu(anchor, actions, event);
 }
 function editCollection(collection, folder = null) {
   const owner = folder || collection; owner.variable = rows(owner.variable);
@@ -922,19 +1120,11 @@ function editCollection(collection, folder = null) {
 }
 function editRequestItem(collection, item, anchor, event) {
   const running = requestSession.all().some(tab => tab.collectionId === collection._mpId && tab.itemId === item._mpId && requests.has(tab.id));
-  openItemMenu(anchor, [
+  sidebarMenu(anchor, [
     {label: running ? '停止' : isRelationRequest(item.request) ? '実行' : '送信', run: () => {openRequest(collection, item); sendRequest();}},
     ...studio.requestActions(collection,item),
     {label: '変更履歴', run: () => showRevisions(`request:${collection._mpId}:${item._mpId}`)},
-    {label: '名前を変更', run: () => {
-      let value = item.name; const box = field('Name', input(value, 'Name', text => value = text));
-      showModal('リクエスト名', box, () => {
-        if (!value.trim()) throw new Error('名前を入力してください。'); item.name = value.trim();
-        if (isRelationRequest(item.request)) relationForRequest(item.request, item.name);
-        for (const tab of requestSession.all()) if (tab.itemId === item._mpId && tab.collectionId === collection._mpId && !tab.dirty) tab.name = item.name;
-        closeModal(); persist(); renderAll();
-      });
-    }},
+    {label: '名前を変更', run: () => renameEntry(`item:${collection._mpId}:${item._mpId}`)},
     {label: '複製', run: () => {const parent = findItem(collection, item._mpId)?.parents.at(-1) || collection; const copy = duplicateItem(item); copy.name = copyName(item.name, parent.item.map(i => i.name)); if(isRelationRequest(copy.request))relationForRequest(copy.request,copy.name); parent.item.push(copy); openRequest(collection, copy); persist();}},
     {label: '設定をコピー', run: () => copyConfiguration({request: item.request, settings: item.settings}, 'request')},
     {label: '設定を貼り付け', disabled: settingsClipboard?.kind !== 'request', run: () => {openRequest(collection, item); const tab = active(); applySettings(tab, 'request', settingsClipboard); tab.settings = requestSettings(tab.settings); selectedFiles.delete(tab.id); touch(); renderEditor();}},
@@ -1307,7 +1497,20 @@ $('downloadResponse').onclick = event => {
 function setTheme() {document.documentElement.dataset.theme = workspace.theme || 'light';}
 $('theme').onclick = () => {workspace.theme = workspace.theme === 'light' ? 'dark' : 'light'; setTheme(); persist();};
 document.addEventListener('keydown', event => {
-  if (event.defaultPrevented) return;
+  if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !$('itemMenu').hidden) return;
+  if (event.key === 'F6' && !event.altKey && !event.ctrlKey && !event.metaKey && !$('modal').open) {
+    event.preventDefault();
+    if ($('navigation').contains(event.target)) {
+      workbench.closeNavigation();
+      const page = side === 'collections' ? $('exchange') : side === 'history' ? $('historyPage') : $('workspacePage');
+      const first = [...page.querySelectorAll('input,textarea,select,button')].find(node => !node.disabled && node.getClientRects().length);
+      (first || $('toggleSidebar')).focus();
+    } else {
+      if ($('toggleSidebar').getAttribute('aria-expanded') !== 'true') $('toggleSidebar').click();
+      listSelection.focus();
+    }
+    return;
+  }
   if (event.target instanceof Element && event.target.closest('#customRibbon')) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {event.preventDefault();persist(true);}
     return;
@@ -1320,11 +1523,17 @@ document.addEventListener('keydown', event => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {event.preventDefault(); saveRequest();}
   if (event.key === 'Escape' && requests.has(active().id)) requests.get(active().id).abort();
 });
+$('search').addEventListener('keydown', event => {
+  if (event.isComposing || event.keyCode === 229 || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.key === 'ArrowDown' || event.key === 'Enter') {
+    event.preventDefault(); listSelection.focus($('sidebarContent').querySelector('[data-select-id]')?.dataset.selectId);
+  }
+});
 workbench = initWorkbench(storage); bindItemMenu(); bindSurface();
-listSelection = bindListSelection($('sidebarContent'), {onDelete:discardEntries, onChange:announceSelection});
+listSelection = bindListSelection($('sidebarContent'), {onDelete:deleteSelection, onChange:announceSelection, onCommand:sidebarCommand});
 historyView = createHistoryView($('historyPage'), {edit: openHistoryForEdit, copy: copyText, renderRelation:(root,run)=>studio.renderRelationResult(root,run,{highlight:false})});
 studio = initStudio({
-  $,element,button,input,select,field,kvEditor,openItemMenu,bindContext,showModal,closeModal,persist,toast,
+  $,element,button,input,select,field,kvEditor,openItemMenu,sidebarMenu,bindContext,showModal,closeModal,persist,toast,
   workspace:()=>workspace,active,side:()=>side,setSide:value=>{side=value;saveNavigation();},
   renderSidebar,renderAll,renderEditor,renderEnvironments,renderHistoryPage,workspaceChanged,closeNavigation:()=>workbench.closeNavigation(),
   chooseEnvironment,environmentMenu,environmentActions,exportEnvironment,showRevisions,exportFile,copyText,newCollection,openRequest,selectRequest,selectEditorPage,touch,touchTab,sendRequest,
