@@ -1,0 +1,23 @@
+{
+  "branch": "fix/relation-nesting-inline-scripts-20261120",
+  "cleanup_verified": true,
+  "ended_at": "0001-01-01T00:00:00Z",
+  "environment": {
+    "expires_at": "2026-12-24T07:18:13.705816Z",
+    "id": "lrce-b83cabbbe97184b17a0c2797",
+    "release_verified": true,
+    "retained": true,
+    "reused": false,
+    "revision": "be59f6a5598510de6fbbae96f4be7f4e4e654549cdf7ddef776d4a157ddd97e6",
+    "sandbox_id": "sb-09cfde1ec685",
+    "source_generation": 1
+  },
+  "reason": "",
+  "repository": "youkan-man/app-like-postman",
+  "request_issue": 0,
+  "run_id": "lrci-5acec5d7c28e92b1-app",
+  "source_sha": "f2093b8f652c51a20f2b0d795a942e8fc3ad178d",
+  "started_at": "2026-12-24T04:17:59.598920666Z",
+  "status": "ready",
+  "version": 1
+}
