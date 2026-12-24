@@ -1,0 +1,37 @@
+{
+  "branch": "feat/relation-request-type-20261125",
+  "cleanup_verified": true,
+  "ended_at": "2026-11-25T04:29:15.339507621Z",
+  "reason": "VM app prepare: Sandbox API GET request failed (timeout)",
+  "repository": "youkan-man/app-like-postman",
+  "request_issue": 0,
+  "run_id": "lrci-ad1b743b21613c17",
+  "source_sha": "052f6d78ca56bc2600f83245a2b19ffcf75d9847",
+  "started_at": "2026-11-25T04:27:54.409077586Z",
+  "status": "failed",
+  "version": 1,
+  "vms": {
+    "app": {
+      "status": "preparing",
+      "phase": "released",
+      "sandbox_id": "sb-3694f14577ed",
+      "environment_id": "lrce-23b5e01d35ed3aff075ec8ca",
+      "expires_at": "0001-01-01T00:00:00Z",
+      "reused": false,
+      "retained": false,
+      "release_verified": true,
+      "port": 8080
+    },
+    "browser": {
+      "status": "preparing",
+      "phase": "released",
+      "sandbox_id": "sb-d157e3063817",
+      "environment_id": "lrce-143ea12673848c37d95a99b4",
+      "expires_at": "0001-01-01T00:00:00Z",
+      "reused": false,
+      "retained": false,
+      "release_verified": true,
+      "port": 18081
+    }
+  }
+}
